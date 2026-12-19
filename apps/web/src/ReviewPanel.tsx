@@ -81,34 +81,55 @@ function Decision({ d }: { d: DecisionReview }) {
         <span className="pos">{d.position}</span>
         <span className={`pill ${d.verdict}`}>{VERDICT_LABEL[d.verdict]}</span>
       </div>
-      {d.board.length > 0 && (
-        <div className="cards">
-          {d.board.map((c) => (
-            <CardText key={c} card={c} />
-          ))}
-        </div>
-      )}
-      <div className="act">{actionText(d)}</div>
+      <div className="whatrow">
+        <span className="act">{actionText(d)}</span>
+        {d.board.length > 0 && (
+          <span className="cards">
+            {d.board.map((c) => (
+              <CardText key={c} card={c} />
+            ))}
+          </span>
+        )}
+      </div>
       <h5>{d.headline}</h5>
       {d.equity !== null && <EquityBar equity={d.equity} required={d.requiredEquity} />}
-      {d.requiredEquity !== null && d.equity !== null && (
-        <div className="small">
-          Needed {pct(d.requiredEquity)} to call · you have about {pct(d.equity)}
-          {d.evCall !== null && <> · calling is {d.evCall >= 0 ? '+' : ''}{d.evCall.toFixed(1)} bb</>}
-        </div>
-      )}
-      <p className="detail">{d.detail}</p>
-      {d.assumptions.length > 0 && (
-        <button className="link" onClick={() => setOpen(!open)}>
-          {open ? 'Hide' : 'Show'} what I assumed about opponents
-        </button>
-      )}
-      {open && (
-        <ul className="assume">
-          {d.assumptions.map((a) => (
-            <li key={a.name}>{a.text}</li>
+      {d.stats.length > 0 && (
+        <dl className="stats">
+          {d.stats.map((st) => (
+            <div key={st.label} className={`stat ${st.tone ?? ''}`}>
+              <dt>{st.label}</dt>
+              <dd>{st.value}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+      )}
+      <p className="takeaway">{d.takeaway}</p>
+      <button className="link" onClick={() => setOpen(!open)}>
+        {open ? 'Hide' : 'Show'} how this was estimated
+      </button>
+      {open && (
+        <div className="how">
+          {d.assumptions.length > 0 && (
+            <>
+              <h6>Assumed opponent ranges</h6>
+              <ul>
+                {d.assumptions.map((a) => (
+                  <li key={a.name}>{a.text}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {d.notes.length > 0 && (
+            <>
+              <h6>Notes</h6>
+              <ul>
+                {d.notes.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       )}
     </section>
   );
@@ -138,8 +159,7 @@ export function ReviewPanel({ number, review, onClose, onDisable }: { number: nu
         </span>
       </div>
       <p className="note">
-        A <b>math check</b>: your equity against ranges guessed from the betting, compared with pot odds. It is not solver output.
-        Only information you had in this hand is used.
+        <b>Math check</b>, not solver output · uses only what you knew in this hand
       </p>
       {decisions.length === 0 && <p className="muted pad">You made no decisions in this hand.</p>}
       {decisions.map((d, i) => (

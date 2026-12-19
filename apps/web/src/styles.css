@@ -264,7 +264,8 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
 .review .cards { display: inline-flex; gap: 4px; }
 .review .cards.big .tc { font-size: 18px; padding: 2px 6px; }
 .review .sum { display: flex; gap: 4px; flex-wrap: wrap; }
-.review .note { margin: 10px 14px; padding: 8px 10px; border-radius: 8px; background: #ffffff0d; color: var(--muted); font-size: 12px; }
+.review .note { margin: 8px 14px 4px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.review .note b { color: var(--text); }
 .review .small { color: var(--muted); font-size: 12px; margin-top: 3px; }
 .pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; font-weight: 700; }
 .pill.good { background: #2faa5f33; color: #7be0a1; }
@@ -280,10 +281,20 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
 .decision .row .pill { margin-left: auto; }
 .decision .street { text-transform: capitalize; color: var(--gold); font-weight: 700; }
 .decision .pos { color: var(--muted); font-size: 12px; }
-.decision .act { color: var(--muted); margin-top: 4px; }
+.decision .whatrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.decision .act { color: var(--muted); }
 .decision h5 { margin: 2px 0 6px; font-size: 14px; }
-.decision .detail { margin: 6px 0; color: #c9d4e0; }
-.decision .assume { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+dl.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; margin: 8px 0; }
+.stat { background: #0b101699; border-radius: 8px; padding: 6px 9px; border: 1px solid #ffffff0d; }
+.stat dt { color: var(--muted); font-size: 11px; line-height: 1.2; }
+.stat dd { margin: 2px 0 0; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.stat.good dd { color: #7be0a1; }
+.stat.bad dd { color: #ff9d98; }
+.decision .takeaway { margin: 6px 0 4px; color: #dbe5f0; font-weight: 600; }
+.decision .how { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #0b101680; }
+.decision .how h6 { margin: 0 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold); }
+.decision .how h6:not(:first-child) { margin-top: 8px; }
+.decision .how ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12px; }
 .decision .opp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
 .eqbar { position: relative; height: 16px; border-radius: 99px; background: #0b1016; overflow: hidden; margin: 6px 0 2px; flex: 1; min-width: 80px; }
 .eqbar .fill { height: 100%; background: linear-gradient(90deg, #2f7fd1, #4fb0ff); transition: width .5s ease-out; }
