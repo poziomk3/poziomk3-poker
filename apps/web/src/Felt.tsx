@@ -112,6 +112,7 @@ export function Felt({ view, onSit }: Props) {
                     active={view.toAct === i}
                     mine={view.you === i}
                     winner={wins.get(i) ?? 0}
+                    board={view.board}
                     showBadge={!showResult}
                     timer={view.toAct === i && view.deadline ? { deadline: view.deadline, totalMs: view.settings.turnSeconds * 1000 } : null}
                   />

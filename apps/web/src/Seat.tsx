@@ -1,4 +1,6 @@
+import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
+import { handInfo } from './handInfo';
 import { PlayingCard } from './PlayingCard';
 import { avatarColor } from './layout';
 
@@ -8,6 +10,8 @@ interface Props {
   active: boolean;
   mine: boolean;
   winner: number;
+  /** Community cards revealed so far, to describe the viewer's own hand. */
+  board: Card[];
   /** Hide action badges (e.g. once the hand is over). Folds stay visible. */
   showBadge: boolean;
   /** Remaining ms and total ms for the turn ring; null when not this seat's turn. */
@@ -16,10 +20,11 @@ interface Props {
 
 const LABEL: Record<string, string> = { fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise' };
 
-export function Seat({ seat, handNumber, active, mine, winner, showBadge, timer }: Props) {
+export function Seat({ seat, handNumber, active, mine, winner, board, showBadge, timer }: Props) {
   const la = seat.lastAction;
   const actionText = la ? (la.allIn ? 'All-in' : la.action === 'call' ? `Call ${la.amount}` : la.action === 'raise' ? `Raise ${la.to}` : LABEL[la.action]) : null;
   const size = mine ? 'lg' : 'md';
+  const have = mine && showBadge && seat.cards && !seat.folded ? handInfo(seat.cards.filter((c): c is Card => !!c), board) : null;
   const remaining = timer ? Math.max(0, timer.deadline - Date.now()) : 0;
   return (
     <div className={`seat${active ? ' active' : ''}${seat.folded ? ' folded' : ''}${mine ? ' mine' : ''}${winner > 0 ? ' winner' : ''}${seat.inHand || seat.cards ? '' : ' idle'}`}>
@@ -61,6 +66,11 @@ export function Seat({ seat, handNumber, active, mine, winner, showBadge, timer 
         </div>
       </div>
       {actionText && (showBadge || la?.action === 'fold') && <div className={`badge ${la!.action}${la!.allIn ? ' allin' : ''}`} key={actionText}>{actionText}</div>}
+      {have && (
+        <div className={`youhave tier${have.tier}`} key={have.text} title="Your current hand">
+          {have.text}
+        </div>
+      )}
       {seat.handName && <div className="handname">{seat.handName}</div>}
       {winner > 0 && <div className="plus" key={`w${handNumber}`}>+{winner.toLocaleString()}</div>}
     </div>

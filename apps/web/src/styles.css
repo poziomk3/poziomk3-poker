@@ -171,9 +171,12 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
 .chipbtn { background: #ffffff10; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-size: 13px; transition: background .12s, border-color .12s; }
 .chipbtn small { color: var(--muted); font-size: 11px; }
 .chipbtn:hover, .chipbtn.on { background: #f0b42926; border-color: var(--gold); }
-.slider { display: flex; align-items: center; gap: 8px; }
-.slider input[type=range] { flex: 1; accent-color: var(--gold); }
-.slider .amount { width: 96px; background: #0b1219; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-weight: 700; text-align: right; }
+.slider { display: flex; align-items: center; gap: 8px; width: min(400px, 100%); align-self: center; }
+.slider input[type=range] { flex: 1; min-width: 0; height: 6px; border-radius: 99px; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background: linear-gradient(90deg, var(--gold) var(--pct, 0%), #2a394b var(--pct, 0%)); }
+.slider input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--gold); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.slider input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--gold); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.slider .amount { width: 84px; background: #0b1219; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-weight: 700; text-align: right; }
 .step { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #ffffff10; font-size: 18px; line-height: 1; }
 .actions { display: flex; gap: 10px; width: min(640px, 100%); }
 .actions .btn { flex: 1; min-height: 52px; font-size: 16px; }
@@ -316,3 +319,11 @@ dl.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 
 .plist-host .off { color: #f4908b; font-size: 11px; }
 .plist-host .sure { display: flex; align-items: center; gap: 6px; }
 button.link.danger { color: #f4908b; }
+
+/* ---- your current hand ---- */
+.youhave { position: absolute; left: calc(100% + .6em); top: -2.6em; white-space: nowrap; font-weight: 800; font-size: 1.05em; padding: .25em .85em; border-radius: 2em; z-index: 6;
+  background: #ffffff24; color: #e9f0f8; border: 1px solid #ffffff33; animation: youin .3s cubic-bezier(.2, .9, .3, 1.3); box-shadow: 0 .2em .6em rgba(0,0,0,.5); }
+.youhave.tier2 { background: #2f7fd140; color: #a9d6ff; border-color: #5aa2ff88; }
+.youhave.tier3 { background: #f0b42938; color: #ffd36b; border-color: var(--gold); }
+.youhave.tier4 { background: linear-gradient(#ffe27a, #f0b429); color: #2a1b00; border-color: #fff3c4; animation: youin .3s cubic-bezier(.2, .9, .3, 1.3), pulse 1.6s ease-in-out .3s infinite alternate; box-shadow: 0 0 1.2em rgba(255,210,74,.8); }
+@keyframes youin { from { transform: scale(.6); opacity: 0; } }

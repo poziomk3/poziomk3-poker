@@ -96,7 +96,7 @@ export function Controls({ view, onAction, onRebuy, onShow }: Props) {
   }, [legal, raiseTo, onAction]);
 
   const rebuys = view.settings.rebuys;
-  const showRebuy = !!me && rebuys.mode !== 'off' && me.stack < view.settings.startingStack && (!me.inHand || view.phase !== 'hand');
+  const showRebuy = !!me && rebuys.mode !== 'off' && me.stack === 0 && (!me.inHand || view.phase !== 'hand');
 
   if (!legal) {
     const canShow = view.phase === 'between-hands' && !!me && me.inHand && me.shown.length < 2;
@@ -155,7 +155,15 @@ export function Controls({ view, onAction, onRebuy, onShow }: Props) {
           </div>
           <div className="slider">
             <button className="step" onClick={() => setRaiseTo(Math.max(legal.minRaiseTo, raiseTo - bb))}>−</button>
-            <input type="range" min={legal.minRaiseTo} max={legal.maxRaiseTo} step={1} value={raiseTo} onChange={(e) => setRaiseTo(Number(e.target.value))} />
+            <input
+              type="range"
+              min={legal.minRaiseTo}
+              max={legal.maxRaiseTo}
+              step={1}
+              value={raiseTo}
+              style={{ ['--pct' as string]: `${legal.maxRaiseTo > legal.minRaiseTo ? ((raiseTo - legal.minRaiseTo) / (legal.maxRaiseTo - legal.minRaiseTo)) * 100 : 100}%` }}
+              onChange={(e) => setRaiseTo(Number(e.target.value))}
+            />
             <button className="step" onClick={() => setRaiseTo(Math.min(legal.maxRaiseTo, raiseTo + bb))}>+</button>
             <input className="amount" type="number" min={legal.minRaiseTo} max={legal.maxRaiseTo} value={raiseTo} onChange={(e) => setRaiseTo(Number(e.target.value))} />
           </div>

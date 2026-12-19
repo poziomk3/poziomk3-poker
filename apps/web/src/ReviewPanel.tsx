@@ -47,6 +47,11 @@ export function useReview(view: TableView | null, connected: boolean, send: Send
     if (!enabled) setOpen(false);
   }, [enabled]);
 
+  // A new hand needs the action buttons: tuck the old review away (the header link reopens it).
+  useEffect(() => {
+    setOpen(false);
+  }, [handNumber]);
+
   return { result, open, setOpen, pending: enabled && ready && (!result || result.number !== handNumber) };
 }
 
