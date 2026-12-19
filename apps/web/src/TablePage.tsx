@@ -5,6 +5,7 @@ import { type User, googleLoginUrl, guestLogin, tableExists } from './api';
 import { Controls } from './Controls';
 import { Felt } from './Felt';
 import { History } from './History';
+import { ReviewPanel, reviewEnabled, setReviewEnabled, useReview } from './ReviewPanel';
 import { navigate } from './nav';
 import { isMuted, setMuted, sounds, unlockAudio } from './sound';
 import { useGameSounds, useTurnTicks } from './useGameSounds';
@@ -54,7 +55,9 @@ function Identify({ id, onUser }: { id: string; onUser: (u: User) => void }) {
 }
 
 function LiveTable({ id, user }: { id: string; user: User }) {
-  const { view, error, connected, send, history } = useTable(id, true);
+  const { view, error, connected, send, history, review } = useTable(id, true);
+  const [reviewOn, setReviewOn] = useState(reviewEnabled());
+  const rv = useReview(view, connected, send, review, reviewOn);
   const [showHistory, setShowHistory] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [copied, setCopied] = useState(false);
@@ -103,6 +106,22 @@ function LiveTable({ id, user }: { id: string; user: User }) {
         </button>
         <button
           className="link"
+          title="Private post-hand review: your decisions checked against pot odds"
+          onClick={() => {
+            if (!reviewOn) {
+              setReviewEnabled(true);
+              setReviewOn(true);
+            } else if (rv.result) rv.setOpen(!rv.open);
+            else {
+              setReviewEnabled(false);
+              setReviewOn(false);
+            }
+          }}
+        >
+          {!reviewOn ? 'Review: off' : rv.pending ? 'Review…' : 'Review'}
+        </button>
+        <button
+          className="link"
           onClick={() => {
             void navigator.clipboard?.writeText(link);
             setCopied(true);
@@ -127,6 +146,17 @@ function LiveTable({ id, user }: { id: string; user: User }) {
         </>
       )}
       {showHistory && <History hands={history} onClose={() => setShowHistory(false)} />}
+      {reviewOn && rv.open && rv.result && !showHistory && (
+        <ReviewPanel
+          number={rv.result.number}
+          review={rv.result.review}
+          onClose={() => rv.setOpen(false)}
+          onDisable={() => {
+            setReviewEnabled(false);
+            setReviewOn(false);
+          }}
+        />
+      )}
       {error && <div className="toast">{error}</div>}
     </main>
   );

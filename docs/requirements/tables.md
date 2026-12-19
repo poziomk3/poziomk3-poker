@@ -42,7 +42,14 @@ Personal, per-player feedback on the player's own decisions.
   - At showdown: review of earlier streets, plus the opponent's range estimate at the decision points, e.g. the range the solver assumes for them given their actions.
 - **Opt-out** [Owner]: a player can hide/disable reviews entirely (per player setting, possibly toggled per table or per hand) and nothing is computed or shown unless enabled. [Proposed: setting persists in the profile; guests keep it locally]
 - **Table-host option** [Proposed]: the host can disable reviews for the whole table (for example for friends who want a pure game).
-- **Coverage**: reviews only appear for spots covered by solver data (preflop first); otherwise show "no solver data". [Proposed]
+- **Coverage** [Decided]: there is no solver data yet, so the first version is a **math check**, clearly labelled as such and never called GTO:
+  - Facing a bet or raise: the player's equity against ranges guessed from the opponents' actions (Monte Carlo), compared with the pot odds, giving an EV for calling and a verdict (good / close call / mistake). Assumed ranges are shown so the player can disagree.
+  - First in preflop: compared with a rule-of-thumb opening range for the position.
+  - Bets and checks with nothing to call, and raises: informational notes only (value / bluff / free card), not rated.
+  - At showdown: the opponents' shown hands and the player's equity against them street by street.
+  - Later: a pluggable strategy provider so our own preflop solver (then offline-solved postflop spots) can replace the heuristics without changing the screen.
+- **Display** [Decided]: a private side panel that opens by itself when the player's hand is over, with a header switch to turn reviews off (kept in the browser).
+- **Implementation**: the server sends only the player's filtered event log (cut at their fold) and the review is computed in the browser, which keeps the Worker's CPU budget free and the information boundary enforced in one place (`Table.reviewDataFor`).
 - Reuses trainer data and the range viewer. [Proposed]
 
 Design implication [Proposed]: the review is computed from a per-player *view* of the hand (a log filtered to what that player could see), never from the full server hand log. This makes the information boundary enforceable by construction and testable.

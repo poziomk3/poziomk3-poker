@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ClientMessage, HandRecordView, ServerMessage, TableView } from '@poker/table';
+import type { ClientMessage, HandRecordView, ReviewData, ServerMessage, TableView } from '@poker/table';
 
 export function useTable(id: string, enabled: boolean) {
   const [view, setView] = useState<TableView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
   const [history, setHistory] = useState<HandRecordView[]>([]);
+  const [review, setReview] = useState<ReviewData | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export function useTable(id: string, enabled: boolean) {
         const msg = JSON.parse(String(e.data)) as ServerMessage;
         if (msg.t === 'state') setView(msg.view);
         else if (msg.t === 'history') setHistory(msg.hands);
+        else if (msg.t === 'review') setReview(msg.data);
         else setError(msg.message);
       };
       ws.onclose = () => {
@@ -52,7 +54,7 @@ export function useTable(id: string, enabled: boolean) {
     if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify(m));
   }, []);
 
-  return { view, error, connected, send, history };
+  return { view, error, connected, send, history, review };
 }
 
 /** Re-renders about twice a second while `active`, for countdowns. */
