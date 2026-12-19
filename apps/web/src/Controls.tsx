@@ -40,6 +40,18 @@ export function Controls({ view, onAction, onRebuy, onShow }: Props) {
   const maxBet = Math.max(0, ...view.seats.map((s) => s?.bet ?? 0));
   const myBet = me?.bet ?? 0;
 
+  // X toggles the Check/Fold pre-action while waiting for our turn.
+  const waiting = !legal && view.phase === 'hand' && !!me && me.inHand && !me.folded && !me.allIn;
+  useEffect(() => {
+    if (!waiting) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'x') setPreFold((v) => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [waiting]);
+
   const presets = useMemo<Preset[]>(() => {
     if (!legal?.canRaise) return [];
     const clamp = (v: number) => Math.min(Math.max(Math.round(v), legal.minRaiseTo), legal.maxRaiseTo);
@@ -87,13 +99,12 @@ export function Controls({ view, onAction, onRebuy, onShow }: Props) {
   const showRebuy = !!me && rebuys.mode !== 'off' && me.stack < view.settings.startingStack && (!me.inHand || view.phase !== 'hand');
 
   if (!legal) {
-    const waiting = view.phase === 'hand' && !!me && me.inHand && !me.folded && !me.allIn;
     const canShow = view.phase === 'between-hands' && !!me && me.inHand && me.shown.length < 2;
     return (
       <div className="controls idle">
         {waiting && (
           <button className={`btn pre${preFold ? ' on' : ''}`} onClick={() => setPreFold(!preFold)} title="Check if it is free, otherwise fold, as soon as it is your turn">
-            {preFold ? '✓ ' : ''}Check / Fold
+            {preFold ? '✓ ' : ''}Check / Fold <kbd>X</kbd>
           </button>
         )}
         {canShow && (
