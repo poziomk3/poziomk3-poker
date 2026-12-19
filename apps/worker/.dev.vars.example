@@ -1,0 +1,6 @@
+# Copy to .dev.vars (gitignored) for local `wrangler dev`.
+SESSION_SECRET=change-me-to-a-long-random-string
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Local only: enables GET /api/dev/login?name=Alice (acts like a Google login). Never set in production.
+DEV_LOGIN=1

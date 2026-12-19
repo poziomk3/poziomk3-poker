@@ -1,0 +1,333 @@
+import {
+  type Action, type HandEvent, type HandState, type RandomInt,
+  applyAction, createHand, getLegalActions, totalPot, visibleEvents,
+} from '@poker/engine';
+import type { SeatView, TableSettings, TableView } from './types';
+
+export class TableError extends Error {}
+
+export interface TableSeat {
+  playerId: string;
+  name: string;
+  stack: number;
+  connected: boolean;
+  rebuysUsed: number;
+  leaving: boolean;
+}
+
+export interface HandSeatInfo {
+  seat: number;
+  playerId: string;
+  name: string;
+}
+
+/** Plain JSON-serializable state; safe to persist as-is. */
+export interface TableState {
+  id: string;
+  hostId: string;
+  settings: TableSettings;
+  seats: (TableSeat | null)[];
+  started: boolean;
+  /** Table seat index of the dealer button, null before the first hand. */
+  button: number | null;
+  hand: HandState | null;
+  /** hand seat index -> table seat info, for the current/last hand. */
+  handSeats: HandSeatInfo[];
+  /** When the current actor times out (epoch ms). */
+  deadline: number | null;
+  /** When the next hand starts (epoch ms), after a hand ends. */
+  nextHandAt: number | null;
+  handNumber: number;
+}
+
+export const NEXT_HAND_DELAY_MS = 4000;
+
+export function validateSettings(s: TableSettings): void {
+  const int = Number.isInteger;
+  if (!int(s.maxSeats) || s.maxSeats < 2 || s.maxSeats > 9) throw new TableError('maxSeats must be 2-9');
+  if (!int(s.blinds.small) || !int(s.blinds.big) || s.blinds.small <= 0 || s.blinds.big < s.blinds.small)
+    throw new TableError('invalid blinds');
+  if (!int(s.startingStack) || s.startingStack < s.blinds.big * 2) throw new TableError('starting stack must be at least 2 big blinds');
+  if (!int(s.turnSeconds) || s.turnSeconds < 5 || s.turnSeconds > 600) throw new TableError('turnSeconds must be 5-600');
+  if (s.rebuys.mode === 'limited' && (!int(s.rebuys.max) || s.rebuys.max < 1)) throw new TableError('invalid rebuy limit');
+}
+
+export class Table {
+  constructor(
+    public state: TableState,
+    private readonly randomInt?: RandomInt,
+  ) {}
+
+  static create(opts: { id: string; hostId: string; hostName: string; settings: TableSettings; randomInt?: RandomInt }): Table {
+    validateSettings(opts.settings);
+    const t = new Table(
+      {
+        id: opts.id,
+        hostId: opts.hostId,
+        settings: opts.settings,
+        seats: Array.from({ length: opts.settings.maxSeats }, () => null),
+        started: false,
+        button: null,
+        hand: null,
+        handSeats: [],
+        deadline: null,
+        nextHandAt: null,
+        handNumber: 0,
+      },
+      opts.randomInt,
+    );
+    t.join(opts.hostId, opts.hostName, 0);
+    return t;
+  }
+
+  // ---- queries -------------------------------------------------------------
+
+  private get handActive(): boolean {
+    return this.state.hand !== null && this.state.hand.street !== 'complete';
+  }
+
+  seatOf(playerId: string): number {
+    return this.state.seats.findIndex((s) => s?.playerId === playerId);
+  }
+
+  private inActiveHand(playerId: string): boolean {
+    return this.handActive && this.state.handSeats.some((h) => h.playerId === playerId);
+  }
+
+  // ---- commands ------------------------------------------------------------
+
+  join(playerId: string, rawName: string, now: number, preferredSeat?: number): void {
+    const existing = this.seatOf(playerId);
+    if (existing !== -1) {
+      this.state.seats[existing]!.connected = true;
+      return;
+    }
+    const name = rawName.trim().slice(0, 20);
+    if (!name) throw new TableError('name required');
+    let idx = preferredSeat ?? -1;
+    if (idx < 0 || idx >= this.state.seats.length || this.state.seats[idx]) idx = this.state.seats.findIndex((s) => s === null);
+    if (idx === -1) throw new TableError('table is full');
+    this.state.seats[idx] = {
+      playerId, name, stack: this.state.settings.startingStack, connected: true, rebuysUsed: 0, leaving: false,
+    };
+    this.scheduleIfIdle(now);
+  }
+
+  setConnected(playerId: string, connected: boolean): void {
+    const i = this.seatOf(playerId);
+    if (i !== -1) this.state.seats[i]!.connected = connected;
+  }
+
+  leave(playerId: string, now: number): void {
+    const i = this.seatOf(playerId);
+    if (i === -1) return;
+    const seat = this.state.seats[i]!;
+    if (this.inActiveHand(playerId)) {
+      seat.leaving = true;
+      this.afterChange(now);
+    } else {
+      this.state.seats[i] = null;
+    }
+    if (this.state.hostId === playerId) {
+      const next = this.state.seats.find((s) => s && !s.leaving);
+      if (next) this.state.hostId = next.playerId;
+    }
+  }
+
+  startGame(playerId: string, now: number): void {
+    if (playerId !== this.state.hostId) throw new TableError('only the host can start the game');
+    if (this.state.started) throw new TableError('game already started');
+    if (this.funded().length < 2) throw new TableError('need at least 2 players');
+    this.state.started = true;
+    this.startHand(now);
+  }
+
+  act(playerId: string, action: Action, now: number): void {
+    const hand = this.state.hand;
+    if (!this.handActive || !hand || hand.toAct === null) throw new TableError('no hand in progress');
+    const info = this.state.handSeats[hand.toAct]!;
+    if (info.playerId !== playerId) throw new TableError('not your turn');
+    this.state.hand = applyAction(hand, action);
+    this.afterChange(now);
+  }
+
+  rebuy(playerId: string, now: number): void {
+    const i = this.seatOf(playerId);
+    if (i === -1) throw new TableError('not seated');
+    const seat = this.state.seats[i]!;
+    const rule = this.state.settings.rebuys;
+    if (rule.mode === 'off') throw new TableError('rebuys are disabled');
+    if (rule.mode === 'limited' && seat.rebuysUsed >= rule.max) throw new TableError('rebuy limit reached');
+    if (this.inActiveHand(playerId)) throw new TableError('wait until the hand is over');
+    if (seat.stack >= this.state.settings.startingStack) throw new TableError('stack is already full');
+    seat.stack = this.state.settings.startingStack;
+    seat.rebuysUsed++;
+    this.scheduleIfIdle(now);
+  }
+
+  /** Drive timers. Returns true if state changed. Call at or after `nextWakeup()`. */
+  tick(now: number): boolean {
+    const s = this.state;
+    if (this.handActive && s.deadline !== null && now >= s.deadline) {
+      const legal = getLegalActions(s.hand!)!;
+      this.state.hand = applyAction(s.hand!, legal.canCheck ? { type: 'check' } : { type: 'fold' });
+      this.afterChange(now);
+      return true;
+    }
+    if (!this.handActive && s.started && s.nextHandAt !== null && now >= s.nextHandAt) {
+      s.nextHandAt = null;
+      this.startHand(now);
+      return true;
+    }
+    return false;
+  }
+
+  /** Earliest time `tick` has work to do, or null. */
+  nextWakeup(): number | null {
+    const s = this.state;
+    const t = this.handActive ? s.deadline : s.nextHandAt;
+    return t ?? null;
+  }
+
+  // ---- internals -----------------------------------------------------------
+
+  private funded(): number[] {
+    const out: number[] = [];
+    this.state.seats.forEach((s, i) => {
+      if (s && !s.leaving && s.stack > 0) out.push(i);
+    });
+    return out;
+  }
+
+  private scheduleIfIdle(now: number): void {
+    const s = this.state;
+    if (s.started && !this.handActive && s.nextHandAt === null && this.funded().length >= 2) s.nextHandAt = now + 1000;
+  }
+
+  private startHand(now: number): void {
+    const s = this.state;
+    s.seats = s.seats.map((x) => (x && x.leaving ? null : x));
+    const funded = this.funded();
+    if (funded.length < 2) {
+      s.hand = null;
+      s.handSeats = [];
+      s.deadline = null;
+      return;
+    }
+    const prev = s.button ?? -1;
+    const button = funded.find((i) => i > prev) ?? funded[0]!;
+    const players = funded.map((i) => ({ id: s.seats[i]!.playerId, stack: s.seats[i]!.stack }));
+    s.button = button;
+    s.handSeats = funded.map((i) => ({ seat: i, playerId: s.seats[i]!.playerId, name: s.seats[i]!.name }));
+    s.hand = createHand({
+      players,
+      button: funded.indexOf(button),
+      blinds: s.settings.blinds,
+      ...(this.randomInt ? { randomInt: this.randomInt } : {}),
+    });
+    s.handNumber++;
+    this.afterChange(now);
+  }
+
+  private afterChange(now: number): void {
+    const s = this.state;
+    // Players who left mid-hand fold automatically on their turn.
+    while (s.hand && s.hand.toAct !== null) {
+      const info = s.handSeats[s.hand.toAct]!;
+      const seat = s.seats[info.seat];
+      if (seat && seat.playerId === info.playerId && seat.leaving) s.hand = applyAction(s.hand, { type: 'fold' });
+      else break;
+    }
+    const hand = s.hand;
+    if (!hand) return;
+    if (hand.street === 'complete') {
+      hand.seats.forEach((hs, h) => {
+        const info = s.handSeats[h]!;
+        const seat = s.seats[info.seat];
+        if (seat && seat.playerId === info.playerId) seat.stack = hs.stack;
+      });
+      s.seats = s.seats.map((x) => (x && x.leaving ? null : x));
+      s.deadline = null;
+      s.nextHandAt = s.started ? now + NEXT_HAND_DELAY_MS : null;
+    } else {
+      s.deadline = now + s.settings.turnSeconds * 1000;
+      s.nextHandAt = null;
+    }
+  }
+
+  // ---- views ---------------------------------------------------------------
+
+  /** Per-player view; `playerId` null for spectators. Never leaks others' hidden cards. */
+  viewFor(playerId: string | null): TableView {
+    const s = this.state;
+    const hand = s.hand;
+    const you = playerId ? this.seatOf(playerId) : -1;
+    const showdown = hand?.result?.showdown ?? false;
+
+    const seats: (SeatView | null)[] = s.seats.map((seat, t) => {
+      if (!seat) return null;
+      const h = s.handSeats.findIndex((x) => x.seat === t && x.playerId === seat.playerId);
+      const hs = hand && h !== -1 ? hand.seats[h]! : null;
+      const mine = playerId !== null && seat.playerId === playerId;
+      const revealed = hs !== null && (mine || (showdown && !hs.folded));
+      return {
+        index: t,
+        playerId: seat.playerId,
+        name: seat.name,
+        stack: hs ? hs.stack : seat.stack,
+        bet: hs && hand!.street !== 'complete' ? hs.bet : 0,
+        folded: hs?.folded ?? false,
+        allIn: hs?.allIn ?? false,
+        inHand: hs !== null,
+        isButton: s.button === t,
+        connected: seat.connected,
+        leaving: seat.leaving,
+        cards: revealed ? hs!.hole : null,
+        hasCards: hs !== null && !hs.folded,
+      };
+    });
+
+    let legal: TableView['legal'] = null;
+    let toAct: number | null = null;
+    if (hand && hand.toAct !== null) {
+      toAct = s.handSeats[hand.toAct]!.seat;
+      if (toAct === you) {
+        const { seat: _seat, ...rest } = getLegalActions(hand)!;
+        legal = rest;
+      }
+    }
+
+    let result: TableView['result'] = null;
+    if (hand?.result) {
+      result = {
+        showdown: hand.result.showdown,
+        payouts: hand.result.payouts
+          .map((amount, h) => ({ seat: s.handSeats[h]!.seat, amount }))
+          .filter((p) => p.amount > 0),
+      };
+    }
+
+    return {
+      tableId: s.id,
+      hostId: s.hostId,
+      settings: s.settings,
+      phase: !s.started ? 'lobby' : this.handActive ? 'hand' : 'between-hands',
+      handNumber: s.handNumber,
+      seats,
+      board: hand ? [...hand.board] : [],
+      pot: hand && hand.street !== 'complete' ? totalPot(hand) : 0,
+      street: hand ? hand.street : null,
+      toAct,
+      deadline: s.deadline,
+      you: you === -1 ? null : you,
+      legal,
+      result,
+    };
+  }
+
+  /** Events of the current/last hand that `playerId` may see (for the future review feature). */
+  eventsFor(playerId: string): HandEvent[] {
+    const h = this.state.handSeats.findIndex((x) => x.playerId === playerId);
+    return this.state.hand && h !== -1 ? visibleEvents(this.state.hand, h) : [];
+  }
+}

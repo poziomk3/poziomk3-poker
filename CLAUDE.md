@@ -6,10 +6,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Early implementation. Build order: tables -> post-hand review -> trainer. Stack (see `docs/technologies.md`): TypeScript, npm workspaces, Vite + React SPA as Workers static assets, Hono Worker, one Durable Object per table, D1, GitHub Actions CI/CD. All on Cloudflare's free plan; keep the Worker bundle under 3 MiB compressed. Planning docs live in `docs/` (`requirements/` split by trainer/tables/accounts); keep them in sync with decisions.
 
-Commands (run from repo root; only `packages/engine` exists so far, with a pure no-I/O NLHE engine whose state holds hidden info and must stay server-side; use `visibleEvents` for per-player views):
-- `npm install` - install all workspaces
-- `npm test` - all workspace tests (Vitest); `npm run typecheck` - tsc
-- single test: `npm test -w @poker/engine -- -t "name"` or `npx vitest run test/engine.test.ts` inside `packages/engine`
+Commands (run from repo root):
+- `npm install` - install all workspaces; `npm test` - Vitest in every package; `npm run typecheck` - tsc everywhere
+- single test: `npx vitest run test/hand.test.ts -t "name"` inside `packages/engine` or `packages/table`
+- local Worker: put `SESSION_SECRET` and `DEV_LOGIN=1` in `apps/worker/.dev.vars` (see `.dev.vars.example`), run `npm run dev -w @poker/worker`, then `BASE=http://127.0.0.1:8787 npm run smoke -w @poker/worker` for an end-to-end WebSocket check. `GET /api/dev/login?name=X` fakes a Google login locally only.
+- `apps/worker/wrangler.jsonc` serves `../web/dist` as static assets; the web app is not built yet, so a placeholder `index.html` there is enough for dev.
+
+## Architecture
+
+Three layers, each depending only on the one above it:
+1. `packages/engine` - pure NLHE rules: cards, evaluator, side pots, hand state machine. `HandState` holds hidden info (deck, hole cards) and must stay server-side; `visibleEvents(state, seat)` is the only sanctioned way to derive what a player may know (the future post-hand review must use it).
+2. `packages/table` - pure table lifecycle on top of the engine: seating, host-set `TableSettings`, rebuys, turn deadlines, button, auto-fold for leavers, and `viewFor(playerId)` which produces the per-player JSON sent to clients. State is plain JSON (`TableState`); time is passed in as `now`, never read from a clock. Also defines the WebSocket protocol types.
+3. `apps/worker` - Cloudflare Worker (Hono) + `TableDO`. HTTP: signed-cookie sessions (Google OAuth by hand, guests by name, no external auth library), `POST /api/tables` (Google login required), `/api/tables/:id/ws` forwards to the table's Durable Object with trusted `x-player-*` headers. `TableDO` uses the WebSocket Hibernation API: it persists `TableState` to storage after every change and uses alarms, never `setTimeout`, so idle tables cost nothing. With no sockets connected it finishes the running hand but starts no new one, and idle tables self-delete after 6h.
+
+Keep logic in layers 1-2 (testable in plain Node); the Durable Object should stay plumbing.
 
 Owner: poziomk3 (software engineer, implements this together with Claude). Requirements will be specified incrementally; ask before inventing scope.
 
