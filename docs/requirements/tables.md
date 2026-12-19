@@ -8,7 +8,7 @@ Goal: create a table in seconds and play No-Limit Hold'em with friends, with opt
 - Configurable rules [Owner]:
   - Starting stack depth (in big blinds)
   - Time to act (decision timer)
-  - Rebuy / refill: host chooses off, limited (host sets max count per player) or unlimited; refill resets/tops a player up to the starting stack. All of these are host-set options at creation; defaults are not decided yet. [Owner]
+  - Rebuy / refill: host chooses off, limited (host sets max count per player) or unlimited; a refill is only possible at 0 chips and resets the player to the starting stack. All of these are host-set options at creation; defaults are not decided yet. [Owner]
 - Further settings [Proposed]:
   - Blinds and ante, blind-increase schedule (tournament mode)
   - Max seats (2-9), game format: cash or tournament

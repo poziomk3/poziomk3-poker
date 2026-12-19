@@ -234,7 +234,7 @@ export class Table {
     if (rule.mode === 'off') throw new TableError('rebuys are disabled');
     if (rule.mode === 'limited' && seat.rebuysUsed >= rule.max) throw new TableError('rebuy limit reached');
     if (this.inActiveHand(playerId) || this.state.runout) throw new TableError('wait until the hand is over');
-    if (seat.stack >= this.state.settings.startingStack) throw new TableError('stack is already full');
+    if (seat.stack > 0) throw new TableError('you can only refill when you have no chips');
     seat.stack = this.state.settings.startingStack;
     seat.rebuysUsed++;
     this.scheduleIfIdle(now);

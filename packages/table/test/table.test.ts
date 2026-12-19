@@ -404,6 +404,16 @@ describe('rebuys', () => {
     expect(broke.stack).toBe(100);
     expect(() => t.rebuy(broke.playerId, 0)).toThrow();
   });
+  it('only allows a refill at zero chips', () => {
+    const t = make({ rebuys: { mode: 'unlimited' } });
+    t.join('g1', 'G1', 0);
+    const seat = t.state.seats[t.seatOf('g1')]!;
+    seat.stack = 60; // down on chips, but not broke
+    expect(() => t.rebuy('g1', 0)).toThrow(/no chips/);
+    seat.stack = 0;
+    t.rebuy('g1', 0);
+    expect(seat.stack).toBe(100);
+  });
   it('is rejected when rebuys are off', () => {
     const t = make({ rebuys: { mode: 'off' } });
     expect(() => t.rebuy('host', 0)).toThrow(/disabled/);
