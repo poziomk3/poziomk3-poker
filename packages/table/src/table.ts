@@ -4,7 +4,7 @@ import {
   applyAction, createHand, getLegalActions, totalPot, visibleEvents,
 } from '@poker/engine';
 import type { Card } from '@poker/engine';
-import type { CardPair, HandRecordView, HistoryAction, LastAction, SeatView, TableSettings, TableView } from './types';
+import type { CardPair, HandRecordView, HistoryAction, LastAction, ReviewData, SeatView, TableSettings, TableView } from './types';
 
 const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
 
@@ -477,12 +477,39 @@ export class Table {
       toAct,
       deadline: s.deadline,
       you: you === -1 ? null : you,
+      reviewReady: playerId !== null && this.reviewReady(playerId),
       legal,
       result,
     };
   }
 
-  /** Events of the current/last hand that `playerId` may see (for the future review feature). */
+  /** True when `playerId`'s part in the current/last hand is over, so a review may be shown. */
+  reviewReady(playerId: string): boolean {
+    const s = this.state;
+    const hand = s.hand;
+    const h = s.handSeats.findIndex((x) => x.playerId === playerId);
+    if (!hand || h === -1) return false;
+    return hand.seats[h]!.folded || (hand.street === 'complete' && !s.runout);
+  }
+
+  /**
+   * Data for the post-hand review. Contains only what this player could see, and for a player
+   * who folded it stops at their fold, so nothing that happens afterwards can influence it.
+   */
+  reviewDataFor(playerId: string): ReviewData | null {
+    if (!this.reviewReady(playerId)) return null;
+    const s = this.state;
+    const hand = s.hand!;
+    const h = s.handSeats.findIndex((x) => x.playerId === playerId);
+    let events = visibleEvents(hand, h);
+    if (hand.seats[h]!.folded) {
+      const i = events.findIndex((e) => e.type === 'action' && e.seat === h && e.action === 'fold');
+      if (i !== -1) events = events.slice(0, i + 1);
+    }
+    return { number: s.handNumber, heroSeat: h, names: s.handSeats.map((x) => x.name), events };
+  }
+
+  /** Events of the current/last hand that `playerId` may see. */
   eventsFor(playerId: string): HandEvent[] {
     const h = this.state.handSeats.findIndex((x) => x.playerId === playerId);
     return this.state.hand && h !== -1 ? visibleEvents(this.state.hand, h) : [];

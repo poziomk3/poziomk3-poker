@@ -1,4 +1,4 @@
-import type { Action, Card, LegalActions } from '@poker/engine';
+import type { Action, Card, HandEvent, LegalActions } from '@poker/engine';
 
 export type CardPair = [Card | null, Card | null];
 
@@ -22,12 +22,25 @@ export type ClientMessage =
   | { t: 'leave' }
   /** Show cards after the hand: indexes 0 and/or 1 of your hole cards. */
   | { t: 'show'; cards: number[] }
-  | { t: 'history' };
+  | { t: 'history' }
+  | { t: 'review' };
 
 export type ServerMessage =
   | { t: 'state'; view: TableView }
   | { t: 'history'; hands: HandRecordView[] }
+  | { t: 'review'; data: ReviewData | null }
   | { t: 'error'; message: string };
+
+/**
+ * Everything a player may use to review their last hand: events they could see, cut off
+ * where their involvement ended. The review itself is computed on the client.
+ */
+export interface ReviewData {
+  number: number;
+  heroSeat: number;
+  names: string[];
+  events: HandEvent[];
+}
 
 export interface HistoryAction {
   street: 'preflop' | 'flop' | 'turn' | 'river';
@@ -98,6 +111,8 @@ export interface TableView {
   deadline: number | null;
   /** The viewer's seat index, or null for spectators. */
   you: number | null;
+  /** True when the viewer's hand is over (folded, or the hand ended) and a review can be requested. */
+  reviewReady: boolean;
   /** Present only when it is the viewer's turn. */
   legal: Omit<LegalActions, 'seat'> | null;
   result: { showdown: boolean; payouts: { seat: number; amount: number }[] } | null;

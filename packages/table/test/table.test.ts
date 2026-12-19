@@ -192,6 +192,49 @@ describe('showing cards and history', () => {
   });
 });
 
+describe('review data', () => {
+  it('is available right after folding, cut at the fold, and never contains other hole cards', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.join('g2', 'G2', 0);
+    t.startGame('host', 0);
+    const turn = () => t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+    const folder = turn();
+    expect(t.viewFor(folder).reviewReady).toBe(false);
+    expect(t.reviewDataFor(folder)).toBeNull();
+    t.act(folder, { type: 'fold' }, 0);
+    expect(t.viewFor(folder).reviewReady).toBe(true);
+    // The others play the hand out; the folder must learn nothing more.
+    while (t.state.hand!.street !== 'complete') {
+      const who = turn();
+      const l = t.viewFor(who).legal!;
+      t.act(who, l.canCheck ? { type: 'check' } : { type: 'call' }, 0);
+    }
+    const data = t.reviewDataFor(folder)!;
+    expect(data.events.some((e) => e.type === 'board' || e.type === 'showdown' || e.type === 'award')).toBe(false);
+    const myHandSeat = t.state.handSeats.findIndex((x) => x.playerId === folder);
+    const holes = data.events.filter((e) => e.type === 'deal-hole');
+    expect(holes).toHaveLength(1);
+    expect(holes[0]).toMatchObject({ seat: myHandSeat });
+  });
+  it('is withheld during an all-in runout and then includes the showdown', () => {
+    const t = make({ rebuys: { mode: 'off' } });
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    for (let i = 0; i < 2; i++) {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      const l = t.viewFor(who).legal!;
+      t.act(who, l.canRaise ? { type: 'raise', to: l.maxRaiseTo } : { type: 'call' }, 0);
+    }
+    expect(t.reviewDataFor('host')).toBeNull();
+    expect(t.viewFor('host').reviewReady).toBe(false);
+    while (t.state.runout) t.tick(t.nextWakeup()!);
+    const d = t.reviewDataFor('host')!;
+    expect(d.events.some((e) => e.type === 'showdown')).toBe(true);
+    expect(t.viewFor('host').reviewReady).toBe(true);
+  });
+});
+
 describe('state saved by an older version', () => {
   it('still loads and plays after fields were added (runout, history)', () => {
     const t = make();

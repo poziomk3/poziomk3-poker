@@ -94,6 +94,9 @@ export class TableDO extends DurableObject<Env> {
         case 'show':
           table.showCards(who.playerId, Array.isArray(msg.cards) ? msg.cards.filter((n) => Number.isInteger(n)) : []);
           break;
+        case 'review':
+          ws.send(JSON.stringify({ t: 'review', data: table.reviewDataFor(who.playerId) } satisfies ServerMessage));
+          return;
         case 'history':
           ws.send(JSON.stringify({ t: 'history', hands: table.historyFor(who.playerId) } satisfies ServerMessage));
           return;
