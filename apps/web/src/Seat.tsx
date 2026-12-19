@@ -24,17 +24,14 @@ export function Seat({ seat, handNumber, active, mine, winner, showBadge, timer 
   return (
     <div className={`seat${active ? ' active' : ''}${seat.folded ? ' folded' : ''}${mine ? ' mine' : ''}${winner > 0 ? ' winner' : ''}${seat.inHand || seat.cards ? '' : ' idle'}`}>
       <div className="hole">
-        {seat.cards ? (
-          <>
-            <PlayingCard key={`${handNumber}-a-${seat.cards[0]}`} card={seat.cards[0]} size={size} anim={mine ? 'deal' : 'flip'} delay={0} win={winner > 0} />
-            <PlayingCard key={`${handNumber}-b-${seat.cards[1]}`} card={seat.cards[1]} size={size} anim={mine ? 'deal' : 'flip'} delay={mine ? 120 : 90} win={winner > 0} />
-          </>
-        ) : seat.hasCards ? (
-          <>
-            <PlayingCard key={`${handNumber}-a`} card={null} size={size} anim="deal" delay={0} />
-            <PlayingCard key={`${handNumber}-b`} card={null} size={size} anim="deal" delay={120} />
-          </>
-        ) : null}
+        {[0, 1].map((i) => {
+          const c = seat.cards?.[i] ?? null;
+          if (c) {
+            return <PlayingCard key={`${handNumber}-${i}-${c}`} card={c} size={size} anim={mine ? 'deal' : 'flip'} delay={mine ? i * 120 : 90 * i} win={winner > 0} />;
+          }
+          // Unknown card: face down while the player still holds live cards, nothing otherwise.
+          return seat.hasCards ? <PlayingCard key={`${handNumber}-${i}`} card={null} size={size} anim="deal" delay={i * 120} /> : null;
+        })}
       </div>
       <div className="plate">
         <div className="avatar" style={{ background: avatarColor(seat.name) }}>

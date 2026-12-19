@@ -4,6 +4,7 @@ import type { SeatView } from '@poker/table';
 import { type User, googleLoginUrl, guestLogin, tableExists } from './api';
 import { Controls } from './Controls';
 import { Felt } from './Felt';
+import { History } from './History';
 import { navigate } from './nav';
 import { isMuted, setMuted, sounds, unlockAudio } from './sound';
 import { useGameSounds, useTurnTicks } from './useGameSounds';
@@ -53,7 +54,8 @@ function Identify({ id, onUser }: { id: string; onUser: (u: User) => void }) {
 }
 
 function LiveTable({ id, user }: { id: string; user: User }) {
-  const { view, error, connected, send } = useTable(id, true);
+  const { view, error, connected, send, history } = useTable(id, true);
+  const [showHistory, setShowHistory] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [copied, setCopied] = useState(false);
   const now = useNow(!!view?.deadline);
@@ -65,6 +67,12 @@ function LiveTable({ id, user }: { id: string; user: User }) {
     window.addEventListener('pointerdown', unlock, { once: true });
     return () => window.removeEventListener('pointerdown', unlock);
   }, []);
+
+  const handNumber = view?.handNumber;
+  const hasResult = !!view?.result;
+  useEffect(() => {
+    if (showHistory && connected) send({ t: 'history' });
+  }, [showHistory, connected, handNumber, hasResult, send]);
 
   if (!view) return <div className="center muted">{connected ? 'Loading table…' : 'Connecting…'}</div>;
 
@@ -90,6 +98,9 @@ function LiveTable({ id, user }: { id: string; user: User }) {
         >
           {muted ? '🔇' : '🔊'}
         </button>
+        <button className="link" onClick={() => setShowHistory(!showHistory)}>
+          History
+        </button>
         <button
           className="link"
           onClick={() => {
@@ -112,9 +123,10 @@ function LiveTable({ id, user }: { id: string; user: User }) {
       ) : (
         <>
           <Felt view={view} onSit={(seat) => send({ t: 'join', name: user.name, seat })} />
-          <Controls view={view} onAction={act} onRebuy={() => send({ t: 'rebuy' })} />
+          <Controls view={view} onAction={act} onRebuy={() => send({ t: 'rebuy' })} onShow={(cards) => send({ t: 'show', cards })} />
         </>
       )}
+      {showHistory && <History hands={history} onClose={() => setShowHistory(false)} />}
       {error && <div className="toast">{error}</div>}
     </main>
   );

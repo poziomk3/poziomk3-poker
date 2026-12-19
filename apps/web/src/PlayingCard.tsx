@@ -26,3 +26,14 @@ export function PlayingCard({ card, size = 'md', delay = 0, anim = 'none', win }
     </span>
   );
 }
+
+/** Inline card for text such as the hand history, e.g. A♠. */
+export function CardText({ card }: { card: Card }) {
+  const red = card[1] === 'h' || card[1] === 'd';
+  return (
+    <span className={`tc${red ? ' red' : ''}`}>
+      {card[0] === 'T' ? '10' : card[0]}
+      {SUIT[card[1]!]}
+    </span>
+  );
+}
