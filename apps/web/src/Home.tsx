@@ -6,7 +6,16 @@ import { navigate } from './nav';
 export function Home({ user }: { user: User | null }) {
   const [code, setCode] = useState('');
   return (
-    <main className="page">
+    <main className="home">
+      <div className="hero">
+        <div className="hero-cards">
+          <span className="card lg face">A<b className="s">♠</b></span>
+          <span className="card lg face red">K<b className="s">♥</b></span>
+        </div>
+        <h1>Poker night, no setup.</h1>
+        <p className="muted">Create a private No-Limit Hold'em table in seconds and send friends a link. Guests welcome.</p>
+      </div>
+      <div className="page">
       <section className="panel">
         <h2>Join a table</h2>
         <form
@@ -17,7 +26,7 @@ export function Home({ user }: { user: User | null }) {
           }}
         >
           <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Table code, e.g. 9NKK3P" maxLength={6} />
-          <button disabled={code.trim().length !== 6}>Join</button>
+          <button className="btn call" disabled={code.trim().length !== 6}>Join</button>
         </form>
         <p className="muted">No account needed. You can join as a guest.</p>
       </section>
@@ -28,12 +37,13 @@ export function Home({ user }: { user: User | null }) {
         ) : (
           <>
             <p className="muted">Creating a table requires signing in with Google.</p>
-            <a className="button" href={googleLoginUrl('/')}>
+            <a className="btn gold" href={googleLoginUrl('/')}>
               Sign in with Google
             </a>
           </>
         )}
       </section>
+      </div>
     </main>
   );
 }
@@ -85,7 +95,7 @@ function CreateTable() {
         <label>Max refills per player<input type="number" min={1} value={s.rebuyMax} onChange={num('rebuyMax')} /></label>
       )}
       {error && <p className="error">{error}</p>}
-      <button disabled={busy}>{busy ? 'Creating…' : 'Create table'}</button>
+      <button className="btn raise" disabled={busy}>{busy ? 'Creating…' : 'Create table'}</button>
     </form>
   );
 }

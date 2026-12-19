@@ -20,15 +20,15 @@ export function App() {
 
   const match = /^\/t\/([A-Za-z0-9]{6})\/?$/.exec(path);
   return (
-    <>
+    <div className="app">
       <header className="topbar">
         <a href="/" onClick={(e) => (e.preventDefault(), navigate('/'))} className="brand">
-          ♠ Poker with friends
+          <span className="suit">♠</span> Poker with friends
         </a>
         <span className="spacer" />
         {user && (
-          <span className="muted">
-            {user.name} <small>({user.kind === 'google' ? 'Google' : 'guest'})</small>{' '}
+          <span className="muted who">
+            {user.name} <small>({user.kind === 'google' ? 'Google' : 'guest'})</small>
             <button className="link" onClick={() => logout().then(() => setUser(null))}>
               Sign out
             </button>
@@ -36,6 +36,6 @@ export function App() {
         )}
       </header>
       {match ? <TablePage id={match[1]!.toUpperCase()} user={user} onUser={setUser} /> : <Home user={user} />}
-    </>
+    </div>
   );
 }
