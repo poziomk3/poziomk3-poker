@@ -4,7 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Greenfield repo (no commits, no source yet). Stack, build and test commands are **not decided** — do not assume any. When a technology is chosen, record it here along with the real build/lint/test commands (including how to run a single test), and delete this section.
+Early implementation. Build order: tables -> post-hand review -> trainer. Stack (see `docs/technologies.md`): TypeScript, npm workspaces, Vite + React SPA as Workers static assets, Hono Worker, one Durable Object per table, D1, GitHub Actions CI/CD. All on Cloudflare's free plan; keep the Worker bundle under 3 MiB compressed. Planning docs live in `docs/` (`requirements/` split by trainer/tables/accounts); keep them in sync with decisions.
+
+Commands (run from repo root; only `packages/engine` exists so far, with a pure no-I/O NLHE engine whose state holds hidden info and must stay server-side; use `visibleEvents` for per-player views):
+- `npm install` - install all workspaces
+- `npm test` - all workspace tests (Vitest); `npm run typecheck` - tsc
+- single test: `npm test -w @poker/engine -- -t "name"` or `npx vitest run test/engine.test.ts` inside `packages/engine`
 
 Owner: poziomk3 (software engineer, implements this together with Claude). Requirements will be specified incrementally; ask before inventing scope.
 

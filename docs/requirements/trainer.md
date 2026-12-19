@@ -1,0 +1,44 @@
+# GTO Trainer
+
+Goal: offer the tools existing GTO study sites offer, in one place, with progress tracking. [Owner]
+The owner will benchmark against existing sites and list the must-have tools (see open questions).
+
+## 1. Theory (static content) - P0
+- Pure theory pages with explanations and the math: pot odds, equity, EV, minimum defense frequency, alpha, fold equity, break-even bluff percentage, SPR, blockers, MDF vs bet size, combinatorics. [Owner]
+- Interactive formula widgets (enter pot/bet, see required equity). [Proposed]
+- Glossary. [Proposed]
+
+## 2. Range study - P0 (preflop), P1 (postflop)
+- Browse ranges by **position**, **action line** (open, 3-bet, 4-bet, vs limp, squeeze, ...), **stack depth**, **bet/raise sizing**, number of players (e.g. 6-max, heads-up, 9-max). [Owner]
+- 13x13 grid with mixed-strategy display (fold/call/raise frequencies per hand). [Proposed]
+- Hand-detail view: EV, equity, combos. [Proposed]
+- Range comparison (e.g. BTN open vs CO open). [Proposed]
+- Later: postflop strategy browser per board texture / flop, with bet-size frequencies. [Owner, P1+]
+
+## 3. Scenario simulation / drills - P0 (preflop), P1 (postflop)
+- Drill mode: given position, stack, action history and hand, user picks action; compare to GTO frequencies and score it. [Owner]
+- Configurable drills: pick positions, stack depths, spot types. [Proposed]
+- Spaced repetition: resurface spots the user got wrong. [Proposed]
+- Equity calculator (hand vs hand/range vs range, board) and a hand-range builder. [Proposed - standard tool on competing sites]
+- Quizzes on theory/math. [Proposed]
+
+## 4. Progress tracking - P1
+- Per-user history of drills: accuracy, EV loss per decision, by position/spot type/stack depth. [Owner]
+- Weak-spot report and streaks. [Proposed]
+- Requires an account (Google). Guests: local-only progress at most. [Proposed]
+
+## 5. Hand-history import and performance analysis - P2
+- Import real-play hand histories (e.g. from GGPoker, which the owner called "poker gg") and assess performance against the solver. [Owner]
+- Feasibility notes [Proposed, **to verify**]:
+  - Direct API/account linking to a poker site is unlikely to exist or be permitted; the realistic approach is **user uploads exported hand-history text files** (or pastes them) which we parse.
+  - Each site has its own text format; start with one (GGPoker) via a parser module, add others later.
+  - Check the site's terms of service on hand-history use/third-party tools before building.
+  - Analysis is only as good as solver coverage: spots outside our data cannot be graded (show "no data" instead of guessing).
+
+## Data source - key dependency
+The trainer needs solver output (ranges/frequencies). Options: [Proposed]
+1. Run an open or commercial solver ourselves for chosen spots and ship processed output as compact static files.
+2. Use open data sets if licensing permits.
+3. Approximate with equity-based models for quick feedback where no solved data exists.
+
+Constraints: license must allow commercial use later; file size must fit free static hosting; real-time postflop solving in the browser/server is expensive, so postflop starts with a limited set of precomputed spots.

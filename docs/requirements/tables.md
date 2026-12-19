@@ -1,0 +1,56 @@
+# Friend Tables
+
+Goal: create a table in seconds and play No-Limit Hold'em with friends, with optional solver review after hands. [Owner]
+
+## 1. Table creation - P0
+- **No currency or bankroll system.** The host sets the starting stack when creating the table and everyone is dealt in with that amount; chips exist only inside the table. [Owner]
+- Create a table and get a shareable link/code. Guests join without an account. [Owner]
+- Configurable rules [Owner]:
+  - Starting stack depth (in big blinds)
+  - Time to act (decision timer)
+  - Rebuy / refill: host chooses off, limited (host sets max count per player) or unlimited; refill resets/tops a player up to the starting stack. All of these are host-set options at creation; defaults are not decided yet. [Owner]
+- Further settings [Proposed]:
+  - Blinds and ante, blind-increase schedule (tournament mode)
+  - Max seats (2-9), game format: cash or tournament
+  - Min/max buy-in, top-up rules, time bank
+  - Private (link/code only) vs password; host controls (kick, pause, change settings between hands)
+  - Run-it-twice, straddle, auto-muck/show rules (later)
+  - Table expiry after inactivity
+
+## 2. Gameplay - P0
+- Full NLHE hand flow: blinds, dealing, betting rounds, all-ins with side pots, showdown, split pots. [Proposed]
+- Server-authoritative engine; action validation; timers with auto-fold/check on timeout. [Proposed]
+- Reconnect after disconnect without losing seat; sit-out / away status. [Proposed]
+- Spectators who see no hidden cards. [Proposed, P1]
+- Chat, emotes, hand log, sounds, animations. [Proposed, P1]
+- Seat/lobby: ready check, host starts game; late join between hands. [Proposed]
+
+## 3. Tournament mode - P1/P2
+- Fixed starting stacks, blind levels on a timer, eliminations, payouts/placement, late registration optional. [Owner: "cash or tournament style"; details Proposed]
+
+## 4. Post-hand solver review - P1
+Personal, per-player feedback on the player's own decisions.
+
+- **Private**: each player sees only their own review; nobody else sees it. [Owner]
+- **Timing**: available for a player as soon as the hand is over *for that player*, e.g. right after folding preflop, without waiting for the rest of the hand. [Owner]
+- **Information boundary**: the review may use only what that player knew or learned during the hand. [Owner]
+  - Hero's own hole cards, board, actions, stack sizes, positions, bet sizes: always usable.
+  - Opponents' hole cards: only if shown at showdown (and only those shown to this player).
+  - A folded player must not learn anything about later streets or other hands (cards dealt later, board runout, opponents' cards) through the review. If they folded preflop, the review covers the preflop decision only.
+- **Content** [Owner]:
+  - Rating of each decision: correct / better available / worse, compared with the solver's strategy for that spot. Example: "folding was correct", or "you should not fold this hand from this position".
+  - At showdown: review of earlier streets, plus the opponent's range estimate at the decision points, e.g. the range the solver assumes for them given their actions.
+- **Opt-out** [Owner]: a player can hide/disable reviews entirely (per player setting, possibly toggled per table or per hand) and nothing is computed or shown unless enabled. [Proposed: setting persists in the profile; guests keep it locally]
+- **Table-host option** [Proposed]: the host can disable reviews for the whole table (for example for friends who want a pure game).
+- **Coverage**: reviews only appear for spots covered by solver data (preflop first); otherwise show "no solver data". [Proposed]
+- Reuses trainer data and the range viewer. [Proposed]
+
+Design implication [Proposed]: the review is computed from a per-player *view* of the hand (a log filtered to what that player could see), never from the full server hand log. This makes the information boundary enforceable by construction and testable.
+
+## 5. History and stats - P1
+- Hand history per table session, downloadable; session results (chips won/lost). [Proposed]
+- Per-user stats (VPIP, PFR, ...) for logged-in users. [Proposed, P2]
+
+## 6. Integrity - P0
+- CSPRNG shuffle, hole cards sent only to their owner, no client-side trust. [Proposed]
+- Basic collusion/multi-account risk is accepted for friends-only; revisit before going public. [Proposed]
