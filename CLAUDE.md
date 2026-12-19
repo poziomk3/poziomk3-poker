@@ -23,6 +23,8 @@ Three layers, each depending only on the one above it:
 
 Keep logic in layers 1-2 (testable in plain Node); the Durable Object should stay plumbing.
 
+Commits follow Conventional Commits (`feat(table): ...`, `fix(engine): ...`, `docs:`, `ci:`, `chore:`; scope = package name).
+
 Owner: poziomk3 (software engineer, implements this together with Claude). Requirements will be specified incrementally; ask before inventing scope.
 
 ## Product goals
