@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Card, newDeck, shuffle, evaluate5, evaluateBest, categoryOf, HandCategory } from '../src';
+import { type Card, newDeck, shuffle, evaluate5, evaluateBest, categoryOf, HandCategory, cardId, idToCard, scoreIds } from '../src';
 
 const h = (s: string) => s.split(' ') as Card[];
 
@@ -43,5 +43,26 @@ describe('evaluator', () => {
     const board = h('As Ks Qs Js Ts');
     expect(evaluateBest([...board, '2c', '3d'] as Card[])).toBe(evaluate5(board));
     expect(categoryOf(evaluateBest(h('Ah Ad Ac Kd Ks 2c 3d')))).toBe(HandCategory.FullHouse);
+  });
+});
+
+describe('fast evaluator', () => {
+  it('round-trips card ids', () => {
+    for (const c of newDeck()) expect(idToCard(cardId(c))).toBe(c);
+  });
+  it('matches the reference evaluator on random 5-7 card hands', () => {
+    let seed = 12345;
+    const rnd = (m: number) => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), seed % m);
+    for (let i = 0; i < 20000; i++) {
+      const n = 5 + (i % 3);
+      const cards = shuffle(newDeck(), rnd).slice(0, n);
+      expect(scoreIds(cards.map(cardId), n)).toBe(evaluateBest(cards));
+    }
+  });
+  it('handles wheel, steel wheel and two trips', () => {
+    const ids = (s: string) => (s.split(' ') as Card[]).map(cardId);
+    expect(scoreIds(ids('Ah 2d 3c 4s 5h 9d Kc'), 7)).toBe(evaluateBest('Ah 2d 3c 4s 5h 9d Kc'.split(' ') as Card[]));
+    expect(scoreIds(ids('Ah 2h 3h 4h 5h 9d Kc'), 7)).toBe(evaluateBest('Ah 2h 3h 4h 5h 9d Kc'.split(' ') as Card[]));
+    expect(scoreIds(ids('Ah Ad Ac Kh Kd Kc 2s'), 7)).toBe(evaluateBest('Ah Ad Ac Kh Kd Kc 2s'.split(' ') as Card[]));
   });
 });
