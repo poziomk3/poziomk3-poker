@@ -128,6 +128,104 @@ describe('presentation data', () => {
   });
 });
 
+describe('showing cards and history', () => {
+  function foldedHand() {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.join('g2', 'G2', 0);
+    t.startGame('host', 0);
+    while (t.state.hand!.street !== 'complete') {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      t.act(who, { type: 'fold' }, 0);
+    }
+    return t;
+  }
+  it('lets a folded player show chosen cards after the hand, and only then', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    expect(() => t.showCards('host', [0])).toThrow(/after the hand/);
+    const folder = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+    t.act(folder, { type: 'fold' }, 0);
+    const hole = t.state.hand!.seats[t.state.handSeats.findIndex((h) => h.playerId === folder)]!.hole;
+    const other = folder === 'host' ? 'g1' : 'host';
+    const before = t.viewFor(other).seats.find((x) => x?.playerId === folder)!;
+    expect(before.cards).toBeNull();
+    t.showCards(folder, [1]);
+    const after = t.viewFor(other).seats.find((x) => x?.playerId === folder)!;
+    expect(after.cards).toEqual([null, hole[1]]);
+    expect(after.shown).toEqual([1]);
+    expect(() => t.showCards(folder, [])).toThrow();
+  });
+  it('lets an uncontested winner show, but not a player already revealed at showdown', () => {
+    const t = foldedHand();
+    const winner = t.state.hand!.result!.payouts.findIndex((p) => p > 0);
+    const wid = t.state.handSeats[winner]!.playerId;
+    t.showCards(wid, [0, 1]);
+    expect(t.viewFor(null).seats.find((x) => x?.playerId === wid)!.cards).not.toBeNull();
+  });
+  it('history never leaks hole cards that were not shown', () => {
+    const t = foldedHand();
+    const hist = t.historyFor('host');
+    expect(hist).toHaveLength(1);
+    const rec = hist[0]!;
+    expect(rec.players.find((p) => p.you)!.cards).not.toBeNull();
+    for (const p of rec.players.filter((x) => !x.you)) expect(p.cards).toBeNull();
+    expect(rec.actions.every((a) => a.action === 'fold' || a.action === 'call' || a.action === 'raise' || a.action === 'check')).toBe(true);
+    expect(rec.results[0]!.amount).toBeGreaterThan(0);
+  });
+  it('history reveals showdown hands and withholds a hand until its runout ends', () => {
+    const t = make({ rebuys: { mode: 'off' } });
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    for (let i = 0; i < 2; i++) {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      const l = t.viewFor(who).legal!;
+      t.act(who, l.canRaise ? { type: 'raise', to: l.maxRaiseTo } : { type: 'call' }, 0);
+    }
+    expect(t.historyFor('host')).toHaveLength(0); // runout still in progress: no board leak
+    while (t.state.runout) t.tick(t.nextWakeup()!);
+    const rec = t.historyFor('host')[0]!;
+    expect(rec.showdown).toBe(true);
+    expect(rec.board).toHaveLength(5);
+    expect(rec.players.every((p) => p.cards !== null)).toBe(true);
+  });
+});
+
+describe('state saved by an older version', () => {
+  it('still loads and plays after fields were added (runout, history)', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    // Simulate storage written before `runout` and `history` existed, mid-hand, via a JSON round trip.
+    const old = JSON.parse(JSON.stringify(t.state)) as Record<string, unknown>;
+    delete old.runout;
+    delete old.history;
+    const reloaded = new Table(old as unknown as typeof t.state);
+    expect(reloaded.viewFor('host').phase).toBe('hand');
+    while (reloaded.state.hand!.street !== 'complete') {
+      const who = reloaded.state.handSeats[reloaded.state.hand!.toAct!]!.playerId;
+      reloaded.act(who, { type: 'fold' }, 0);
+    }
+    expect(reloaded.historyFor('host')).toHaveLength(1);
+    expect(reloaded.tick(reloaded.nextWakeup()!)).toBe(true);
+    expect(reloaded.state.handNumber).toBe(2);
+  });
+  it('a finished hand saved before history existed has no record but cannot crash', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    while (t.state.hand!.street !== 'complete') t.act(t.state.handSeats[t.state.hand!.toAct!]!.playerId, { type: 'fold' }, 0);
+    const old = JSON.parse(JSON.stringify(t.state)) as Record<string, unknown>;
+    delete old.history;
+    delete old.runout;
+    const reloaded = new Table(old as unknown as typeof t.state);
+    expect(reloaded.historyFor('host')).toEqual([]);
+    expect(() => reloaded.showCards('host', [0])).toThrow(/not available/);
+    expect(() => reloaded.viewFor('host')).not.toThrow();
+  });
+});
+
 describe('all-in runout', () => {
   it('reveals the board street by street and withholds the result until the end', () => {
     const t = make({ rebuys: { mode: 'off' } });

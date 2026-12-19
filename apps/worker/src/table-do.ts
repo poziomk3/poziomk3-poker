@@ -91,6 +91,12 @@ export class TableDO extends DurableObject<Env> {
         case 'leave':
           table.leave(who.playerId, now);
           break;
+        case 'show':
+          table.showCards(who.playerId, Array.isArray(msg.cards) ? msg.cards.filter((n) => Number.isInteger(n)) : []);
+          break;
+        case 'history':
+          ws.send(JSON.stringify({ t: 'history', hands: table.historyFor(who.playerId) } satisfies ServerMessage));
+          return;
         default:
           throw new TableError('unknown message');
       }

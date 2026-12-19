@@ -3,7 +3,8 @@ import {
   type Action, type HandEvent, type HandState, type RandomInt,
   applyAction, createHand, getLegalActions, totalPot, visibleEvents,
 } from '@poker/engine';
-import type { LastAction, SeatView, TableSettings, TableView } from './types';
+import type { Card } from '@poker/engine';
+import type { CardPair, HandRecordView, HistoryAction, LastAction, SeatView, TableSettings, TableView } from './types';
 
 const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
 
@@ -47,9 +48,25 @@ export interface TableState {
    * server-side; the result and payouts stay hidden until the runout finishes.
    */
   runout?: { shown: number; nextAt: number } | null;
+  /** Finished hands, oldest first. Server-side: contains hole cards, never sent as-is. */
+  history?: HandRecord[];
 }
 
-export const NEXT_HAND_DELAY_MS = 4000;
+export interface HandRecord {
+  number: number;
+  blinds: { small: number; big: number };
+  players: { id: string; name: string; stack: number; hole: [Card, Card]; folded: boolean }[];
+  blindsPosted: { player: string; kind: 'small' | 'big'; amount: number }[];
+  actions: HistoryAction[];
+  board: Card[];
+  showdown: boolean;
+  results: { id: string; name: string; amount: number; handName: string | null }[];
+  /** Cards players chose to show after the hand: playerId -> card indexes. */
+  shown: Record<string, number[]>;
+}
+
+export const NEXT_HAND_DELAY_MS = 5000;
+export const HISTORY_LIMIT = 20;
 /** Pause before the first runout card, and between later reveals. */
 export const RUNOUT_FIRST_DELAY_MS = 1800;
 export const RUNOUT_STEP_DELAY_MS = 2200;
@@ -97,6 +114,7 @@ export class Table {
         nextHandAt: null,
         handNumber: 0,
         runout: null,
+        history: [],
       },
       opts.randomInt,
     );
@@ -196,6 +214,7 @@ export class Table {
       const r = s.runout;
       if (r.shown >= 5) {
         s.runout = null;
+        this.archive();
         s.nextHandAt = s.started ? now + NEXT_HAND_DELAY_MS : null;
       } else {
         r.shown = r.shown === 0 ? 3 : r.shown + 1;
@@ -223,6 +242,74 @@ export class Table {
     if (s.runout) return s.runout.nextAt;
     const t = this.handActive ? s.deadline : s.nextHandAt;
     return t ?? null;
+  }
+
+  /** Voluntarily show cards after a hand (folders and uncontested winners). */
+  showCards(playerId: string, cards: number[]): void {
+    const s = this.state;
+    const hand = s.hand;
+    if (!hand || hand.street !== 'complete' || s.runout) throw new TableError('cards can only be shown after the hand ends');
+    const h = s.handSeats.findIndex((x) => x.playerId === playerId);
+    if (h === -1) throw new TableError('you were not in this hand');
+    if (hand.result?.showdown && !hand.seats[h]!.folded) throw new TableError('your cards are already shown');
+    const idx = [...new Set(cards)].filter((i) => i === 0 || i === 1);
+    if (idx.length === 0) throw new TableError('choose a card to show');
+    const rec = s.history?.at(-1);
+    if (!rec || rec.number !== s.handNumber) throw new TableError('hand is not available');
+    rec.shown[playerId] = [...new Set([...(rec.shown[playerId] ?? []), ...idx])].sort();
+  }
+
+  /** Finished hands as `playerId` may see them, newest first. */
+  historyFor(playerId: string): HandRecordView[] {
+    return [...(this.state.history ?? [])].reverse().map((r) => {
+      const view = (p: HandRecord['players'][number]): CardPair | null => {
+        if (p.id === playerId || (r.showdown && !p.folded)) return [p.hole[0], p.hole[1]];
+        const shown = r.shown[p.id] ?? [];
+        return shown.length ? [shown.includes(0) ? p.hole[0] : null, shown.includes(1) ? p.hole[1] : null] : null;
+      };
+      return {
+        number: r.number,
+        blinds: r.blinds,
+        players: r.players.map((p) => ({ name: p.name, stack: p.stack, cards: view(p), you: p.id === playerId })),
+        blindsPosted: r.blindsPosted,
+        actions: r.actions,
+        board: r.board,
+        showdown: r.showdown,
+        results: r.results.map(({ name, amount, handName }) => ({ player: name, amount, handName })),
+      };
+    });
+  }
+
+  private archive(): void {
+    const s = this.state;
+    const hand = s.hand;
+    if (!hand || hand.street !== 'complete') return;
+    const names = s.handSeats.map((h) => h.name);
+    let street: HistoryAction['street'] = 'preflop';
+    let start: { id: string; stack: number }[] = [];
+    const rec: HandRecord = {
+      number: s.handNumber, blinds: s.settings.blinds, players: [], blindsPosted: [], actions: [], board: [],
+      showdown: hand.result?.showdown ?? false, results: [], shown: {},
+    };
+    const scores = new Map<number, number>();
+    const won = new Map<number, number>();
+    for (const e of hand.events) {
+      if (e.type === 'hand-start') start = e.seats;
+      else if (e.type === 'post-blind') rec.blindsPosted.push({ player: names[e.seat]!, kind: e.blind, amount: e.amount });
+      else if (e.type === 'board') {
+        street = e.street;
+        rec.board.push(...e.cards);
+      } else if (e.type === 'action')
+        rec.actions.push({ street, player: names[e.seat]!, action: e.action, amount: e.amount, to: e.to, allIn: e.allIn });
+      else if (e.type === 'showdown') scores.set(e.seat, e.score);
+      else if (e.type === 'award') won.set(e.seat, (won.get(e.seat) ?? 0) + e.amount);
+    }
+    rec.players = hand.seats.map((hs, i) => ({ id: hs.id, name: names[i]!, stack: start[i]?.stack ?? 0, hole: hs.hole, folded: hs.folded }));
+    rec.results = [...won].map(([seat, amount]) => ({
+      id: hand.seats[seat]!.id, name: names[seat]!, amount,
+      handName: scores.has(seat) ? HAND_NAMES[categoryOf(scores.get(seat)!)]! : null,
+    }));
+    s.history = [...(s.history ?? []), rec].slice(-HISTORY_LIMIT);
   }
 
   // ---- internals -----------------------------------------------------------
@@ -292,6 +379,7 @@ export class Table {
         s.nextHandAt = null;
       } else {
         s.nextHandAt = s.started ? now + NEXT_HAND_DELAY_MS : null;
+        this.archive();
       }
     } else {
       s.deadline = now + s.settings.turnSeconds * 1000;
@@ -308,6 +396,8 @@ export class Table {
     const you = playerId ? this.seatOf(playerId) : -1;
     const showdown = hand?.result?.showdown ?? false;
     const revealing = !!s.runout && !!hand;
+    const last = s.history?.at(-1);
+    const record = last && last.number === s.handNumber && !revealing ? last : null;
 
     // Latest action per hand seat; non-fold actions clear when a new street is dealt.
     const lastActions = new Map<number, LastAction>();
@@ -328,6 +418,12 @@ export class Table {
       const hs = hand && h !== -1 ? hand.seats[h]! : null;
       const mine = playerId !== null && seat.playerId === playerId;
       const revealed = hs !== null && (mine || (showdown && !hs.folded));
+      const publicIdx = hs === null ? [] : showdown && !hs.folded ? [0, 1] : (record?.shown[seat.playerId] ?? []);
+      let cards: CardPair | null = null;
+      if (hs) {
+        if (mine) cards = [hs.hole[0], hs.hole[1]];
+        else if (publicIdx.length) cards = [publicIdx.includes(0) ? hs.hole[0] : null, publicIdx.includes(1) ? hs.hole[1] : null];
+      }
       return {
         index: t,
         playerId: seat.playerId,
@@ -340,7 +436,8 @@ export class Table {
         isButton: s.button === t,
         connected: seat.connected,
         leaving: seat.leaving,
-        cards: revealed ? hs!.hole : null,
+        cards,
+        shown: publicIdx,
         lastAction: hs && h !== -1 ? (lastActions.get(h) ?? null) : null,
         handName: !revealing && revealed && showdown && h !== -1 && handScores.has(h) ? HAND_NAMES[categoryOf(handScores.get(h)!)]! : null,
         hasCards: hs !== null && !hs.folded,

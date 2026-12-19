@@ -1,5 +1,7 @@
 import type { Action, Card, LegalActions } from '@poker/engine';
 
+export type CardPair = [Card | null, Card | null];
+
 export type RebuyRule = { mode: 'off' } | { mode: 'limited'; max: number } | { mode: 'unlimited' };
 
 export interface TableSettings {
@@ -17,9 +19,36 @@ export type ClientMessage =
   | { t: 'start' }
   | { t: 'action'; action: Action }
   | { t: 'rebuy' }
-  | { t: 'leave' };
+  | { t: 'leave' }
+  /** Show cards after the hand: indexes 0 and/or 1 of your hole cards. */
+  | { t: 'show'; cards: number[] }
+  | { t: 'history' };
 
-export type ServerMessage = { t: 'state'; view: TableView } | { t: 'error'; message: string };
+export type ServerMessage =
+  | { t: 'state'; view: TableView }
+  | { t: 'history'; hands: HandRecordView[] }
+  | { t: 'error'; message: string };
+
+export interface HistoryAction {
+  street: 'preflop' | 'flop' | 'turn' | 'river';
+  player: string;
+  action: 'fold' | 'check' | 'call' | 'raise';
+  amount: number;
+  to: number;
+  allIn: boolean;
+}
+
+/** One finished hand as a given viewer may see it (other players' hole cards only if shown). */
+export interface HandRecordView {
+  number: number;
+  blinds: { small: number; big: number };
+  players: { name: string; stack: number; cards: CardPair | null; you: boolean }[];
+  blindsPosted: { player: string; kind: 'small' | 'big'; amount: number }[];
+  actions: HistoryAction[];
+  board: Card[];
+  showdown: boolean;
+  results: { player: string; amount: number; handName: string | null }[];
+}
 
 export interface LastAction {
   action: 'fold' | 'check' | 'call' | 'raise';
@@ -42,8 +71,10 @@ export interface SeatView {
   isButton: boolean;
   connected: boolean;
   leaving: boolean;
-  /** Own cards, or revealed cards at showdown. Null when hidden or not dealt. */
-  cards: [Card, Card] | null;
+  /** Cards this viewer can see: own cards, showdown cards, or cards the player chose to show. */
+  cards: CardPair | null;
+  /** Indexes (0/1) of this player's cards that everyone can see. */
+  shown: number[];
   /** Latest action this street (a fold stays for the rest of the hand). */
   lastAction: LastAction | null;
   /** Name of the made hand, shown only for showdown hands, e.g. "Flush". */
