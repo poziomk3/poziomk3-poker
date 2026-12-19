@@ -43,6 +43,10 @@ export class TableDO extends DurableObject<Env> {
       return new Response('ok');
     }
 
+    if (url.pathname === '/info') {
+      return this.table ? Response.json({ exists: true }) : new Response('no such table', { status: 404 });
+    }
+
     if (url.pathname === '/ws') {
       if (!this.table) return new Response('no such table', { status: 404 });
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });

@@ -1,0 +1,65 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ClientMessage, ServerMessage, TableView } from '@poker/table';
+
+export function useTable(id: string, enabled: boolean) {
+  const [view, setView] = useState<TableView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [connected, setConnected] = useState(false);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let stopped = false;
+    let retry = 0;
+    let timer: number | undefined;
+    const connect = () => {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${proto}//${location.host}/api/tables/${id}/ws`);
+      wsRef.current = ws;
+      ws.onopen = () => {
+        retry = 0;
+        setConnected(true);
+      };
+      ws.onmessage = (e) => {
+        const msg = JSON.parse(String(e.data)) as ServerMessage;
+        if (msg.t === 'state') setView(msg.view);
+        else setError(msg.message);
+      };
+      ws.onclose = () => {
+        setConnected(false);
+        if (stopped) return;
+        retry++;
+        timer = window.setTimeout(connect, Math.min(500 * 2 ** retry, 8000));
+      };
+    };
+    connect();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      wsRef.current?.close();
+    };
+  }, [id, enabled]);
+
+  useEffect(() => {
+    if (!error) return;
+    const t = window.setTimeout(() => setError(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [error]);
+
+  const send = useCallback((m: ClientMessage) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) wsRef.current.send(JSON.stringify(m));
+  }, []);
+
+  return { view, error, connected, send };
+}
+
+/** Re-renders about twice a second while `active`, for countdowns. */
+export function useNow(active: boolean): number {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const t = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(t);
+  }, [active]);
+  return now;
+}

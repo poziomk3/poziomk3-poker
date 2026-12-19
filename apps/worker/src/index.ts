@@ -126,6 +126,13 @@ app.post('/api/tables', async (c) => {
   return c.json({ error: 'could not allocate a table code' }, 500);
 });
 
+app.get('/api/tables/:id', async (c) => {
+  const id = c.req.param('id').toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(id)) return c.json({ error: 'invalid table code' }, 400);
+  const res = await c.env.TABLES.get(c.env.TABLES.idFromName(id)).fetch('https://table/info');
+  return res.ok ? c.json({ exists: true }) : c.json({ error: 'no such table' }, 404);
+});
+
 app.get('/api/tables/:id/ws', async (c) => {
   const session = c.get('session');
   if (!session) return c.json({ error: 'sign in or continue as guest first' }, 401);
