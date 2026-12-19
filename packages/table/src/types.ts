@@ -21,6 +21,15 @@ export type ClientMessage =
 
 export type ServerMessage = { t: 'state'; view: TableView } | { t: 'error'; message: string };
 
+export interface LastAction {
+  action: 'fold' | 'check' | 'call' | 'raise';
+  /** Chips added by this action. */
+  amount: number;
+  /** Street total after the action. */
+  to: number;
+  allIn: boolean;
+}
+
 export interface SeatView {
   index: number;
   playerId: string;
@@ -35,6 +44,10 @@ export interface SeatView {
   leaving: boolean;
   /** Own cards, or revealed cards at showdown. Null when hidden or not dealt. */
   cards: [Card, Card] | null;
+  /** Latest action this street (a fold stays for the rest of the hand). */
+  lastAction: LastAction | null;
+  /** Name of the made hand, shown only for showdown hands, e.g. "Flush". */
+  handName: string | null;
   /** True when the seat holds live cards (shown face-down to others). */
   hasCards: boolean;
 }

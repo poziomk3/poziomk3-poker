@@ -1,8 +1,11 @@
 import {
+  categoryOf,
   type Action, type HandEvent, type HandState, type RandomInt,
   applyAction, createHand, getLegalActions, totalPot, visibleEvents,
 } from '@poker/engine';
-import type { SeatView, TableSettings, TableView } from './types';
+import type { LastAction, SeatView, TableSettings, TableView } from './types';
+
+const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
 
 export class TableError extends Error {}
 
@@ -264,6 +267,19 @@ export class Table {
     const you = playerId ? this.seatOf(playerId) : -1;
     const showdown = hand?.result?.showdown ?? false;
 
+    // Latest action per hand seat; non-fold actions clear when a new street is dealt.
+    const lastActions = new Map<number, LastAction>();
+    const handScores = new Map<number, number>();
+    for (const e of hand?.events ?? []) {
+      if (e.type === 'board') {
+        for (const [k, v] of lastActions) if (v.action !== 'fold') lastActions.delete(k);
+      } else if (e.type === 'action') {
+        lastActions.set(e.seat, { action: e.action, amount: e.amount, to: e.to, allIn: e.allIn });
+      } else if (e.type === 'showdown') {
+        handScores.set(e.seat, e.score);
+      }
+    }
+
     const seats: (SeatView | null)[] = s.seats.map((seat, t) => {
       if (!seat) return null;
       const h = s.handSeats.findIndex((x) => x.seat === t && x.playerId === seat.playerId);
@@ -283,6 +299,8 @@ export class Table {
         connected: seat.connected,
         leaving: seat.leaving,
         cards: revealed ? hs!.hole : null,
+        lastAction: hs && h !== -1 ? (lastActions.get(h) ?? null) : null,
+        handName: revealed && showdown && h !== -1 && handScores.has(h) ? HAND_NAMES[categoryOf(handScores.get(h)!)]! : null,
         hasCards: hs !== null && !hs.folded,
       };
     });

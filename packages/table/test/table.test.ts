@@ -107,6 +107,27 @@ describe('flow', () => {
   });
 });
 
+describe('presentation data', () => {
+  it('exposes last actions and showdown hand names without leaking before showdown', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    const first = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+    t.act(first, { type: 'raise', to: 6 }, 0);
+    const seat = t.viewFor(null).seats.find((s) => s?.playerId === first)!;
+    expect(seat.lastAction).toMatchObject({ action: 'raise', to: 6 });
+    expect(seat.handName).toBeNull();
+    // Check down to a showdown.
+    while (t.state.hand!.street !== 'complete') {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      const l = t.viewFor(who).legal!;
+      t.act(who, l.canCheck ? { type: 'check' } : { type: 'call' }, 0);
+    }
+    const names = t.viewFor(null).seats.filter(Boolean).map((s) => s!.handName);
+    expect(names.every((n) => typeof n === 'string')).toBe(true);
+  });
+});
+
 describe('rebuys', () => {
   function bustOne(t: Table) {
     // First actor goes all-in, the other calls; loop until someone is at 0.
