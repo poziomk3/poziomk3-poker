@@ -3,7 +3,7 @@ import type { TableView } from '@poker/table';
 import { ChipStack } from './Chips';
 import { PlayingCard } from './PlayingCard';
 import { Seat } from './Seat';
-import { POT_POS, betPos, seatPos } from './layout';
+import { POT_POS, betPos, dealerPos, seatPos } from './layout';
 import { useNow } from './useTable';
 
 interface Props {
@@ -77,6 +77,17 @@ export function Felt({ view, onSit }: Props) {
             })}
           </div>
         )}
+
+        {(() => {
+          const b = view.seats.findIndex((x) => x?.isButton);
+          if (b === -1) return null;
+          const d = dealerPos(b, anchor, n);
+          return (
+            <div className="dealer-btn" style={{ left: `${d.x}%`, top: `${d.y}%` }} title={`Dealer: ${view.seats[b]!.name}`}>
+              <span>D</span>
+            </div>
+          );
+        })()}
 
         {view.seats.map((seat, i) => {
           const p = seatPos(i, anchor, n);

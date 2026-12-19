@@ -17,6 +17,11 @@ Goal: create a table in seconds and play No-Limit Hold'em with friends, with opt
   - Run-it-twice, straddle, auto-muck/show rules (later)
   - Table expiry after inactivity
 
+### Host controls during play [Owner]
+- The host can change the table settings at any time, before or during the game (seats, starting stack, blinds, turn timer, refills). A hand already in progress keeps the blinds it started with; changes apply from the next hand and never touch anyone's current chips. Seats can only shrink over empty seats.
+- The host can remove a player. Mid-hand the player folds automatically when their turn comes and is gone when the hand ends, taking their chips with them. A removed player cannot sit down again at that table (tracked by player id, so a guest who clears cookies could get around it; acceptable for friends' tables). [Proposed]
+- Not built yet: transferring the host role, pausing the game, kicking spectators.
+
 ## 2. Gameplay - P0
 - Full NLHE hand flow: blinds, dealing, betting rounds, all-ins with side pots, showdown, split pots. [Proposed]
 - Server-authoritative engine; action validation; timers with auto-fold/check on timeout. [Proposed]

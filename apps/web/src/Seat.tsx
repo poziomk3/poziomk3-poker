@@ -59,7 +59,6 @@ export function Seat({ seat, handNumber, active, mine, winner, showBadge, timer 
           <div className="name" title={seat.name}>{seat.name}</div>
           <div className="stack">{seat.allIn ? 'ALL-IN' : seat.stack.toLocaleString()}</div>
         </div>
-        {seat.isButton && <span className="dealer" title="Dealer">D</span>}
       </div>
       {actionText && (showBadge || la?.action === 'fold') && <div className={`badge ${la!.action}${la!.allIn ? ' allin' : ''}`} key={actionText}>{actionText}</div>}
       {seat.handName && <div className="handname">{seat.handName}</div>}

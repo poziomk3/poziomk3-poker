@@ -1,5 +1,5 @@
+import { DEFAULT_FORM, SettingsFields, type SettingsForm, toSettings } from './SettingsFields';
 import { useState } from 'react';
-import type { TableSettings } from '@poker/table';
 import { type User, createTable, googleLoginUrl } from './api';
 import { navigate } from './nav';
 
@@ -49,27 +49,16 @@ export function Home({ user }: { user: User | null }) {
 }
 
 function CreateTable() {
-  const [s, setS] = useState({
-    maxSeats: 6, startingStack: 200, small: 1, big: 2, turnSeconds: 30,
-    rebuyMode: 'limited' as 'off' | 'limited' | 'unlimited', rebuyMax: 2,
-  });
+  const [s, setS] = useState<SettingsForm>(DEFAULT_FORM);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const num = (k: keyof typeof s) => (e: React.ChangeEvent<HTMLInputElement>) => setS({ ...s, [k]: Number(e.target.value) });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const settings: TableSettings = {
-      maxSeats: s.maxSeats,
-      startingStack: s.startingStack,
-      blinds: { small: s.small, big: s.big },
-      turnSeconds: s.turnSeconds,
-      rebuys: s.rebuyMode === 'limited' ? { mode: 'limited', max: s.rebuyMax } : { mode: s.rebuyMode },
-    };
     try {
-      navigate(`/t/${await createTable(settings)}`);
+      navigate(`/t/${await createTable(toSettings(s))}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed');
       setBusy(false);
@@ -78,22 +67,7 @@ function CreateTable() {
 
   return (
     <form className="form" onSubmit={submit}>
-      <label>Seats<input type="number" min={2} max={9} value={s.maxSeats} onChange={num('maxSeats')} /></label>
-      <label>Starting stack (chips)<input type="number" min={1} value={s.startingStack} onChange={num('startingStack')} /></label>
-      <label>Small blind<input type="number" min={1} value={s.small} onChange={num('small')} /></label>
-      <label>Big blind<input type="number" min={1} value={s.big} onChange={num('big')} /></label>
-      <label>Time to act (seconds)<input type="number" min={5} max={600} value={s.turnSeconds} onChange={num('turnSeconds')} /></label>
-      <label>
-        Refills
-        <select value={s.rebuyMode} onChange={(e) => setS({ ...s, rebuyMode: e.target.value as typeof s.rebuyMode })}>
-          <option value="off">Not allowed</option>
-          <option value="limited">Limited</option>
-          <option value="unlimited">Unlimited</option>
-        </select>
-      </label>
-      {s.rebuyMode === 'limited' && (
-        <label>Max refills per player<input type="number" min={1} value={s.rebuyMax} onChange={num('rebuyMax')} /></label>
-      )}
+      <SettingsFields value={s} onChange={setS} />
       {error && <p className="error">{error}</p>}
       <button className="btn raise" disabled={busy}>{busy ? 'Creating…' : 'Create table'}</button>
     </form>

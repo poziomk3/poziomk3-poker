@@ -5,6 +5,7 @@ import { type User, googleLoginUrl, guestLogin, tableExists } from './api';
 import { Controls } from './Controls';
 import { Felt } from './Felt';
 import { History } from './History';
+import { HostPanel } from './HostPanel';
 import { ReviewPanel, reviewEnabled, setReviewEnabled, useReview } from './ReviewPanel';
 import { navigate } from './nav';
 import { isMuted, setMuted, sounds, unlockAudio } from './sound';
@@ -59,6 +60,7 @@ function LiveTable({ id, user }: { id: string; user: User }) {
   const [reviewOn, setReviewOn] = useState(reviewEnabled());
   const rv = useReview(view, connected, send, review, reviewOn);
   const [showHistory, setShowHistory] = useState(false);
+  const [showHost, setShowHost] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [copied, setCopied] = useState(false);
   const now = useNow(!!view?.deadline);
@@ -101,7 +103,12 @@ function LiveTable({ id, user }: { id: string; user: User }) {
         >
           {muted ? '🔇' : '🔊'}
         </button>
-        <button className="link" onClick={() => setShowHistory(!showHistory)}>
+        {view.hostId === user.id && (
+          <button className="link" onClick={() => (setShowHost(!showHost), setShowHistory(false))}>
+            Host controls
+          </button>
+        )}
+        <button className="link" onClick={() => (setShowHistory(!showHistory), setShowHost(false))}>
           History
         </button>
         <button
@@ -137,6 +144,7 @@ function LiveTable({ id, user }: { id: string; user: User }) {
         )}
       </div>
 
+      <div className="table-body">
       {view.phase === 'lobby' ? (
         <Lobby view={view} user={user} send={send} link={link} />
       ) : (
@@ -145,8 +153,9 @@ function LiveTable({ id, user }: { id: string; user: User }) {
           <Controls view={view} onAction={act} onRebuy={() => send({ t: 'rebuy' })} onShow={(cards) => send({ t: 'show', cards })} />
         </>
       )}
+      {showHost && view.hostId === user.id && <HostPanel view={view} send={send} onClose={() => setShowHost(false)} />}
       {showHistory && <History hands={history} onClose={() => setShowHistory(false)} />}
-      {reviewOn && rv.open && rv.result && !showHistory && (
+      {reviewOn && rv.open && rv.result && !showHistory && !showHost && (
         <ReviewPanel
           number={rv.result.number}
           review={rv.result.review}
@@ -157,6 +166,7 @@ function LiveTable({ id, user }: { id: string; user: User }) {
           }}
         />
       )}
+      </div>
       {error && <div className="toast">{error}</div>}
     </main>
   );

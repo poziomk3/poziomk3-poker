@@ -4,7 +4,7 @@ const SUIT: Record<string, string> = { s: '♠', h: '♥', d: '♦', c: '♣' };
 
 interface Props {
   card: Card | null;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   /** Animation delay in ms, for staggered dealing. */
   delay?: number;
   /** 'deal' flies in from the deck; 'flip' turns over in place. */
