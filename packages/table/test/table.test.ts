@@ -128,6 +128,42 @@ describe('presentation data', () => {
   });
 });
 
+describe('all-in runout', () => {
+  it('reveals the board street by street and withholds the result until the end', () => {
+    const t = make({ rebuys: { mode: 'off' } });
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    const shove = () => {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      const l = t.viewFor(who).legal!;
+      t.act(who, l.canRaise ? { type: 'raise', to: l.maxRaiseTo } : { type: 'call' }, 0);
+    };
+    shove();
+    shove(); // call
+    const v0 = t.viewFor('host');
+    expect(v0.phase).toBe('hand');
+    expect(v0.board).toHaveLength(0);
+    expect(v0.result).toBeNull();
+    expect(v0.pot).toBe(200);
+    expect(v0.seats.filter(Boolean).every((x) => x!.stack === 0 && x!.cards !== null)).toBe(true);
+    const lens: number[] = [];
+    let now = 0;
+    for (let i = 0; i < 6 && t.state.runout; i++) {
+      now = t.nextWakeup()!;
+      expect(t.tick(now)).toBe(true);
+      lens.push(t.viewFor('host').board.length);
+      if (t.state.runout) expect(t.viewFor('host').result).toBeNull();
+    }
+    expect(lens.slice(0, 3)).toEqual([3, 4, 5]);
+    const done = t.viewFor('host');
+    expect(done.result).not.toBeNull();
+    expect(done.board).toHaveLength(5);
+    expect(done.phase).toBe('between-hands');
+    expect(total(t)).toBe(200);
+    expect(() => t.rebuy('host', now)).toThrow();
+  });
+});
+
 describe('rebuys', () => {
   function bustOne(t: Table) {
     // First actor goes all-in, the other calls; loop until someone is at 0.
@@ -148,6 +184,7 @@ describe('rebuys', () => {
     t.startGame('host', 0);
     expect(() => t.rebuy('g1', 0)).toThrow(); // in a hand / stack full
     bustOne(t);
+    while (t.state.runout) t.tick(t.nextWakeup()!); // let any all-in runout finish first
     const broke = t.state.seats.find((s) => s && s.stack === 0)!;
     t.rebuy(broke.playerId, 0);
     expect(broke.stack).toBe(100);

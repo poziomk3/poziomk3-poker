@@ -41,9 +41,29 @@ export interface TableState {
   /** When the next hand starts (epoch ms), after a hand ends. */
   nextHandAt: number | null;
   handNumber: number;
+  /**
+   * Set while an all-in runout is being revealed street by street: how many board cards
+   * are visible so far and when the next reveal happens. The hand is already decided
+   * server-side; the result and payouts stay hidden until the runout finishes.
+   */
+  runout?: { shown: number; nextAt: number } | null;
 }
 
 export const NEXT_HAND_DELAY_MS = 4000;
+/** Pause before the first runout card, and between later reveals. */
+export const RUNOUT_FIRST_DELAY_MS = 1800;
+export const RUNOUT_STEP_DELAY_MS = 2200;
+
+/** Board cards that were already visible when the last betting action happened. */
+function boardAtLastAction(hand: HandState): number {
+  let shown = 0;
+  let atLast = 0;
+  for (const e of hand.events) {
+    if (e.type === 'board') shown += e.cards.length;
+    else if (e.type === 'action') atLast = shown;
+  }
+  return atLast;
+}
 
 export function validateSettings(s: TableSettings): void {
   const int = Number.isInteger;
@@ -76,6 +96,7 @@ export class Table {
         deadline: null,
         nextHandAt: null,
         handNumber: 0,
+        runout: null,
       },
       opts.randomInt,
     );
@@ -161,7 +182,7 @@ export class Table {
     const rule = this.state.settings.rebuys;
     if (rule.mode === 'off') throw new TableError('rebuys are disabled');
     if (rule.mode === 'limited' && seat.rebuysUsed >= rule.max) throw new TableError('rebuy limit reached');
-    if (this.inActiveHand(playerId)) throw new TableError('wait until the hand is over');
+    if (this.inActiveHand(playerId) || this.state.runout) throw new TableError('wait until the hand is over');
     if (seat.stack >= this.state.settings.startingStack) throw new TableError('stack is already full');
     seat.stack = this.state.settings.startingStack;
     seat.rebuysUsed++;
@@ -171,6 +192,17 @@ export class Table {
   /** Drive timers. Returns true if state changed. Call at or after `nextWakeup()`. */
   tick(now: number): boolean {
     const s = this.state;
+    if (s.runout && now >= s.runout.nextAt) {
+      const r = s.runout;
+      if (r.shown >= 5) {
+        s.runout = null;
+        s.nextHandAt = s.started ? now + NEXT_HAND_DELAY_MS : null;
+      } else {
+        r.shown = r.shown === 0 ? 3 : r.shown + 1;
+        r.nextAt = now + (r.shown === 5 ? RUNOUT_FIRST_DELAY_MS : RUNOUT_STEP_DELAY_MS);
+      }
+      return true;
+    }
     if (this.handActive && s.deadline !== null && now >= s.deadline) {
       const legal = getLegalActions(s.hand!)!;
       this.state.hand = applyAction(s.hand!, legal.canCheck ? { type: 'check' } : { type: 'fold' });
@@ -188,6 +220,7 @@ export class Table {
   /** Earliest time `tick` has work to do, or null. */
   nextWakeup(): number | null {
     const s = this.state;
+    if (s.runout) return s.runout.nextAt;
     const t = this.handActive ? s.deadline : s.nextHandAt;
     return t ?? null;
   }
@@ -204,7 +237,7 @@ export class Table {
 
   private scheduleIfIdle(now: number): void {
     const s = this.state;
-    if (s.started && !this.handActive && s.nextHandAt === null && this.funded().length >= 2) s.nextHandAt = now + 1000;
+    if (s.started && !this.handActive && !s.runout && s.nextHandAt === null && this.funded().length >= 2) s.nextHandAt = now + 1000;
   }
 
   private startHand(now: number): void {
@@ -229,6 +262,7 @@ export class Table {
       ...(this.randomInt ? { randomInt: this.randomInt } : {}),
     });
     s.handNumber++;
+    s.runout = null;
     this.afterChange(now);
   }
 
@@ -251,7 +285,14 @@ export class Table {
       });
       s.seats = s.seats.map((x) => (x && x.leaving ? null : x));
       s.deadline = null;
-      s.nextHandAt = s.started ? now + NEXT_HAND_DELAY_MS : null;
+      const shown = boardAtLastAction(hand);
+      if (hand.result?.showdown && hand.board.length > shown) {
+        // Everyone is all-in: reveal the remaining board slowly before announcing the result.
+        s.runout = { shown, nextAt: now + RUNOUT_FIRST_DELAY_MS };
+        s.nextHandAt = null;
+      } else {
+        s.nextHandAt = s.started ? now + NEXT_HAND_DELAY_MS : null;
+      }
     } else {
       s.deadline = now + s.settings.turnSeconds * 1000;
       s.nextHandAt = null;
@@ -266,6 +307,7 @@ export class Table {
     const hand = s.hand;
     const you = playerId ? this.seatOf(playerId) : -1;
     const showdown = hand?.result?.showdown ?? false;
+    const revealing = !!s.runout && !!hand;
 
     // Latest action per hand seat; non-fold actions clear when a new street is dealt.
     const lastActions = new Map<number, LastAction>();
@@ -290,7 +332,7 @@ export class Table {
         index: t,
         playerId: seat.playerId,
         name: seat.name,
-        stack: hs ? hs.stack : seat.stack,
+        stack: hs ? hs.stack - (revealing ? (hand!.result?.payouts[h] ?? 0) : 0) : seat.stack,
         bet: hs && hand!.street !== 'complete' ? hs.bet : 0,
         folded: hs?.folded ?? false,
         allIn: hs?.allIn ?? false,
@@ -300,7 +342,7 @@ export class Table {
         leaving: seat.leaving,
         cards: revealed ? hs!.hole : null,
         lastAction: hs && h !== -1 ? (lastActions.get(h) ?? null) : null,
-        handName: revealed && showdown && h !== -1 && handScores.has(h) ? HAND_NAMES[categoryOf(handScores.get(h)!)]! : null,
+        handName: !revealing && revealed && showdown && h !== -1 && handScores.has(h) ? HAND_NAMES[categoryOf(handScores.get(h)!)]! : null,
         hasCards: hs !== null && !hs.folded,
       };
     });
@@ -316,7 +358,7 @@ export class Table {
     }
 
     let result: TableView['result'] = null;
-    if (hand?.result) {
+    if (hand?.result && !revealing) {
       result = {
         showdown: hand.result.showdown,
         payouts: hand.result.payouts
@@ -329,11 +371,11 @@ export class Table {
       tableId: s.id,
       hostId: s.hostId,
       settings: s.settings,
-      phase: !s.started ? 'lobby' : this.handActive ? 'hand' : 'between-hands',
+      phase: !s.started ? 'lobby' : this.handActive || revealing ? 'hand' : 'between-hands',
       handNumber: s.handNumber,
       seats,
-      board: hand ? [...hand.board] : [],
-      pot: hand && hand.street !== 'complete' ? totalPot(hand) : 0,
+      board: hand ? (revealing ? hand.board.slice(0, s.runout!.shown) : [...hand.board]) : [],
+      pot: hand && (hand.street !== 'complete' || revealing) ? totalPot(hand) : 0,
       street: hand ? hand.street : null,
       toAct,
       deadline: s.deadline,
