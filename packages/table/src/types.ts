@@ -20,6 +20,10 @@ export type ClientMessage =
   | { t: 'action'; action: Action }
   | { t: 'rebuy' }
   | { t: 'leave' }
+  /** Host only. */
+  | { t: 'settings'; settings: TableSettings }
+  /** Host only: remove the player in this seat. */
+  | { t: 'kick'; seat: number }
   /** Show cards after the hand: indexes 0 and/or 1 of your hole cards. */
   | { t: 'show'; cards: number[] }
   | { t: 'history' }

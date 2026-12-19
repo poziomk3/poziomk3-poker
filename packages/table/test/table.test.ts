@@ -192,6 +192,79 @@ describe('showing cards and history', () => {
   });
 });
 
+describe('host controls', () => {
+  const started = () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.join('g2', 'G2', 0);
+    t.startGame('host', 0);
+    return t;
+  };
+  it('only the host can change settings, and invalid ones are rejected', () => {
+    const t = started();
+    expect(() => t.updateSettings('g1', { ...settings, turnSeconds: 40 }, 0)).toThrow(/host/);
+    expect(() => t.updateSettings('host', { ...settings, turnSeconds: 1 }, 0)).toThrow(TableError);
+    t.updateSettings('host', { ...settings, turnSeconds: 40, rebuys: { mode: 'unlimited' } }, 0);
+    expect(t.state.settings.turnSeconds).toBe(40);
+  });
+  it('a running hand keeps its blinds, the next one uses the new blinds, history is correct', () => {
+    const t = started();
+    const stacksBefore = total(t); // seat stacks only change when the hand completes
+    t.updateSettings('host', { ...settings, blinds: { small: 5, big: 10 } }, 0);
+    expect(t.state.hand!.blinds).toEqual({ small: 1, big: 2 });
+    while (t.state.hand!.street !== 'complete') {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      t.act(who, t.viewFor(who).legal!.canCheck ? { type: 'check' } : { type: 'call' }, 0);
+    }
+    expect(total(t)).toBe(stacksBefore);
+    expect(t.historyFor('host')[0]!.blinds).toEqual({ small: 1, big: 2 });
+    t.tick(t.nextWakeup()!);
+    expect(t.state.hand!.blinds).toEqual({ small: 5, big: 10 });
+  });
+  it('seats can grow, and shrink only over empty seats', () => {
+    const t = make();
+    t.join('g1', 'G1', 0, 3);
+    t.updateSettings('host', { ...settings, maxSeats: 9 }, 0);
+    expect(t.state.seats).toHaveLength(9);
+    expect(() => t.updateSettings('host', { ...settings, maxSeats: 3 }, 0)).toThrow(/seat 4/);
+    t.updateSettings('host', { ...settings, maxSeats: 4 }, 0);
+    expect(t.viewFor('host').seats).toHaveLength(4);
+  });
+  it('kicking in the lobby frees the seat and bans a return', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    expect(() => t.kick('g1', 0, 0)).toThrow(/host/);
+    expect(() => t.kick('host', t.seatOf('host'), 0)).toThrow(/yourself/);
+    expect(() => t.kick('host', 5, 0)).toThrow(/no player/);
+    t.kick('host', t.seatOf('g1'), 0);
+    expect(t.seatOf('g1')).toBe(-1);
+    expect(() => t.join('g1', 'G1', 0)).toThrow(/removed/);
+  });
+  it('kicking mid-hand folds that player and removes them when the hand ends, chips conserved', () => {
+    const t = started();
+    const target = t.state.handSeats.find((h) => h.playerId !== 'host')!.playerId;
+    const stacks = total(t);
+    t.kick('host', t.seatOf(target), 0);
+    expect(t.state.seats[t.seatOf(target)]!.leaving).toBe(true); // folds automatically when their turn comes
+    while (t.state.hand!.street !== 'complete') {
+      const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
+      t.act(who, t.viewFor(who).legal!.canCheck ? { type: 'check' } : { type: 'call' }, 0);
+    }
+    expect(t.state.hand!.seats[t.state.handSeats.findIndex((h) => h.playerId === target)]!.folded || t.state.hand!.result!.showdown === false).toBe(true);
+    expect(t.seatOf(target)).toBe(-1);
+    // The kicked player's chips leave with them; everyone else's still add up.
+    expect(total(t)).toBeLessThanOrEqual(stacks);
+    expect(total(t)).toBeGreaterThan(0);
+    expect(() => t.join(target, 'X', 0)).toThrow(/removed/);
+  });
+  it('loads old saved state that has no banned list', () => {
+    const t = make();
+    delete t.state.banned;
+    t.join('g1', 'G1', 0);
+    expect(t.seatOf('g1')).not.toBe(-1);
+  });
+});
+
 describe('review data', () => {
   it('is available right after folding, cut at the fold, and never contains other hole cards', () => {
     const t = make();

@@ -91,6 +91,12 @@ export class TableDO extends DurableObject<Env> {
         case 'leave':
           table.leave(who.playerId, now);
           break;
+        case 'settings':
+          table.updateSettings(who.playerId, msg.settings, now);
+          break;
+        case 'kick':
+          table.kick(who.playerId, msg.seat, now);
+          break;
         case 'show':
           table.showCards(who.playerId, Array.isArray(msg.cards) ? msg.cards.filter((n) => Number.isInteger(n)) : []);
           break;

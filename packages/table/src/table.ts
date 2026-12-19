@@ -50,6 +50,8 @@ export interface TableState {
   runout?: { shown: number; nextAt: number } | null;
   /** Finished hands, oldest first. Server-side: contains hole cards, never sent as-is. */
   history?: HandRecord[];
+  /** Players the host removed; they cannot sit down again. Optional for older saved state. */
+  banned?: string[];
 }
 
 export interface HandRecord {
@@ -144,6 +146,7 @@ export class Table {
       this.state.seats[existing]!.connected = true;
       return;
     }
+    if (this.state.banned?.includes(playerId)) throw new TableError('the host removed you from this table');
     const name = rawName.trim().slice(0, 20);
     if (!name) throw new TableError('name required');
     let idx = preferredSeat ?? -1;
@@ -174,6 +177,36 @@ export class Table {
       const next = this.state.seats.find((s) => s && !s.leaving);
       if (next) this.state.hostId = next.playerId;
     }
+  }
+
+  /** Host only: remove a player. Mid-hand they auto-fold and leave when it ends; they cannot sit again. */
+  kick(hostId: string, seatIndex: number, now: number): void {
+    if (hostId !== this.state.hostId) throw new TableError('only the host can remove players');
+    const seat = this.state.seats[seatIndex];
+    if (!seat) throw new TableError('no player in that seat');
+    if (seat.playerId === hostId) throw new TableError('you cannot remove yourself; use Leave table');
+    (this.state.banned ??= []).push(seat.playerId);
+    this.leave(seat.playerId, now);
+  }
+
+  /**
+   * Host only: change the table rules at any time. A hand already being played keeps the blinds it
+   * started with; blinds, refills, timer and the starting stack apply from the next hand. Current
+   * stacks are never touched.
+   */
+  updateSettings(hostId: string, next: TableSettings, now: number): void {
+    if (hostId !== this.state.hostId) throw new TableError('only the host can change settings');
+    validateSettings(next);
+    const seats = this.state.seats;
+    if (next.maxSeats < seats.length) {
+      const taken = seats.map((x, i) => (x ? i + 1 : 0)).filter((n) => n > next.maxSeats);
+      if (taken.length) throw new TableError(`seat ${taken[0]} is occupied: remove that player or keep at least ${Math.max(...taken)} seats`);
+      seats.length = next.maxSeats;
+    } else {
+      while (seats.length < next.maxSeats) seats.push(null);
+    }
+    this.state.settings = next;
+    this.scheduleIfIdle(now);
   }
 
   startGame(playerId: string, now: number): void {
@@ -294,7 +327,10 @@ export class Table {
     const scores = new Map<number, number>();
     const won = new Map<number, number>();
     for (const e of hand.events) {
-      if (e.type === 'hand-start') start = e.seats;
+      if (e.type === 'hand-start') {
+        start = e.seats;
+        rec.blinds = e.blinds; // the settings may have changed since this hand began
+      }
       else if (e.type === 'post-blind') rec.blindsPosted.push({ player: names[e.seat]!, kind: e.blind, amount: e.amount });
       else if (e.type === 'board') {
         street = e.street;
