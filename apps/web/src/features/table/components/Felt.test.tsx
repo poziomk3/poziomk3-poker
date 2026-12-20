@@ -12,6 +12,24 @@ describe('Felt', () => {
     expect(screen.getByText(`Pot ${(150).toLocaleString()}`)).toBeInTheDocument();
   });
 
+  it('shows the whole pot as a number, but only chips outside bets as a pile', () => {
+    const inMiddle = (container: HTMLElement) => container.querySelectorAll('.potArea .chip').length;
+    // Everything in the pot is still in front of the players as bets: nothing in the middle yet.
+    const bets = makeView({
+      pot: 30,
+      seats: [makeSeat(0, { bet: 10, isButton: true }), makeSeat(1, { bet: 20 }), null, null, null, null],
+    });
+    const first = render(<Felt view={bets} onSit={vi.fn()} />);
+    expect(screen.getByText(`Pot ${(30).toLocaleString()}`)).toBeInTheDocument();
+    expect(inMiddle(first.container)).toBe(0);
+    first.unmount();
+
+    // 130 in the pot, 30 of it still a bet: the 100 already collected is the pile.
+    const later = render(<Felt view={{ ...bets, pot: 130 }} onSit={vi.fn()} />);
+    expect(screen.getByText(`Pot ${(130).toLocaleString()}`)).toBeInTheDocument();
+    expect(inMiddle(later.container)).toBe(1);
+  });
+
   it('marks the dealer', () => {
     render(<Felt view={makeView()} onSit={vi.fn()} />);
     expect(screen.getByTitle('Dealer: Alice')).toBeInTheDocument();

@@ -35,6 +35,9 @@ export function Felt({ view, onSit }: Props) {
   const winnerSeat = showResult ? [...wins.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] : undefined;
   const sweepTo = winnerSeat !== undefined ? seatPos(winnerSeat, anchor, n) : POT_POS;
   const potValue = showResult ? (swept ? 0 : view.result!.payouts.reduce((t, p) => t + p.amount, 0)) : view.pot;
+  // Chips already pushed into the pot; bets still in front of players are drawn at their seats.
+  const bets = view.seats.reduce((sum, x) => sum + (x?.bet ?? 0), 0);
+  const collected = Math.max(0, view.pot - bets);
   const button = view.seats.findIndex((x) => x?.isButton);
   const dealer = button === -1 ? null : dealerPos(button, anchor, n);
 
@@ -61,7 +64,7 @@ export function Felt({ view, onSit }: Props) {
             view.pot > 0 && (
               <>
                 <div className={s.potLabel}>Pot {view.pot.toLocaleString()}</div>
-                <ChipStack amount={view.pot} label={false} pot />
+                <ChipStack amount={collected} label={false} pot />
               </>
             )
           )}

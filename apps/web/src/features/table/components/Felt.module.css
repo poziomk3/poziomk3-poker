@@ -34,30 +34,40 @@
   inset: var(--rail);
   border-radius: 50% / 50%;
   background:
-    radial-gradient(ellipse at 50% 36%, rgba(255, 255, 255, 0.13), transparent 55%),
-    radial-gradient(ellipse at 50% 50%, #1e8d62 0%, #157049 46%, #0d4d33 82%, #093a27 100%);
+    radial-gradient(ellipse 52% 44% at 50% 40%, rgba(140, 255, 200, 0.26), transparent 72%),
+    radial-gradient(ellipse at 50% 50%, #26a876 0%, #14845a 40%, #0a5c3d 76%, #053c28 100%);
   box-shadow:
-    inset 0 0 0 0.14em rgba(0, 0, 0, 0.55),
-    inset 0 0.6em 1.6em rgba(0, 0, 0, 0.5),
-    inset 0 -0.3em 1em rgba(255, 255, 255, 0.06),
-    inset 0 0 9em rgba(0, 0, 0, 0.42);
+    inset 0 0 0 0.14em rgba(0, 0, 0, 0.6),
+    inset 0 0.7em 1.8em rgba(0, 0, 0, 0.55),
+    inset 0 -0.3em 1em rgba(255, 255, 255, 0.07),
+    inset 0 0 11em rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
-/* Woven texture, so the cloth does not look like a flat gradient. */
+/* Woven fabric: a fine diagonal weave and speckled fibres over the gradient. */
+.cloth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 0 1px, transparent 1px 3px);
+}
 .cloth::after {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.55;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* The thin gold betting line printed on the cloth. */
 .piping {
   position: absolute;
   inset: calc(var(--rail) + 3.2%);
-  border: 0.12em solid rgba(240, 180, 41, 0.3);
+  border: 0.12em solid rgba(240, 190, 70, 0.5);
   border-radius: 50% / 50%;
+  box-shadow:
+    0 0 0.8em rgba(240, 180, 41, 0.18),
+    inset 0 0 0.8em rgba(240, 180, 41, 0.12);
   pointer-events: none;
 }
 .logo {
@@ -156,16 +166,16 @@
   position: absolute;
   transform: translate(-50%, -50%);
   z-index: 4;
-  width: 2.5em;
-  height: 2.5em;
+  width: 1.9em;
+  height: 1.9em;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 35% 28%, #fff 0%, #f3ecd6 55%, #d9cfae 100%);
   color: #1a1405;
   font-weight: 900;
-  font-size: 1.15em;
-  border: 0.16em solid var(--gold);
+  font-size: 1em;
+  border: 0.14em solid var(--gold);
   box-shadow:
     0 0.25em 0.6em rgba(0, 0, 0, 0.65),
     0 0 0 0.12em rgba(0, 0, 0, 0.35),

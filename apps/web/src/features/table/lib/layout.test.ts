@@ -39,13 +39,24 @@ describe('table layout', () => {
     expect(b.y).toBeCloseTo(a.y);
   });
 
-  it('keeps bets and the dealer button between the seat and the middle', () => {
+  it('keeps the dealer button right next to its own seat, and never on top of the avatar', () => {
+    for (let n = 2; n <= 9; n++) {
+      for (let i = 0; i < n; i++) {
+        const seat = seatPos(i, 0, n);
+        const d = dealerPos(i, 0, n);
+        const gap = Math.hypot(d.x - seat.x, d.y - seat.y);
+        expect(gap).toBeLessThan(11);
+        expect(gap).toBeGreaterThan(4);
+      }
+    }
+  });
+
+  it('keeps bets between the seat and the middle', () => {
     for (let i = 0; i < 6; i++) {
       const seat = seatPos(i, 0, 6);
       const bet = betPos(i, 0, 6);
       const dist = (p: { x: number; y: number }) => Math.hypot(p.x - 50, p.y - 50);
       expect(dist(bet)).toBeLessThan(dist(seat));
-      expect(dist(dealerPos(i, 0, 6))).toBeLessThan(dist(seat));
     }
     expect(POT_POS.x).toBe(50);
   });

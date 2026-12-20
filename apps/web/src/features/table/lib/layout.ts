@@ -21,10 +21,20 @@ export function betPos(i: number, anchor: number, n: number): Pos {
   return { x: 50 + 28 * Math.cos(a), y: 50 + 19 * Math.sin(a) };
 }
 
-/** Where the dealer button rests: beside the seat's bets, a little round the table. */
+/**
+ * Where the dealer button rests: on the rail right beside its player's avatar, on the side away from their cards
+ * (toward the bottom of the table for seats in the lower half, toward the top for the upper half), so it is clear
+ * whose button it is.
+ */
 export function dealerPos(i: number, anchor: number, n: number): Pos {
-  const a = angle(i, anchor, n) + 0.4;
-  return { x: 50 + 36 * Math.cos(a), y: 50 + 29 * Math.sin(a) };
+  const a = angle(i, anchor, n);
+  const sin = Math.sin(a);
+  // Step along the rail toward the nearer of the bottom (90°) and top (270°) of the table.
+  const pole = sin > -0.2 ? Math.PI / 2 : (3 * Math.PI) / 2;
+  const diff = Math.atan2(Math.sin(pole - a), Math.cos(pole - a));
+  const dir = Math.abs(diff) < 1e-6 ? -1 : Math.sign(diff);
+  const b = a + dir * 0.16;
+  return { x: 50 + SEAT_RX * 0.95 * Math.cos(b), y: 50 + SEAT_RY * 0.95 * Math.sin(b) };
 }
 
 /** Seats in the top half hold their cards below the name, toward the middle, so nothing leaves the table. */

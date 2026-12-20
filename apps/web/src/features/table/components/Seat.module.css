@@ -66,40 +66,63 @@
 }
 .plate {
   position: relative;
-  margin-top: -1.15em;
-  min-width: 6.8em;
+  margin-top: -0.75em;
+  min-width: 6.2em;
   max-width: 9em;
-  padding: 0.28em 0.9em 0.32em;
+  padding: 0.22em 0.9em 0.28em;
   text-align: center;
-  background: linear-gradient(#1f2c3d, #0f1620);
-  border: 0.13em solid #3a4b60;
-  border-radius: 0.9em;
-  box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.55);
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%), linear-gradient(#27364a, #121c29);
+  border: 0.1em solid rgba(160, 190, 225, 0.35);
+  border-radius: 1.4em;
+  box-shadow:
+    0 0.3em 0.8em rgba(0, 0, 0, 0.5),
+    inset 0 0.08em 0 rgba(255, 255, 255, 0.12);
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
 }
 .seat.mine .plate {
-  border-color: #5fb985;
+  border-color: rgba(95, 185, 133, 0.85);
 }
 .seat.active .plate {
   border-color: var(--gold);
+  box-shadow:
+    0 0 1em rgba(240, 180, 41, 0.45),
+    0 0.3em 0.8em rgba(0, 0, 0, 0.5);
 }
 .seat.winner .plate {
   border-color: #ffe27a;
 }
 .name {
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #cfdae8;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .stack {
-  color: #9de6b8;
-  font-weight: 700;
-  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  color: #ffe9a8;
+  font-weight: 800;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
+}
+/* A little gold chip beside the amount. */
+.stack::before {
+  content: '';
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #e0a629 70%);
+  box-shadow:
+    0 0 0 0.12em rgba(0, 0, 0, 0.35),
+    inset 0 0 0 0.14em rgba(255, 255, 255, 0.45);
 }
 .ring {
   position: absolute;
