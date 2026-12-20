@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { SeatView, TableView } from '@poker/table';
 import { Avatar, Button, Tag } from '@/shared/ui';
+import { useText } from '../messages';
 import s from './HostPanel.module.css';
 
 /** Seated players with a two-step "Remove" (the host cannot remove themselves). */
 export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: number) => void }) {
+  const t = useText();
   const [confirm, setConfirm] = useState<number | null>(null);
   const players = view.seats.filter((seat): seat is SeatView => !!seat);
   return (
@@ -14,11 +16,11 @@ export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: n
           <Avatar name={p.name} playerId={p.playerId} size="xs" />
           <span className={s.nm}>
             {p.name}
-            {p.playerId === view.hostId && <Tag>Host</Tag>}
+            {p.playerId === view.hostId && <Tag>{t('host')}</Tag>}
             {p.leaving ? (
-              <span className={s.off}>leaving after this hand</span>
+              <span className={s.off}>{t('leaving')}</span>
             ) : (
-              !p.connected && <span className={s.off}>offline</span>
+              !p.connected && <span className={s.off}>{t('offline')}</span>
             )}
           </span>
           <span className={s.stk}>{p.stack.toLocaleString()}</span>
@@ -34,15 +36,15 @@ export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: n
                     setConfirm(null);
                   }}
                 >
-                  Remove
+                  {t('remove')}
                 </Button>
                 <Button variant="link" onClick={() => setConfirm(null)}>
-                  Cancel
+                  {t('cancel')}
                 </Button>
               </span>
             ) : (
               <Button variant="link" danger onClick={() => setConfirm(p.index)}>
-                Remove
+                {t('remove')}
               </Button>
             ))}
         </li>

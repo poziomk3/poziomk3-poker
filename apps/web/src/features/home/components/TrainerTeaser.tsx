@@ -1,15 +1,9 @@
-import { Section } from './Section';
 import { rangeGrid } from '../lib/rangeGrid';
+import { useText } from '../messages';
+import { Section } from './Section';
 import s from './TrainerTeaser.module.css';
 
-const PLANNED = [
-  'Preflop ranges by position and stack depth',
-  'Bet sizes, and why the solver picks them',
-  'Pot odds, equity and the other formulas, explained',
-  'Scenario drills with instant feedback',
-  'Progress tracking across sessions',
-  'Importing hand histories from other sites',
-];
+const PLANNED = ['ranges', 'sizes', 'maths', 'drills', 'progress', 'import'] as const;
 
 const GRID = rangeGrid();
 /** Strong hands glow green and fade to the background as they get weaker. */
@@ -18,34 +12,27 @@ const shade = (weakness: number) =>
 
 /** What the GTO trainer will be. It is not built yet, and the page says so. */
 export function TrainerTeaser() {
+  const t = useText();
   return (
-    <Section
-      id="trainer"
-      eyebrow="Coming soon"
-      title="A GTO trainer, built into the same place."
-      lead="The tables came first. The trainer is next on the list: study ranges, practise decisions and see how your play compares to game-theory-optimal strategy."
-    >
+    <Section id="trainer" eyebrow={t('trainer.eyebrow')} title={t('trainer.title')} lead={t('trainer.lead')}>
       <div className={s.wrap}>
         <div className={s.copy}>
-          <p className={s.status}>In the works, not available yet</p>
+          <p className={s.status}>{t('trainer.status')}</p>
           <ul className={s.list}>
             {PLANNED.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item}>{t(`trainer.planned.${item}`)}</li>
             ))}
           </ul>
         </div>
         <figure className={s.figure}>
-          <div className={s.grid} role="img" aria-label="Illustration of a chart of starting hands, strongest in green">
+          <div className={s.grid} role="img" aria-label={t('trainer.chart')}>
             {GRID.flat().map((cell) => (
               <span key={cell.hand} className={s.cell} style={{ background: shade(cell.weakness) }} title={cell.hand}>
                 {cell.hand.length === 2 ? cell.hand : ''}
               </span>
             ))}
           </div>
-          <figcaption>
-            Illustration: starting hands ordered by raw strength. Real ranges by position are what the trainer will
-            teach.
-          </figcaption>
+          <figcaption>{t('trainer.caption')}</figcaption>
         </figure>
       </div>
     </Section>

@@ -25,13 +25,13 @@ describe('gradeReview', () => {
   });
 
   it('gives each score a word and a tone', () => {
-    expect(gradeReview(hand([decision('good')]))).toMatchObject({ label: 'Clean', tone: 'good' });
+    expect(gradeReview(hand([decision('good')]))).toMatchObject({ id: 'clean', tone: 'good' });
     expect(gradeReview(hand([decision('good'), decision('good'), decision('close')]))).toMatchObject({
-      label: 'Solid',
+      id: 'solid',
       tone: 'good',
     });
-    expect(gradeReview(hand([decision('good'), decision('mistake')]))).toMatchObject({ label: 'Mixed', tone: 'close' });
-    expect(gradeReview(hand([decision('mistake')]))).toMatchObject({ label: 'Costly', tone: 'mistake' });
+    expect(gradeReview(hand([decision('good'), decision('mistake')]))).toMatchObject({ id: 'mixed', tone: 'close' });
+    expect(gradeReview(hand([decision('mistake')]))).toMatchObject({ id: 'costly', tone: 'mistake' });
   });
 
   it('has no score when nothing could be rated', () => {

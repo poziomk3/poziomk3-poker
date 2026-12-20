@@ -2,7 +2,8 @@ import type { Action } from '@poker/engine';
 import type { TableView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Button } from '@/shared/ui';
-import type { Preset } from '../lib/betPresets';
+import { type Preset, presetLabel } from '../lib/betPresets';
+import { useText } from '../messages';
 import s from './Controls.module.css';
 
 interface Props {
@@ -29,20 +30,25 @@ function ActionLabel({ main, sub, hotkey }: { main: string; sub?: string; hotkey
 }
 
 export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, isBet, onAction }: Props) {
+  const t = useText();
   const span = legal.maxRaiseTo - legal.minRaiseTo;
   const pct = span > 0 ? ((raiseTo - legal.minRaiseTo) / span) * 100 : 100;
   const allIn = raiseTo >= legal.maxRaiseTo;
-  const raiseMain = allIn ? 'All-in' : isBet ? 'Bet' : 'Raise';
-  const raiseVerb = allIn ? 'All-in' : isBet ? 'Bet' : 'Raise to';
+  const raiseMain = allIn ? t('actions.allIn') : isBet ? t('actions.bet') : t('actions.raise');
+  const raiseAria = allIn
+    ? t('actions.allInAmount', { amount: raiseTo })
+    : isBet
+      ? t('actions.betAmount', { amount: raiseTo })
+      : t('actions.raiseTo', { amount: raiseTo });
   return (
     <div className={s.controls}>
-      <b className={s.title}>Your turn</b>
+      <b className={s.title}>{t('actions.title')}</b>
       {legal.canRaise && (
         <div className={s.sizing}>
           <div className={s.presets} style={{ ['--cols' as string]: presets.length }}>
             {presets.map((p) => (
-              <button key={p.label} className={cx(s.chipbtn, raiseTo === p.to && s.on)} onClick={() => onRaiseTo(p.to)}>
-                {p.label}
+              <button key={p.id} className={cx(s.chipbtn, raiseTo === p.to && s.on)} onClick={() => onRaiseTo(p.to)}>
+                {presetLabel(p.id, t)}
                 <small>{p.to.toLocaleString()}</small>
               </button>
             ))}
@@ -50,14 +56,14 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
           <div className={s.slider}>
             <button
               className={s.step}
-              aria-label="Smaller"
+              aria-label={t('actions.smaller')}
               onClick={() => onRaiseTo(Math.max(legal.minRaiseTo, raiseTo - bb))}
             >
               −
             </button>
             <input
               type="range"
-              aria-label="Bet size"
+              aria-label={t('actions.size')}
               min={legal.minRaiseTo}
               max={legal.maxRaiseTo}
               step={1}
@@ -67,7 +73,7 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
             />
             <button
               className={s.step}
-              aria-label="Larger"
+              aria-label={t('actions.larger')}
               onClick={() => onRaiseTo(Math.min(legal.maxRaiseTo, raiseTo + bb))}
             >
               +
@@ -75,7 +81,7 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
             <input
               className={s.amount}
               type="number"
-              aria-label="Amount"
+              aria-label={t('actions.amount')}
               min={legal.minRaiseTo}
               max={legal.maxRaiseTo}
               value={raiseTo}
@@ -85,28 +91,24 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
         </div>
       )}
       <div className={s.actions}>
-        <Button variant="fold" aria-label="Fold" onClick={() => onAction({ type: 'fold' })}>
-          <ActionLabel main="Fold" hotkey="F" />
+        <Button variant="fold" aria-label={t('actions.fold')} onClick={() => onAction({ type: 'fold' })}>
+          <ActionLabel main={t('actions.fold')} hotkey="F" />
         </Button>
         {legal.canCheck ? (
-          <Button variant="check" aria-label="Check" onClick={() => onAction({ type: 'check' })}>
-            <ActionLabel main="Check" hotkey="C" />
+          <Button variant="check" aria-label={t('actions.check')} onClick={() => onAction({ type: 'check' })}>
+            <ActionLabel main={t('actions.check')} hotkey="C" />
           </Button>
         ) : (
           <Button
             variant="call"
-            aria-label={`Call ${legal.callAmount.toLocaleString()}`}
+            aria-label={t('actions.callAmount', { amount: legal.callAmount })}
             onClick={() => onAction({ type: 'call' })}
           >
-            <ActionLabel main="Call" sub={legal.callAmount.toLocaleString()} hotkey="C" />
+            <ActionLabel main={t('actions.call')} sub={legal.callAmount.toLocaleString()} hotkey="C" />
           </Button>
         )}
         {legal.canRaise && (
-          <Button
-            variant="raise"
-            aria-label={`${raiseVerb} ${raiseTo.toLocaleString()}`}
-            onClick={() => onAction({ type: 'raise', to: raiseTo })}
-          >
+          <Button variant="raise" aria-label={raiseAria} onClick={() => onAction({ type: 'raise', to: raiseTo })}>
             <ActionLabel main={raiseMain} sub={raiseTo.toLocaleString()} hotkey="R" />
           </Button>
         )}

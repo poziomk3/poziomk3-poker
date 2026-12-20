@@ -1,12 +1,14 @@
 import { ArrowDown } from 'lucide-react';
 import { Link } from '@/shared/router';
 import { LinkButton, PlayingCard } from '@/shared/ui';
+import { useText } from '../messages';
 import { ChipArt } from './ChipArt';
 import { Layer, Scene } from './Scene';
 import s from './Hero.module.css';
 
 /** The first screen: what p3poker is, and the two ways in. */
 export function Hero() {
+  const t = useText();
   return (
     <Scene className={s.stage}>
       <Layer speed={-0.2} style={{ left: '7%', top: '12%' }}>
@@ -40,21 +42,18 @@ export function Hero() {
             <PlayingCard card="Kh" size="lg" />
           </span>
         </div>
-        <p className={s.badge}>Free to play · play money only</p>
-        <h1>Poker night, no setup.</h1>
-        <p className={s.lead}>
-          Create a private No-Limit Hold'em table in seconds and send your friends a link. They sit down as guests, you
-          play, and afterwards the app tells you where the maths says you went wrong.
-        </p>
+        <p className={s.badge}>{t('hero.badge')}</p>
+        <h1>{t('hero.title')}</h1>
+        <p className={s.lead}>{t('hero.lead')}</p>
         <div className={s.actions}>
           <LinkButton variant="gold" href="/#play">
-            Start a table
+            {t('hero.start')}
           </LinkButton>
           <Link href="/#trainer" className={s.secondary}>
-            See the GTO trainer
+            {t('hero.trainer')}
           </Link>
         </div>
-        <Link href="/#how-it-works" className={s.down} aria-label="Scroll to how it works">
+        <Link href="/#how-it-works" className={s.down} aria-label={t('hero.scroll')}>
           <ArrowDown aria-hidden="true" />
         </Link>
       </div>

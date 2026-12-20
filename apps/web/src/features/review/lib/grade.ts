@@ -5,8 +5,8 @@ export type GradeTone = 'good' | 'close' | 'mistake' | 'none';
 export interface Grade {
   /** 0-100, or null when no decision in the hand could be rated (everything was informational). */
   score: number | null;
-  /** One word for the score. */
-  label: string;
+  /** Which word describes the score; the screen turns it into text. */
+  id: 'none' | 'clean' | 'solid' | 'mixed' | 'costly';
   tone: GradeTone;
   /** The decision that matters most for a quick look: the worst one, or else the last good one. */
   key: DecisionReview | null;
@@ -26,10 +26,10 @@ export function gradeReview(review: HandReview): Grade {
     [...rateable].sort((a, b) => RANK[a.verdict] - RANK[b.verdict] || b.evLoss - a.evLoss).at(0) ??
     review.decisions.at(-1) ??
     null;
-  if (rated === 0) return { score: null, label: 'Nothing to rate', tone: 'none', key };
+  if (rated === 0) return { score: null, id: 'none', tone: 'none', key };
   const score = Math.round(((good + 0.5 * close) / rated) * 100);
-  if (score >= 90) return { score, label: 'Clean', tone: 'good', key };
-  if (score >= 70) return { score, label: 'Solid', tone: 'good', key };
-  if (score >= 40) return { score, label: 'Mixed', tone: 'close', key };
-  return { score, label: 'Costly', tone: 'mistake', key };
+  if (score >= 90) return { score, id: 'clean', tone: 'good', key };
+  if (score >= 70) return { score, id: 'solid', tone: 'good', key };
+  if (score >= 40) return { score, id: 'mixed', tone: 'close', key };
+  return { score, id: 'costly', tone: 'mistake', key };
 }

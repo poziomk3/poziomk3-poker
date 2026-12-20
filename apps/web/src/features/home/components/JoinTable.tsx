@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { navigate } from '@/shared/router';
 import { Button, InputRow, Panel } from '@/shared/ui';
+import { useText } from '../messages';
 
 const CODE_LENGTH = 6;
 
 /** Enter a table code to go to that table. */
 export function JoinTable() {
+  const t = useText();
   const [code, setCode] = useState('');
   const valid = code.trim().length === CODE_LENGTH;
   return (
     <Panel>
-      <h2>Join a table</h2>
+      <h2>{t('play.join.title')}</h2>
       <InputRow
         onSubmit={(e) => {
           e.preventDefault();
@@ -20,14 +22,14 @@ export function JoinTable() {
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Table code, e.g. 9NKK3P"
+          placeholder={t('play.join.placeholder')}
           maxLength={CODE_LENGTH}
         />
         <Button variant="call" disabled={!valid}>
-          Join
+          {t('play.join.submit')}
         </Button>
       </InputRow>
-      <p className="u-muted">No account needed. You can join as a guest.</p>
+      <p className="u-muted">{t('play.join.hint')}</p>
     </Panel>
   );
 }

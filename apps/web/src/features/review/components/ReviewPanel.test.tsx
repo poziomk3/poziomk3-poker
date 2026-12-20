@@ -93,7 +93,7 @@ describe('ReviewPanel', () => {
     expect(screen.getByText('Showdown')).toBeInTheDocument();
     expect(screen.getByText(/QQ, a top 3% hand/)).toBeInTheDocument();
     expect(screen.getByText('64%')).toBeInTheDocument();
-    expect(screen.getByText('river')).toBeInTheDocument();
+    expect(screen.getByText('River')).toBeInTheDocument();
   });
 
   it('can be turned off or closed', async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/shared/ui';
+import { useText } from '../messages';
 import s from './Account.module.css';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 
 /** Changes the name other players see at the table. */
 export function NameForm({ name, busy, onSave }: Props) {
+  const t = useText();
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
   const next = draft.trim();
@@ -22,12 +24,12 @@ export function NameForm({ name, busy, onSave }: Props) {
       }}
     >
       <label className={s.field}>
-        <span>Display name</span>
+        <span>{t('name.label')}</span>
         <input value={draft} maxLength={20} onChange={(e) => setDraft(e.target.value)} />
-        <small className="u-muted">Other players see this at the table. Up to 20 characters.</small>
+        <small className="u-muted">{t('name.hint')}</small>
       </label>
       <Button variant="gold" disabled={busy || !next || next === name}>
-        Save name
+        {t('name.save')}
       </Button>
     </form>
   );

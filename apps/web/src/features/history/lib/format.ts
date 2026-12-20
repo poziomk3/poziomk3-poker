@@ -1,4 +1,5 @@
 import type { HandRecordView, HistoryAction } from '@poker/table';
+import type { Text } from '../messages';
 
 export type Street = 'preflop' | 'flop' | 'turn' | 'river';
 export type ActionKind = 'fold' | 'check' | 'call' | 'bet' | 'raise';
@@ -15,17 +16,18 @@ export function actionKind(a: HistoryAction, facing: number): ActionKind {
   return a.action === 'raise' ? (facing === 0 ? 'bet' : 'raise') : a.action;
 }
 
-export function actionText(a: HistoryAction, kind: ActionKind): string {
+/** What a player did, as a short phrase that follows their name ("calls 40"). */
+export function actionText(a: HistoryAction, kind: ActionKind, t: Text): string {
   switch (kind) {
     case 'fold':
-      return 'folds';
+      return t('action.fold');
     case 'check':
-      return 'checks';
+      return t('action.check');
     case 'call':
-      return `calls ${a.amount.toLocaleString()}`;
+      return t('action.call', { amount: a.amount });
     case 'bet':
-      return `bets ${a.to.toLocaleString()}`;
+      return t('action.bet', { amount: a.to });
     default:
-      return `raises to ${a.to.toLocaleString()}`;
+      return t('action.raise', { amount: a.to });
   }
 }

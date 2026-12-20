@@ -1,4 +1,5 @@
 import type { AvatarMode, Profile } from '@/shared/api';
+import type { Text } from '../messages';
 
 export interface PictureOption {
   mode: AvatarMode;
@@ -9,24 +10,24 @@ export interface PictureOption {
 }
 
 /** The pictures a signed-in player can pick between, and which of them are ready to use. */
-export function pictureOptions(profile: Pick<Profile, 'hasGooglePhoto' | 'hasUpload'>): PictureOption[] {
+export function pictureOptions(profile: Pick<Profile, 'hasGooglePhoto' | 'hasUpload'>, t: Text): PictureOption[] {
   return [
     {
       mode: 'google',
-      label: 'Google photo',
-      hint: profile.hasGooglePhoto ? 'The photo from your Google account.' : 'Google did not give us a photo.',
+      label: t('picture.google.label'),
+      hint: profile.hasGooglePhoto ? t('picture.google.hint') : t('picture.google.missing'),
       available: profile.hasGooglePhoto,
     },
     {
       mode: 'upload',
-      label: 'Your own picture',
-      hint: profile.hasUpload ? 'The picture you uploaded.' : 'Upload one below.',
+      label: t('picture.upload.label'),
+      hint: profile.hasUpload ? t('picture.upload.hint') : t('picture.upload.missing'),
       available: profile.hasUpload,
     },
     {
       mode: 'generated',
-      label: 'Generated',
-      hint: 'A pattern made from your id. Always the same one.',
+      label: t('picture.generated.label'),
+      hint: t('picture.generated.hint'),
       available: true,
     },
   ];

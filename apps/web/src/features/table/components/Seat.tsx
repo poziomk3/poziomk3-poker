@@ -7,6 +7,7 @@ import { WifiOff } from 'lucide-react';
 import type { EmoteId } from '@poker/table';
 import { type ActiveEmote, frostsSeat } from '../lib/emotes';
 import { handInfo } from '../lib/handInfo';
+import { type Text, useText } from '../messages';
 import { barScale } from '../lib/turnBar';
 import { EmoteBubble, Snowfall } from './EmoteBubble';
 import { EmoteButton } from './EmoteButton';
@@ -33,13 +34,11 @@ interface Props {
   emoteCooling?: boolean;
 }
 
-const LABEL: Record<string, string> = { fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise' };
-
-function actionLabel(la: NonNullable<SeatView['lastAction']>): string {
-  if (la.allIn) return 'All-in';
-  if (la.action === 'call') return `Call ${la.amount}`;
-  if (la.action === 'raise') return `Raise ${la.to}`;
-  return LABEL[la.action] ?? la.action;
+function actionLabel(la: NonNullable<SeatView['lastAction']>, t: Text): string {
+  if (la.allIn) return t('seat.allInBadge');
+  if (la.action === 'call') return t('seat.call', { amount: la.amount });
+  if (la.action === 'raise') return t('seat.raise', { to: la.to });
+  return la.action === 'fold' ? t('seat.fold') : t('seat.check');
 }
 
 /**
@@ -47,13 +46,14 @@ function actionLabel(la: NonNullable<SeatView['lastAction']>): string {
  * The empty track is always drawn, so the plate keeps its size whether or not it is the seat's turn.
  */
 function TurnBar({ timer }: { timer: Props['timer'] }) {
+  const t = useText();
   // Worked out once per deadline. The seat re-renders twice a second for the countdown, and a different
   // duration on a running animation changes its progress, so the bar would empty long before the time is up.
   const deadline = timer?.deadline ?? null;
   const remaining = useMemo(() => (deadline === null ? 0 : Math.max(0, deadline - Date.now())), [deadline]);
   if (!timer) return <div className={s.timer} aria-hidden="true" />;
   return (
-    <div className={s.timer} role="timer" aria-label="Time left to act">
+    <div className={s.timer} role="timer" aria-label={t('seat.timer')}>
       <div
         key={timer.deadline}
         className={s.timerFill}
@@ -77,8 +77,9 @@ export function Seat({
   onEmote,
   emoteCooling = false,
 }: Props) {
+  const t = useText();
   const la = seat.lastAction;
-  const actionText = la ? actionLabel(la) : null;
+  const actionText = la ? actionLabel(la, t) : null;
   // Everyone's cards are the same size as yours, so an opponent's hand is as easy to read.
   const size = 'lg';
   const have =
@@ -127,7 +128,7 @@ export function Seat({
         {emote && <EmoteBubble key={emote.key} emote={emote} side={emoteSide} />}
         <Avatar name={seat.name} playerId={seat.playerId} size="lg" className={s.avatar}>
           {!seat.connected && (
-            <span className={s.offline} title="Disconnected">
+            <span className={s.offline} title={t('seat.disconnected')}>
               <WifiOff aria-hidden="true" />
             </span>
           )}
@@ -142,11 +143,11 @@ export function Seat({
           <div className={s.name} title={seat.name}>
             {seat.name}
           </div>
-          <div className={s.stack}>{seat.allIn ? 'ALL-IN' : seat.stack.toLocaleString()}</div>
+          <div className={s.stack}>{seat.allIn ? t('seat.allIn') : seat.stack.toLocaleString()}</div>
           <TurnBar timer={timer} />
           {have && (
-            <div className={cx(s.have, s[`tier${have.tier}`])} key={have.text} title="Your current hand">
-              {have.text}
+            <div className={cx(s.have, s[`tier${have.tier}`])} key={have.id} title={t('seat.hand')}>
+              {t(`hand.${have.id}`)}
             </div>
           )}
         </div>

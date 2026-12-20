@@ -1,20 +1,15 @@
-import type { DecisionReview, Verdict } from '@poker/review';
-
-export const VERDICT_LABEL: Record<Verdict, string> = {
-  good: 'Good',
-  close: 'Close call',
-  mistake: 'Mistake',
-  info: 'Note',
-};
+import type { DecisionReview } from '@poker/review';
+import type { Text } from '../messages';
 
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** "You called 40 (all-in)", "You raised to 120", and so on. */
-export function actionText(d: DecisionReview): string {
+export function actionText(d: DecisionReview, t: Text): string {
   const a = d.action;
-  const allIn = a.allIn ? ' (all-in)' : '';
-  if (a.type === 'fold') return 'You folded';
-  if (a.type === 'check') return 'You checked';
-  if (a.type === 'call') return `You called ${a.amount}${allIn}`;
-  return `You ${d.toCall > 0 ? 'raised' : 'bet'} to ${a.to}${allIn}`;
+  const allIn = a.allIn;
+  if (a.type === 'fold') return t('you.fold');
+  if (a.type === 'check') return t('you.check');
+  if (a.type === 'call') return t(allIn ? 'you.callAllIn' : 'you.call', { amount: a.amount });
+  const raised = d.toCall > 0;
+  return t(raised ? (allIn ? 'you.raiseAllIn' : 'you.raise') : allIn ? 'you.betAllIn' : 'you.bet', { to: a.to });
 }

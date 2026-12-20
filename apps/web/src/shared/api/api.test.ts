@@ -45,7 +45,7 @@ describe('sessions', () => {
     reply(400, { error: 'Name is too long' });
     await expect(guestLogin('x'.repeat(99))).rejects.toThrow('Name is too long');
     fetchMock.mockResolvedValueOnce(new Response('oops', { status: 502 }));
-    await expect(guestLogin('x')).rejects.toThrow('Could not continue as guest');
+    await expect(guestLogin('x')).rejects.toMatchObject({ code: 'guest', message: '' });
   });
 
   it('logout posts to the logout address', async () => {
@@ -75,7 +75,7 @@ describe('tables', () => {
     reply(403, { error: 'Sign in with Google to create a table' });
     await expect(createTable(settings)).rejects.toThrow('Sign in with Google to create a table');
     reply(200, {});
-    await expect(createTable(settings)).rejects.toThrow('Could not create table');
+    await expect(createTable(settings)).rejects.toMatchObject({ code: 'createTable', message: '' });
   });
 
   it('tableExists asks about the id, escaped, and is true only for a found table', async () => {
@@ -101,7 +101,7 @@ describe('profile', () => {
     reply(401, { error: 'Not signed in' });
     await expect(getProfile()).rejects.toThrow('Not signed in');
     fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
-    await expect(getProfile()).rejects.toThrow('Could not load your profile');
+    await expect(getProfile()).rejects.toMatchObject({ code: 'loadProfile', message: '' });
   });
 
   it('updateProfile sends only the change with PUT and returns the saved profile', async () => {
@@ -124,7 +124,7 @@ describe('profile', () => {
     reply(413, { error: 'Picture too big' });
     await expect(uploadAvatar(picture)).rejects.toThrow('Picture too big');
     fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
-    await expect(uploadAvatar(picture)).rejects.toThrow('Could not upload the picture');
+    await expect(uploadAvatar(picture)).rejects.toMatchObject({ code: 'upload', message: '' });
   });
 
   it('removeAvatar deletes the saved picture and returns the profile', async () => {
@@ -132,6 +132,6 @@ describe('profile', () => {
     expect(await removeAvatar()).toEqual(profile);
     expect(lastCall()).toEqual(['/api/profile/avatar', { method: 'DELETE' }]);
     fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
-    await expect(removeAvatar()).rejects.toThrow('Could not remove the picture');
+    await expect(removeAvatar()).rejects.toMatchObject({ code: 'removePicture', message: '' });
   });
 });

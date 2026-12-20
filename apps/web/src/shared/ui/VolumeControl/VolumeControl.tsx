@@ -1,5 +1,6 @@
 import { Volume1, Volume2, VolumeX } from 'lucide-react';
 import { cx } from '@/shared/lib';
+import { useText } from '../messages';
 import s from './VolumeControl.module.css';
 
 interface Props {
@@ -14,14 +15,15 @@ interface Props {
 
 /** A speaker button that mutes, with a volume slider beside it. */
 export function VolumeControl({ volume, muted, onVolume, onCommit, onToggleMute }: Props) {
+  const t = useText();
   const silent = muted || volume === 0;
   return (
     <div className={s.volume}>
       <button
         className={s.speaker}
         onClick={onToggleMute}
-        title={muted ? 'Unmute' : 'Mute'}
-        aria-label={muted ? 'Unmute' : 'Mute'}
+        title={muted ? t('volume.unmute') : t('volume.mute')}
+        aria-label={muted ? t('volume.unmute') : t('volume.mute')}
         aria-pressed={muted}
       >
         {silent ? (
@@ -40,7 +42,7 @@ export function VolumeControl({ volume, muted, onVolume, onCommit, onToggleMute 
         step={1}
         value={Math.round(volume * 100)}
         style={{ ['--pct' as string]: `${silent ? 0 : Math.round(volume * 100)}%` }}
-        aria-label="Volume"
+        aria-label={t('volume.label')}
         onChange={(e) => onVolume(Number(e.target.value) / 100)}
         onPointerUp={onCommit}
         onKeyUp={onCommit}

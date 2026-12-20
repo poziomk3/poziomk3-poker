@@ -11,44 +11,44 @@ const base: PresetInput = {
   street: 'preflop',
   bigBlind: 20,
 };
-const labels = (i: PresetInput) => betPresets(i).map((p) => p.label);
-const amount = (i: PresetInput, label: string) => betPresets(i).find((p) => p.label === label)?.to;
+const ids = (i: PresetInput) => betPresets(i).map((p) => p.id);
+const amount = (i: PresetInput, id: string) => betPresets(i).find((p) => p.id === id)?.to;
 
 describe('betPresets', () => {
   it('opens preflop in big blinds', () => {
-    expect(labels(base)).toEqual(['2x', '2.5x', '3x', '4x', 'Pot', 'All-in']);
-    expect(amount(base, '3x')).toBe(60);
-    expect(amount(base, '4x')).toBe(80);
+    expect(ids(base)).toEqual(['x2', 'x2.5', 'x3', 'x4', 'pot', 'allin']);
+    expect(amount(base, 'x3')).toBe(60);
+    expect(amount(base, 'x4')).toBe(80);
   });
 
   it('merges sizes that land on the same amount, keeping the more specific label', () => {
     // 2x of a 20 big blind is the 40 minimum: one button, labelled "2x" rather than "Min".
-    expect(labels(base)).not.toContain('Min');
-    expect(amount(base, '2x')).toBe(40);
+    expect(ids(base)).not.toContain('min');
+    expect(amount(base, 'x2')).toBe(40);
     expect(betPresets(base).filter((p) => p.to === 40)).toHaveLength(1);
   });
 
   it('keeps 3x when it happens to equal the pot (small blind opening)', () => {
     // Heads-up on the button: 10 posted, 20 to call, pot 30. Pot-sized is 60, the same as 3x.
     const sb: PresetInput = { ...base, myBet: 10, callAmount: 10, pot: 30 };
-    expect(amount(sb, 'Pot')).toBeUndefined();
-    expect(labels(sb)).toEqual(['2x', '2.5x', '3x', '4x', 'All-in']);
-    expect(amount(sb, '3x')).toBe(60);
+    expect(amount(sb, 'pot')).toBeUndefined();
+    expect(ids(sb)).toEqual(['x2', 'x2.5', 'x3', 'x4', 'allin']);
+    expect(amount(sb, 'x3')).toBe(60);
   });
 
   it('uses pot fractions on an unopened postflop street', () => {
     const flop: PresetInput = { ...base, street: 'flop', maxBet: 0, callAmount: 0, pot: 120, minRaiseTo: 20 };
-    expect(labels(flop)).toEqual(['Min', '⅓ Pot', '½ Pot', '⅔ Pot', '¾ Pot', 'Pot', 'All-in']);
-    expect(amount(flop, '½ Pot')).toBe(60);
-    expect(amount(flop, 'Pot')).toBe(120);
+    expect(ids(flop)).toEqual(['min', 'third', 'half', 'twoThirds', 'threeQuarters', 'pot', 'allin']);
+    expect(amount(flop, 'half')).toBe(60);
+    expect(amount(flop, 'pot')).toBe(120);
   });
 
   it('uses multiples of the bet when facing a raise', () => {
     const facing: PresetInput = { ...base, street: 'flop', maxBet: 100, callAmount: 100, pot: 300, minRaiseTo: 200 };
     // 3x the bet and half the pot are both 300: the later, pot-based label wins.
-    expect(labels(facing)).toEqual(['Min', '2.5x', '4x', '½ Pot', 'Pot', 'All-in']);
-    expect(amount(facing, '2.5x')).toBe(250);
-    expect(amount(facing, '½ Pot')).toBe(300);
+    expect(ids(facing)).toEqual(['min', 'x2.5', 'x4', 'half', 'pot', 'allin']);
+    expect(amount(facing, 'x2.5')).toBe(250);
+    expect(amount(facing, 'half')).toBe(300);
   });
 
   it('never goes below the minimum or above the stack', () => {
@@ -66,6 +66,6 @@ describe('betPresets', () => {
       expect(p.to).toBeLessThanOrEqual(50);
     }
     // Everything above 50 collapses into the single all-in button.
-    expect(betPresets(short).filter((p) => p.to === 50)).toEqual([{ label: 'All-in', to: 50 }]);
+    expect(betPresets(short).filter((p) => p.to === 50)).toEqual([{ id: 'allin', to: 50 }]);
   });
 });

@@ -11,26 +11,26 @@ describe('handInfo', () => {
   });
 
   it('names a pocket pair preflop', () => {
-    expect(handInfo(c('Ks Kd'), [])).toEqual({ text: 'Pair', tier: 1 });
-    expect(handInfo(c('Qs Qd'), [])?.text).toBe('Pair');
+    expect(handInfo(c('Ks Kd'), [])).toEqual({ id: 'pair', tier: 1 });
+    expect(handInfo(c('Qs Qd'), [])?.id).toBe('pair');
   });
 
   it('describes made hands and ranks them in tiers', () => {
-    expect(handInfo(c('As 7d'), c('Ac 2d 9h'))).toEqual({ text: 'Pair', tier: 1 });
-    expect(handInfo(c('As 7d'), c('Ac 7h 9h'))).toEqual({ text: 'Two pair', tier: 2 });
-    expect(handInfo(c('As Ad'), c('Ac 7h 9h'))).toEqual({ text: 'Trips', tier: 2 });
-    expect(handInfo(c('5s 6d'), c('7c 8h 9s'))).toEqual({ text: 'Straight', tier: 3 });
-    expect(handInfo(c('As 2s'), c('7s 8s 9s'))).toEqual({ text: 'Flush', tier: 3 });
-    expect(handInfo(c('As Ad'), c('Ac 7h 7d'))).toEqual({ text: 'Full house', tier: 4 });
-    expect(handInfo(c('As Ad'), c('Ac Ah 7d'))).toEqual({ text: 'Quads', tier: 4 });
+    expect(handInfo(c('As 7d'), c('Ac 2d 9h'))).toEqual({ id: 'pair', tier: 1 });
+    expect(handInfo(c('As 7d'), c('Ac 7h 9h'))).toEqual({ id: 'twoPair', tier: 2 });
+    expect(handInfo(c('As Ad'), c('Ac 7h 9h'))).toEqual({ id: 'trips', tier: 2 });
+    expect(handInfo(c('5s 6d'), c('7c 8h 9s'))).toEqual({ id: 'straight', tier: 3 });
+    expect(handInfo(c('As 2s'), c('7s 8s 9s'))).toEqual({ id: 'flush', tier: 3 });
+    expect(handInfo(c('As Ad'), c('Ac 7h 7d'))).toEqual({ id: 'fullHouse', tier: 4 });
+    expect(handInfo(c('As Ad'), c('Ac Ah 7d'))).toEqual({ id: 'quads', tier: 4 });
   });
 
   it('knows the wheel and the royal flush', () => {
-    expect(handInfo(c('As 2d'), c('3c 4h 5s'))?.text).toBe('Straight');
-    expect(handInfo(c('As Ks'), c('Qs Js Ts'))?.text).toBe('Straight flush');
+    expect(handInfo(c('As 2d'), c('3c 4h 5s'))?.id).toBe('straight');
+    expect(handInfo(c('As Ks'), c('Qs Js Ts'))?.id).toBe('straightFlush');
   });
 
   it('says when the board plays on the river', () => {
-    expect(handInfo(c('2c 3d'), c('5s 6d 7c 8h 9s'))?.text).toBe('Board plays');
+    expect(handInfo(c('2c 3d'), c('5s 6d 7c 8h 9s'))?.id).toBe('boardPlays');
   });
 });

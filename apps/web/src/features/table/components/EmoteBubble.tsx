@@ -1,5 +1,6 @@
 import { cx } from '@/shared/lib';
-import { type ActiveEmote, LOOKS, emoteInfo, variantOf } from '../lib/emotes';
+import { type ActiveEmote, LOOKS, variantOf } from '../lib/emotes';
+import { useText } from '../messages';
 import s from './Emote.module.css';
 
 /** Where each flake falls: horizontal position (% of the avatar), start delay (s) and size (em). */
@@ -16,8 +17,9 @@ const FLAKES = [
 
 /** A reaction beside the avatar: it pops in, moves in one of its ways, then fades. */
 export function EmoteBubble({ emote, side }: { emote: ActiveEmote; side: 'left' | 'right' }) {
+  const t = useText();
   return (
-    <div className={cx(s.bubble, s[side])} role="img" aria-label={emoteInfo(emote.id).label}>
+    <div className={cx(s.bubble, s[side])} role="img" aria-label={t(`emote.${emote.id}`)}>
       <span className={cx(s.glyph, s[variantOf(emote.id, emote.key)])}>{LOOKS[emote.id].glyph}</span>
     </div>
   );

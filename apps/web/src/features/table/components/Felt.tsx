@@ -6,6 +6,7 @@ import { PlayingCard } from '@/shared/ui';
 import { POT_POS, betPos, dealerPos, seatPos } from '../lib/layout';
 import { useNow } from '../hooks/useTable';
 import { boardCardDelay } from '../lib/pacing';
+import { useText } from '../messages';
 import { ChipStack } from './Chips';
 import { Seat } from './Seat';
 import s from './Felt.module.css';
@@ -22,6 +23,7 @@ interface Props {
 
 /** The oval table: pot, board, dealer button, bets and every seat. */
 export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
+  const text = useText();
   const n = view.seats.length;
   const anchor = view.you ?? 0;
   useNow(view.deadline !== null);
@@ -70,7 +72,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
             !showResult &&
             view.pot > 0 && (
               <>
-                <div className={s.potLabel}>Pot {view.pot.toLocaleString()}</div>
+                <div className={s.potLabel}>{text('felt.pot', { amount: view.pot })}</div>
                 <ChipStack amount={collected} label={false} pot />
               </>
             )
@@ -100,7 +102,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
               const seat = view.seats[p.seat];
               return (
                 <span key={p.seat}>
-                  <b>{seat?.name ?? 'Player'}</b> wins {p.amount.toLocaleString()}
+                  <b>{seat?.name ?? text('felt.player')}</b> {text('felt.wins', { amount: p.amount })}
                   {seat?.handName ? ` · ${seat.handName}` : ''}
                 </span>
               );
@@ -112,7 +114,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
           <div
             className={s.dealerBtn}
             style={{ left: `${dealer.x}%`, top: `${dealer.y}%` }}
-            title={`Dealer: ${view.seats[button]!.name}`}
+            title={text('felt.dealer', { name: view.seats[button]!.name })}
           >
             <span>D</span>
           </div>
@@ -163,7 +165,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
                   />
                 ) : view.you === null ? (
                   <button className={s.sit} onClick={() => onSit(i)}>
-                    Sit
+                    {text('felt.sit')}
                   </button>
                 ) : (
                   <div className={s.emptySeat} />

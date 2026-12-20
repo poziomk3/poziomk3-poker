@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   getProfile: vi.fn(),
   createTable: vi.fn(),
   tableExists: vi.fn(),
+  useErrorText: () => (e: unknown) => (e instanceof Error ? e.message : 'error'),
   googleLoginUrl: (next: string) => `/api/auth/google?next=${encodeURIComponent(next)}`,
 }));
 vi.mock('@/shared/api', () => api);

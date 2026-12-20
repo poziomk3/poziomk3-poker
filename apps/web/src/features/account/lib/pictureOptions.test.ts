@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { pictureOptions } from './pictureOptions';
+import { translator } from '../messages';
+import { pictureOptions as options } from './pictureOptions';
+
+const pictureOptions = (profile: Parameters<typeof options>[0]) => options(profile, translator());
 
 const ready = (opts: ReturnType<typeof pictureOptions>) => opts.filter((o) => o.available).map((o) => o.mode);
 

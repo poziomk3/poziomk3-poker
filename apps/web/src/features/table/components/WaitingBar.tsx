@@ -1,6 +1,7 @@
 import type { SeatView, TableView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Button } from '@/shared/ui';
+import { type Text, useText } from '../messages';
 import s from './Controls.module.css';
 
 interface Props {
@@ -16,48 +17,50 @@ interface Props {
   onRebuy: () => void;
 }
 
-function hint(view: TableView, me: SeatView | null, preFold: boolean): string {
-  if (me === null) return 'You are spectating';
-  if (view.phase !== 'hand') return 'Next hand starting…';
-  if (me.folded) return 'You folded';
-  if (me.allIn) return 'You are all-in';
-  if (!me.inHand) return 'Waiting for the next hand…';
-  if (preFold) return 'Will check/fold on your turn';
-  const who = view.toAct !== null ? (view.seats[view.toAct]?.name ?? 'other players') : 'other players';
-  return `Waiting for ${who}…`;
+function hint(view: TableView, me: SeatView | null, preFold: boolean, t: Text): string {
+  if (me === null) return t('wait.spectating');
+  if (view.phase !== 'hand') return t('wait.nextHand');
+  if (me.folded) return t('wait.folded');
+  if (me.allIn) return t('wait.allIn');
+  if (!me.inHand) return t('wait.sittingOut');
+  if (preFold) return t('wait.preFold');
+  const who = (view.toAct !== null && view.seats[view.toAct]?.name) || t('wait.others');
+  return t('wait.for', { who });
 }
 
 /** Shown when it is not your turn: pre-action, show-cards, refill and a status line. */
 export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canShow, canRebuy, onShow, onRebuy }: Props) {
+  const t = useText();
   return (
     <div className={cx(s.controls, s.idle)}>
-      <span className={s.hint}>{hint(view, me, preFold)}</span>
+      <span className={s.hint}>{hint(view, me, preFold, t)}</span>
       {waiting && (
         <Button
           variant="pre"
           className={s.wide}
           on={preFold}
           onClick={onTogglePreFold}
-          title="Check if it is free, otherwise fold, as soon as it is your turn. It works once, then you arm it again."
+          title={t('wait.checkFold.hint')}
         >
-          {preFold ? '✓ ' : ''}Check / Fold <kbd>X</kbd>
+          {preFold ? '✓ ' : ''}
+          {t('wait.checkFold')} <kbd>X</kbd>
         </Button>
       )}
       {canShow && me && (
         <>
-          <span className={s.showTitle}>Show your cards</span>
+          <span className={s.showTitle}>{t('wait.show')}</span>
           <div className={s.actions}>
             <Button variant="gold" onClick={() => onShow([0, 1])}>
-              <span className={s.main}>Both</span>
+              <span className={s.main}>{t('wait.both')}</span>
             </Button>
             {!me.shown.includes(0) && (
               <Button variant="gold" onClick={() => onShow([0])}>
-                <span className={s.main}>Left</span>
+                <span className={s.main}>{t('wait.left')}</span>
               </Button>
             )}
             {!me.shown.includes(1) && (
               <Button variant="gold" onClick={() => onShow([1])}>
-                <span className={s.main}>Right</span>
+                <span className={s.main}>{t('wait.right')}</span>
               </Button>
             )}
           </div>
@@ -65,7 +68,7 @@ export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canSho
       )}
       {canRebuy && (
         <Button variant="gold" className={s.wide} onClick={onRebuy}>
-          Refill to {view.settings.startingStack.toLocaleString()}
+          {t('wait.refill', { chips: view.settings.startingStack })}
         </Button>
       )}
     </div>

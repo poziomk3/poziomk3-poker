@@ -1,6 +1,7 @@
 import type { SeatView, TableView } from '@poker/table';
 import { type Send } from '@/shared/lib';
 import { Avatar, Button, Panel, Tag } from '@/shared/ui';
+import { useText } from '../messages';
 import s from './Lobby.module.css';
 
 interface Props {
@@ -14,33 +15,34 @@ interface Props {
 
 /** The waiting room before the first hand: invite link, who is seated, start button. */
 export function Lobby({ view, userName, isHost, send, link }: Props) {
+  const t = useText();
   const players = view.seats.filter((seat): seat is SeatView => !!seat);
   return (
     <Panel className={s.lobby}>
-      <h2>Waiting for players</h2>
-      <p className="u-muted">Share this link, friends can join as guests:</p>
+      <h2>{t('lobby.title')}</h2>
+      <p className="u-muted">{t('lobby.share')}</p>
       <input className={s.share} readOnly value={link} onFocus={(e) => e.target.select()} />
       <ul className={s.players}>
         {players.map((p) => (
           <li key={p.index} className="u-slide-in">
             <Avatar name={p.name} playerId={p.playerId} />
             {p.name}
-            {p.playerId === view.hostId && <Tag>host</Tag>}
-            {!p.connected && <small className="u-muted"> offline</small>}
+            {p.playerId === view.hostId && <Tag>{t('lobby.host')}</Tag>}
+            {!p.connected && <small className="u-muted"> {t('lobby.offline')}</small>}
           </li>
         ))}
       </ul>
       {view.you === null && (
         <Button variant="call" onClick={() => send({ t: 'join', name: userName })}>
-          Take a seat
+          {t('lobby.sit')}
         </Button>
       )}
       {isHost ? (
         <Button variant="raise" disabled={players.length < 2} onClick={() => send({ t: 'start' })}>
-          {players.length < 2 ? 'Waiting for a second player…' : 'Start game'}
+          {players.length < 2 ? t('lobby.needSecond') : t('lobby.start')}
         </Button>
       ) : (
-        <p className="u-muted">Waiting for the host to start the game.</p>
+        <p className="u-muted">{t('lobby.waitHost')}</p>
       )}
     </Panel>
   );

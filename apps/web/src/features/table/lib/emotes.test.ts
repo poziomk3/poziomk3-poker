@@ -21,7 +21,7 @@ describe('emote looks', () => {
   it('frosts the seat only for the freezing face', () => {
     expect(frostsSeat('cold')).toBe(true);
     for (const e of EMOTES) if (e.id !== 'cold') expect(frostsSeat(e.id)).toBe(false);
-    expect(emoteInfo('cold').label).toBe('Ice cold');
+    expect(emoteInfo('cold').frost).toBe(true);
   });
 
   it('gives the skull the slapstick ones', () => {

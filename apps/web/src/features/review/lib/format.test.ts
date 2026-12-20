@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { DecisionReview } from '@poker/review';
-import { actionText, pct } from './format';
+import { translator } from '../messages';
+import { actionText as words, pct } from './format';
+
+const actionText = (d: Parameters<typeof words>[0]) => words(d, translator());
 
 const d = (action: DecisionReview['action'], toCall = 0) => ({ action, toCall }) as DecisionReview;
 

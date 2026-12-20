@@ -2,16 +2,18 @@ import { useState } from 'react';
 import type { DecisionReview } from '@poker/review';
 import { cx } from '@/shared/lib';
 import { Button, CardText } from '@/shared/ui';
-import { VERDICT_LABEL, actionText } from '../lib/format';
+import { actionText } from '../lib/format';
+import { useText } from '../messages';
 import { EquityBar } from './EquityBar';
 import s from './Review.module.css';
 
 function HowEstimated({ d }: { d: DecisionReview }) {
+  const t = useText();
   return (
     <div className={s.how}>
       {d.assumptions.length > 0 && (
         <>
-          <h6>Assumed opponent ranges</h6>
+          <h6>{t('how.ranges')}</h6>
           <ul>
             {d.assumptions.map((a) => (
               <li key={a.name}>{a.text}</li>
@@ -21,7 +23,7 @@ function HowEstimated({ d }: { d: DecisionReview }) {
       )}
       {d.notes.length > 0 && (
         <>
-          <h6>Notes</h6>
+          <h6>{t('how.notes')}</h6>
           <ul>
             {d.notes.map((n) => (
               <li key={n}>{n}</li>
@@ -35,16 +37,17 @@ function HowEstimated({ d }: { d: DecisionReview }) {
 
 /** One decision of yours, rated, with the numbers behind the rating. */
 export function DecisionCard({ d }: { d: DecisionReview }) {
+  const t = useText();
   const [open, setOpen] = useState(false);
   return (
     <section className={cx('u-slide-in', s.decision, s[d.verdict])}>
       <div className={s.row}>
-        <span className={s.street}>{d.street}</span>
+        <span className={s.street}>{t(`street.${d.street}`)}</span>
         <span className={s.pos}>{d.position}</span>
-        <span className={cx(s.pill, s[d.verdict])}>{VERDICT_LABEL[d.verdict]}</span>
+        <span className={cx(s.pill, s[d.verdict])}>{t(`verdict.${d.verdict}`)}</span>
       </div>
       <div className={s.whatrow}>
-        <span className={s.act}>{actionText(d)}</span>
+        <span className={s.act}>{actionText(d, t)}</span>
         {d.board.length > 0 && (
           <span className={s.cards}>
             {d.board.map((c) => (
@@ -67,7 +70,7 @@ export function DecisionCard({ d }: { d: DecisionReview }) {
       )}
       <p className={s.takeaway}>{d.takeaway}</p>
       <Button variant="link" onClick={() => setOpen(!open)}>
-        {open ? 'Hide' : 'Show'} how this was estimated
+        {open ? t('how.hide') : t('how.show')}
       </Button>
       {open && <HowEstimated d={d} />}
     </section>

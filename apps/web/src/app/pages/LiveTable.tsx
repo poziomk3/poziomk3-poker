@@ -20,6 +20,7 @@ import { History } from '@/features/history';
 import { HostPanel } from '@/features/host';
 import { useRememberTable } from '@/features/mytables';
 import { ReviewPanel, ReviewToast, useReview, useReviewPreference } from '@/features/review';
+import { useText } from '../messages';
 import { TableHeader } from './TableHeader';
 import s from './TablePage.module.css';
 
@@ -27,6 +28,7 @@ type Drawer = 'host' | 'history' | null;
 
 /** A table you are connected to: header, lobby or felt + controls, and the side drawers. */
 export function LiveTable({ id, user }: { id: string; user: User }) {
+  const t = useText();
   const { view: liveView, error, connected, send, history, review, emotes } = useTable(id, true);
   const { sendEmote, cooling } = useEmoteSender(send);
   useEmoteSounds(emotes);
@@ -51,7 +53,8 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
     if (drawer === 'history' && connected) send({ t: 'history' });
   }, [drawer, connected, handNumber, hasResult, send]);
 
-  if (!view) return <div className="u-center u-muted">{connected ? 'Loading table…' : 'Connecting…'}</div>;
+  if (!view)
+    return <div className="u-center u-muted">{connected ? t('table.loadingTable') : t('table.connecting')}</div>;
 
   const link = `${location.origin}/t/${id}`;
   const isHost = view.hostId === user.id;
@@ -91,7 +94,7 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
         onHost={() => toggleDrawer('host')}
         onHistory={() => toggleDrawer('history')}
         review={{
-          label: !reviewOn ? 'Review: off' : rv.pending ? 'Review…' : 'Review',
+          label: !reviewOn ? t('header.review.off') : rv.pending ? t('header.review.pending') : t('header.review.on'),
           on: reviewOn,
           onClick: onReviewClick,
         }}

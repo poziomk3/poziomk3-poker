@@ -50,10 +50,7 @@ export const LOOKS: Record<EmoteId, EmoteLook> = {
   tank: { glyph: '🐢', fx: ['wobble', 'swing', 'float'] },
 };
 
-export const GROUPS: { id: EmoteGroup; title: string }[] = [
-  { id: 'chat', title: 'Reactions' },
-  { id: 'poker', title: 'Poker' },
-];
+export const GROUPS: { id: EmoteGroup }[] = [{ id: 'chat' }, { id: 'poker' }];
 
 /** How long an emote stays over a seat. */
 export const EMOTE_SHOW_MS = 3200;

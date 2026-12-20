@@ -2,22 +2,25 @@ import type { HandRecordView, HistoryAction } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
 import { actionKind, actionText, boardForStreet } from '../lib/format';
+import { useText } from '../messages';
 import s from './History.module.css';
 
 const STREETS = ['preflop', 'flop', 'turn', 'river'] as const;
 
 function Act({ a, facing }: { a: HistoryAction; facing: number }) {
+  const t = useText();
   const kind = actionKind(a, facing);
   const allIn = a.allIn && kind !== 'fold';
   return (
     <li className={cx(s.act, s[kind], allIn && s.allin)}>
-      <b>{a.player}</b> {actionText(a, kind)}
-      {allIn && <em>all-in</em>}
+      <b>{a.player}</b> {actionText(a, kind, t)}
+      {allIn && <em>{t('allIn')}</em>}
     </li>
   );
 }
 
 function Players({ hand }: { hand: HandRecordView }) {
+  const t = useText();
   const winners = new Set(hand.results.map((r) => r.player));
   return (
     <ul className={s.hplayers}>
@@ -26,7 +29,7 @@ function Players({ hand }: { hand: HandRecordView }) {
           <Avatar name={p.name} size="xs" />
           <span className={s.nm}>
             {p.name}
-            {p.you && <small> (you)</small>}
+            {p.you && <small> {t('you')}</small>}
           </span>
           <span className={s.hcards}>
             {p.cards?.map((c, i) => (
@@ -41,12 +44,13 @@ function Players({ hand }: { hand: HandRecordView }) {
 }
 
 function Timeline({ hand }: { hand: HandRecordView }) {
+  const t = useText();
   return (
     <div>
       <div className={s.blindrow}>
         {hand.blindsPosted.map((b) => (
           <span key={b.player + b.kind}>
-            {b.player} <small>{b.kind === 'small' ? 'SB' : 'BB'}</small> {b.amount}
+            {b.player} <small>{b.kind === 'small' ? t('blind.small') : t('blind.big')}</small> {b.amount}
           </span>
         ))}
       </div>
@@ -58,7 +62,7 @@ function Timeline({ hand }: { hand: HandRecordView }) {
         return (
           <div className={s.st} key={street}>
             <div className={s.sthead}>
-              <span>{street}</span>
+              <span>{t(`street.${street}`)}</span>
               {cards.length > 0 && (
                 <span className={s.stcards}>
                   {cards.map((c) => (

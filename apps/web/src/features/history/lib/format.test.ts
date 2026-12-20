@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { HistoryAction } from '@poker/table';
-import { actionKind, actionText, boardForStreet } from './format';
+import { translator } from '../messages';
+import { actionKind, actionText as words, boardForStreet } from './format';
+
+const actionText = (a: HistoryAction, kind: Parameters<typeof words>[1]) => words(a, kind, translator());
 
 const act = (over: Partial<HistoryAction>): HistoryAction => ({
   street: 'flop',
@@ -30,7 +33,7 @@ describe('hand history formatting', () => {
   it('words each kind of action', () => {
     expect(actionText(act({ action: 'fold' }), 'fold')).toBe('folds');
     expect(actionText(act({ action: 'check' }), 'check')).toBe('checks');
-    expect(actionText(act({ action: 'call', amount: 1200 }), 'call')).toBe(`calls ${(1200).toLocaleString()}`);
+    expect(actionText(act({ action: 'call', amount: 1200 }), 'call')).toBe('calls 1,200');
     expect(actionText(act({ to: 60 }), 'bet')).toBe('bets 60');
     expect(actionText(act({ to: 90 }), 'raise')).toBe('raises to 90');
   });
