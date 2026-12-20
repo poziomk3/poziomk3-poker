@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { Table, TableError, type ServerMessage, type TableSettings, type TableState } from '@poker/table';
+import { EmoteLimiter, Table, TableError, type ServerMessage, type TableSettings, type TableState } from '@poker/table';
 import type { Env } from '../env';
 import { type Presence, isHandActive, nextAlarmAt, shouldExpire, shouldTick } from './alarms';
 import { type Attachment, dispatch } from './dispatch';
@@ -12,6 +12,8 @@ import { type Attachment, dispatch } from './dispatch';
  */
 export class TableDO extends DurableObject<Env> {
   private table: Table | null = null;
+  /** Throttles emotes. Memory only: restarting the object at worst allows one extra burst. */
+  private readonly emotes = new EmoteLimiter();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -68,9 +70,13 @@ export class TableDO extends DurableObject<Env> {
   async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
     const who = ws.deserializeAttachment() as Attachment | null;
     if (!this.table || !who) return;
-    const outcome = dispatch(this.table, who, data, Date.now());
+    const outcome = dispatch(this.table, who, data, Date.now(), this.emotes);
     if (outcome.kind === 'reply') {
       ws.send(JSON.stringify(outcome.message));
+      return;
+    }
+    if (outcome.kind === 'relay') {
+      this.relay(outcome.message);
       return;
     }
     await this.persist();
@@ -130,6 +136,18 @@ export class TableDO extends DurableObject<Env> {
 
   private async schedule(): Promise<void> {
     await this.ctx.storage.setAlarm(nextAlarmAt(this.table?.nextWakeup() ?? null, this.presence(), Date.now()));
+  }
+
+  /** Sends the same message to every socket, without touching the saved table. */
+  private relay(message: ServerMessage): void {
+    const text = JSON.stringify(message);
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.send(text);
+      } catch {
+        /* socket already closing */
+      }
+    }
   }
 
   private broadcast(): void {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Table, type TableSettings } from '@poker/table';
+import { EMOTE_GAP_MS, EmoteLimiter, Table, type TableSettings } from '@poker/table';
 import { type Attachment, dispatch } from './dispatch';
 
 const settings: TableSettings = {
@@ -87,5 +87,42 @@ describe('dispatch', () => {
     for (const cards of [['a', 1.5, null], 'not an array', undefined, [0, 1]]) {
       expect(() => send(table, alice, { t: 'show', cards })).not.toThrow();
     }
+  });
+
+  describe('emotes', () => {
+    const seated = () => {
+      const table = newTable();
+      send(table, bob, { t: 'join', name: 'Bob' });
+      return table;
+    };
+
+    it('relays an emote from a seated player to everyone, with their seat, and changes nothing', () => {
+      const table = seated();
+      const before = JSON.stringify(table.state);
+      expect(send(table, bob, { t: 'emote', id: 'freeze' })).toEqual({
+        kind: 'relay',
+        message: { t: 'emote', seat: table.seatOf(bob.playerId), id: 'freeze' },
+      });
+      expect(JSON.stringify(table.state)).toBe(before);
+    });
+
+    it('refuses unknown emotes and emotes from people who are not seated', () => {
+      const table = seated();
+      expect(errorOf(send(table, bob, { t: 'emote', id: 'nope' }))).toBe('unknown emote');
+      expect(errorOf(send(table, bob, { t: 'emote' }))).toBe('unknown emote');
+      const stranger: Attachment = { playerId: 'p-eve', name: 'Eve' };
+      expect(errorOf(send(table, stranger, { t: 'emote', id: 'clap' }))).toBe('sit down to send emotes');
+    });
+
+    it('throttles a player who spams, but only that player', () => {
+      const table = seated();
+      const limiter = new EmoteLimiter();
+      const emote = (who: Attachment, now: number) =>
+        dispatch(table, who, JSON.stringify({ t: 'emote', id: 'laugh' }), now, limiter);
+      expect(emote(bob, NOW).kind).toBe('relay');
+      expect(errorOf(emote(bob, NOW + 100))).toBe('slow down a little');
+      expect(emote(alice, NOW + 100).kind).toBe('relay');
+      expect(emote(bob, NOW + EMOTE_GAP_MS).kind).toBe('relay');
+    });
   });
 });
