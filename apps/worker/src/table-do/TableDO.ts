@@ -58,7 +58,7 @@ export class TableDO extends DurableObject<Env> {
       const [client, server] = [pair[0], pair[1]];
       this.ctx.acceptWebSocket(server);
       server.serializeAttachment({ playerId, name } satisfies Attachment);
-      this.table.setConnected(playerId, true);
+      this.table.setConnected(playerId, true, Date.now());
       await this.persist();
       this.broadcast();
       return new Response(null, { status: 101, webSocket: client });
@@ -97,7 +97,7 @@ export class TableDO extends DurableObject<Env> {
     const stillOpen = this.ctx
       .getWebSockets()
       .some((s) => s !== ws && (s.deserializeAttachment() as Attachment | null)?.playerId === who.playerId);
-    if (!stillOpen) this.table.setConnected(who.playerId, false);
+    if (!stillOpen) this.table.setConnected(who.playerId, false, Date.now());
     await this.persist();
     this.broadcast();
   }

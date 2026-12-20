@@ -88,6 +88,7 @@ export class Table {
     const existing = this.seatOf(playerId);
     if (existing !== -1) {
       this.state.seats[existing]!.connected = true;
+      this.scheduleIfIdle(now);
       return;
     }
     if (this.state.banned?.includes(playerId)) throw new TableError('the host removed you from this table');
@@ -108,9 +109,15 @@ export class Table {
     this.scheduleIfIdle(now);
   }
 
-  setConnected(playerId: string, connected: boolean): void {
+  /**
+   * A player whose connection dropped keeps their seat and chips, and a hand they are already in carries on (the
+   * turn clock decides for them). They are just not dealt into new hands until they are back.
+   */
+  setConnected(playerId: string, connected: boolean, now: number): void {
     const i = this.seatOf(playerId);
-    if (i !== -1) this.state.seats[i]!.connected = connected;
+    if (i === -1) return;
+    this.state.seats[i]!.connected = connected;
+    if (connected) this.scheduleIfIdle(now);
   }
 
   leave(playerId: string, now: number): void {
@@ -305,10 +312,11 @@ export class Table {
 
   // ---- internals -----------------------------------------------------------
 
+  /** Seats that are dealt into the next hand: they have chips, are staying and are connected. */
   private funded(): number[] {
     const out: number[] = [];
     this.state.seats.forEach((s, i) => {
-      if (s && !s.leaving && s.stack > 0) out.push(i);
+      if (s && !s.leaving && s.connected && s.stack > 0) out.push(i);
     });
     return out;
   }

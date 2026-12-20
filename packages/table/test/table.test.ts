@@ -32,7 +32,7 @@ describe('lobby', () => {
     const t = make();
     t.join('g1', 'Guest', 0);
     const i = t.seatOf('g1');
-    t.setConnected('g1', false);
+    t.setConnected('g1', false, 0);
     t.join('g1', 'Guest', 5);
     expect(t.seatOf('g1')).toBe(i);
     expect(t.state.seats[i]!.connected).toBe(true);
@@ -472,5 +472,80 @@ describe('long random session', () => {
       expect(stacks + inPlay).toBe(500);
     }
     expect(total(t) === 500 || t.state.hand === null).toBe(true);
+  });
+});
+
+describe('players who are disconnected', () => {
+  /** Everyone to act folds until the hand is over. */
+  const foldAround = (t: Table, now: number) => {
+    while (t.state.hand && t.state.hand.toAct !== null) {
+      t.act(t.state.handSeats[t.state.hand.toAct]!.playerId, { type: 'fold' }, now);
+    }
+  };
+  const dealtIn = (t: Table) => t.state.handSeats.map((h) => h.playerId).sort();
+  const threePlayers = () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.join('g2', 'G2', 0);
+    return t;
+  };
+
+  it('are not dealt into the first hand', () => {
+    const t = threePlayers();
+    t.setConnected('g2', false, 0);
+    t.startGame('host', 0);
+    expect(dealtIn(t)).toEqual(['g1', 'host']);
+    const view = t.viewFor('g2');
+    expect(view.seats[t.seatOf('g2')]?.cards ?? []).toEqual([]);
+    expect(view.legal).toBeNull();
+  });
+
+  it('are not dealt into the next hand, but keep their seat and chips', () => {
+    const t = threePlayers();
+    t.startGame('host', 0);
+    foldAround(t, 1);
+    t.setConnected('g2', false, 2);
+    t.tick(60_000);
+    expect(dealtIn(t)).toEqual(['g1', 'host']);
+    expect(t.state.seats[t.seatOf('g2')]).toMatchObject({ stack: expect.any(Number), connected: false });
+    expect(total(t)).toBe(300);
+  });
+
+  it('are dealt back in at the next hand once they reconnect', () => {
+    const t = threePlayers();
+    t.setConnected('g2', false, 0);
+    t.startGame('host', 0);
+    foldAround(t, 1);
+    t.setConnected('g2', true, 2);
+    t.tick(60_000);
+    expect(dealtIn(t)).toEqual(['g1', 'g2', 'host']);
+  });
+
+  it('are still waited for when it is their turn, so the clock decides for them', () => {
+    const t = threePlayers();
+    t.startGame('host', 0);
+    const turn = t.state.hand!.toAct;
+    const who = t.state.handSeats[turn!]!.playerId;
+    t.setConnected(who, false, 1);
+    expect(t.state.hand!.toAct).toBe(turn);
+    expect(t.state.deadline).not.toBeNull();
+    expect(t.tick(t.state.deadline!)).toBe(true);
+    expect(t.state.hand!.toAct).not.toBe(turn); // the clock folded or checked for them
+  });
+
+  it('pause a two-player game, which carries on when they come back', () => {
+    const t = make();
+    t.join('g1', 'G1', 0);
+    t.startGame('host', 0);
+    foldAround(t, 1);
+    t.setConnected('g1', false, 2);
+    t.tick(60_000);
+    expect(t.state.hand).toBeNull(); // not enough connected players for a new hand
+    expect(t.nextWakeup()).toBeNull();
+    t.setConnected('g1', true, 70_000);
+    expect(t.nextWakeup()).not.toBeNull();
+    t.tick(t.nextWakeup()!);
+    expect(t.state.hand).not.toBeNull();
+    expect(dealtIn(t)).toEqual(['g1', 'host']);
   });
 });

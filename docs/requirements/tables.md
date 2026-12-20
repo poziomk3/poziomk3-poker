@@ -25,7 +25,7 @@ Goal: create a table in seconds and play No-Limit Hold'em with friends, with opt
 ## 2. Gameplay - P0
 - Full NLHE hand flow: blinds, dealing, betting rounds, all-ins with side pots, showdown, split pots. [Proposed]
 - Server-authoritative engine; action validation; timers with auto-fold/check on timeout. [Proposed]
-- Reconnect after disconnect without losing seat; sit-out / away status. [Proposed]
+- Reconnect after disconnect without losing seat. [Decided] A player who drops while in a hand is waited for like anyone else (the turn clock acts for them). A player who is disconnected when a hand starts is not dealt in: they keep their seat and chips and are dealt back in at the first hand after they reconnect. With fewer than two connected players the game pauses and carries on when someone returns. Their seat shows an offline icon. [Proposed: a manual sit-out / away status.]
 - Spectators who see no hidden cards. [Proposed, P1]
 - Chat, emotes, hand log, sounds, animations. [Proposed, P1]
 - Seat/lobby: ready check, host starts game; late join between hands. [Proposed]
