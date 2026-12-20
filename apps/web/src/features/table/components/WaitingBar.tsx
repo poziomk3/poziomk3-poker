@@ -35,33 +35,36 @@ export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canSho
       {waiting && (
         <Button
           variant="pre"
+          className={s.wide}
           on={preFold}
           onClick={onTogglePreFold}
-          title="Check if it is free, otherwise fold, as soon as it is your turn"
+          title="Check if it is free, otherwise fold, as soon as it is your turn. It works once, then you arm it again."
         >
           {preFold ? '✓ ' : ''}Check / Fold <kbd>X</kbd>
         </Button>
       )}
       {canShow && me && (
-        <div className={s.showrow}>
-          <span className="u-muted">Show cards:</span>
-          <Button variant="gold" small onClick={() => onShow([0, 1])}>
-            Both
-          </Button>
-          {!me.shown.includes(0) && (
-            <Button variant="gold" small onClick={() => onShow([0])}>
-              Left
+        <>
+          <span className={s.showTitle}>Show your cards</span>
+          <div className={s.actions}>
+            <Button variant="gold" onClick={() => onShow([0, 1])}>
+              <span className={s.main}>Both</span>
             </Button>
-          )}
-          {!me.shown.includes(1) && (
-            <Button variant="gold" small onClick={() => onShow([1])}>
-              Right
-            </Button>
-          )}
-        </div>
+            {!me.shown.includes(0) && (
+              <Button variant="gold" onClick={() => onShow([0])}>
+                <span className={s.main}>Left</span>
+              </Button>
+            )}
+            {!me.shown.includes(1) && (
+              <Button variant="gold" onClick={() => onShow([1])}>
+                <span className={s.main}>Right</span>
+              </Button>
+            )}
+          </div>
+        </>
       )}
       {canRebuy && (
-        <Button variant="gold" onClick={onRebuy}>
+        <Button variant="gold" className={s.wide} onClick={onRebuy}>
           Refill to {view.settings.startingStack.toLocaleString()}
         </Button>
       )}

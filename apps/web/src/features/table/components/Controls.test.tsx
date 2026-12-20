@@ -108,6 +108,29 @@ describe('Controls while waiting', () => {
     expect(onAction).toHaveBeenCalledExactlyOnceWith({ type: 'check' });
   });
 
+  it('works for one action only: the next turn needs arming again', async () => {
+    const { onAction, rerenderView } = setup(waiting());
+    await userEvent.keyboard('x');
+    rerenderView(myTurn(makeLegal({ canCheck: true, callAmount: 0 }), 0));
+    expect(onAction).toHaveBeenCalledTimes(1);
+
+    // Next street: waiting again, and the button is no longer armed.
+    rerenderView(waiting({ street: 'flop' }));
+    expect(screen.getByText('Waiting for Bob…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Check \/ Fold/ })).not.toHaveTextContent('✓');
+
+    // Our turn again: nothing fires by itself, the action bar is simply there.
+    rerenderView(myTurn(makeLegal({ canCheck: true, callAmount: 0 }), 0));
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Check' })).toBeInTheDocument();
+
+    // Arm it again and it works once more.
+    rerenderView(waiting({ street: 'turn' }));
+    await userEvent.keyboard('x');
+    rerenderView(myTurn(makeLegal({ canCheck: true, callAmount: 0 }), 0));
+    expect(onAction).toHaveBeenCalledTimes(2);
+  });
+
   it('folds instead when there is something to call', async () => {
     const { onAction, rerenderView } = setup(waiting());
     await userEvent.keyboard('x');

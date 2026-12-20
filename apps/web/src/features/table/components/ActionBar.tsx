@@ -17,9 +17,23 @@ interface Props {
 }
 
 /** Shown on your turn: size presets, slider, and Fold / Check-Call / Raise. */
+/** One line of words and, below it, the amount, so the three buttons always have the same shape. */
+function ActionLabel({ main, sub, hotkey }: { main: string; sub?: string; hotkey: string }) {
+  return (
+    <>
+      <span className={s.main}>{main}</span>
+      <span className={s.sub}>{sub ?? '\u00a0'}</span>
+      <kbd>{hotkey}</kbd>
+    </>
+  );
+}
+
 export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, isBet, onAction }: Props) {
   const span = legal.maxRaiseTo - legal.minRaiseTo;
   const pct = span > 0 ? ((raiseTo - legal.minRaiseTo) / span) * 100 : 100;
+  const allIn = raiseTo >= legal.maxRaiseTo;
+  const raiseMain = allIn ? 'All-in' : isBet ? 'Bet' : 'Raise';
+  const raiseVerb = allIn ? 'All-in' : isBet ? 'Bet' : 'Raise to';
   return (
     <div className={s.controls}>
       <b className={s.title}>Your turn</b>
@@ -71,22 +85,29 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
         </div>
       )}
       <div className={s.actions}>
-        <Button variant="fold" onClick={() => onAction({ type: 'fold' })}>
-          Fold <kbd>F</kbd>
+        <Button variant="fold" aria-label="Fold" onClick={() => onAction({ type: 'fold' })}>
+          <ActionLabel main="Fold" hotkey="F" />
         </Button>
         {legal.canCheck ? (
-          <Button variant="check" onClick={() => onAction({ type: 'check' })}>
-            Check <kbd>C</kbd>
+          <Button variant="check" aria-label="Check" onClick={() => onAction({ type: 'check' })}>
+            <ActionLabel main="Check" hotkey="C" />
           </Button>
         ) : (
-          <Button variant="call" onClick={() => onAction({ type: 'call' })}>
-            Call {legal.callAmount.toLocaleString()} <kbd>C</kbd>
+          <Button
+            variant="call"
+            aria-label={`Call ${legal.callAmount.toLocaleString()}`}
+            onClick={() => onAction({ type: 'call' })}
+          >
+            <ActionLabel main="Call" sub={legal.callAmount.toLocaleString()} hotkey="C" />
           </Button>
         )}
         {legal.canRaise && (
-          <Button variant="raise" onClick={() => onAction({ type: 'raise', to: raiseTo })}>
-            {raiseTo >= legal.maxRaiseTo ? 'All-in' : isBet ? 'Bet' : 'Raise to'} {raiseTo.toLocaleString()}{' '}
-            <kbd>R</kbd>
+          <Button
+            variant="raise"
+            aria-label={`${raiseVerb} ${raiseTo.toLocaleString()}`}
+            onClick={() => onAction({ type: 'raise', to: raiseTo })}
+          >
+            <ActionLabel main={raiseMain} sub={raiseTo.toLocaleString()} hotkey="R" />
           </Button>
         )}
       </div>
