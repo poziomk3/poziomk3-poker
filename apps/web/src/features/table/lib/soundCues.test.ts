@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeSeat, makeView } from '@/test/fixtures';
+import { BOARD_DEAL_DELAY_MS, FLOP_STAGGER_MS } from './pacing';
 import { soundCues, tickSecond } from './soundCues';
 
 const cues = (prev: Parameters<typeof soundCues>[0], next: Parameters<typeof soundCues>[1]) =>
@@ -18,8 +19,17 @@ describe('soundCues', () => {
     expect(out[1]!.delay).toBeGreaterThan(out[0]!.delay);
   });
 
-  it('flips when the board grows within a hand', () => {
-    expect(cues(makeView(), makeView({ board: ['2c', '7d', '9h'] }))).toEqual(['flip']);
+  it('flips once per new board card, when each card appears', () => {
+    const flop = soundCues(makeView(), makeView({ board: ['2c', '7d', '9h'] }));
+    expect(flop.map((c) => c.cue)).toEqual(['flip', 'flip', 'flip']);
+    // The flop turns over one card at a time, after the bets have been seen going in.
+    expect(flop.map((c) => c.delay)).toEqual([
+      BOARD_DEAL_DELAY_MS,
+      BOARD_DEAL_DELAY_MS + FLOP_STAGGER_MS,
+      BOARD_DEAL_DELAY_MS + 2 * FLOP_STAGGER_MS,
+    ]);
+    const turn = soundCues(makeView({ board: ['2c', '7d', '9h'] }), makeView({ board: ['2c', '7d', '9h', 'Kd'] }));
+    expect(turn).toEqual([{ cue: 'flip', delay: BOARD_DEAL_DELAY_MS }]);
   });
 
   it('reacts to other players actions', () => {

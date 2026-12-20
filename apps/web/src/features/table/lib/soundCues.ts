@@ -1,4 +1,5 @@
 import type { TableView } from '@poker/table';
+import { boardCardDelay } from './pacing';
 
 export type Cue = 'deal' | 'flip' | 'allIn' | 'fold' | 'check' | 'chips' | 'turn' | 'win' | 'lose';
 export interface ScheduledCue {
@@ -20,7 +21,12 @@ export function soundCues(prev: TableView | null, view: TableView | null): Sched
     const dealt = view.seats.filter((s) => s?.hasCards).length * 2;
     for (let i = 0; i < Math.min(dealt, 8); i++) out.push({ cue: 'deal', delay: i * 90 });
   }
-  if (sameHand && view.board.length > prev.board.length) out.push({ cue: 'flip', delay: 0 });
+  // One flip per new board card, timed with the cards appearing on the felt.
+  if (sameHand) {
+    for (let i = prev.board.length; i < view.board.length; i++) {
+      out.push({ cue: 'flip', delay: boardCardDelay(i, view.board.length) });
+    }
+  }
 
   if (sameHand) {
     view.seats.forEach((s, i) => {

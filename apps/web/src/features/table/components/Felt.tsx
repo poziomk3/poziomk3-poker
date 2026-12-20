@@ -4,6 +4,7 @@ import { cx } from '@/shared/lib';
 import { PlayingCard } from '@/shared/ui';
 import { POT_POS, betPos, cardsBelow, dealerPos, seatPos } from '../lib/layout';
 import { useNow } from '../hooks/useTable';
+import { boardCardDelay } from '../lib/pacing';
 import { ChipStack } from './Chips';
 import { Seat } from './Seat';
 import s from './Felt.module.css';
@@ -46,7 +47,6 @@ export function Felt({ view, onSit }: Props) {
       <div className={s.felt}>
         <div className={s.cloth} />
         <div className={s.piping} />
-        <div className={s.logo} role="img" aria-label="p3poker" />
 
         <div className={s.potArea} style={{ left: `${POT_POS.x}%`, top: `${POT_POS.y}%` }}>
           {showResult && potValue > 0 ? (
@@ -79,7 +79,7 @@ export function Felt({ view, onSit }: Props) {
                 card={c}
                 size="lg"
                 anim="flip"
-                delay={view.board.length === 3 ? i * 140 : 0}
+                delay={boardCardDelay(i, view.board.length)}
               />
             ) : (
               <PlayingCard key={i} card={null} size="lg" empty />
