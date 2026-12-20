@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWebSocket } from '@/test/fakeWebSocket';
@@ -39,10 +39,10 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByText('Poker night, no setup.')).toBeInTheDocument();
     expect(screen.getByText('Creating a table requires signing in with Google.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in with Google' })).toHaveAttribute(
-      'href',
-      '/api/auth/google?next=%2F',
-    );
+    // Once in the top bar and once where the table is created: both come back to this page.
+    const links = screen.getAllByRole('link', { name: 'Sign in with Google' });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toHaveAttribute('href', '/api/auth/google?next=%2F');
   });
 
   it('lets a Google user create a table with their settings', async () => {
@@ -85,11 +85,34 @@ describe('App', () => {
     api.getMe.mockResolvedValue(google);
     api.logout.mockResolvedValue(undefined);
     render(<App />);
-    expect(await screen.findByText(/Alice/)).toBeInTheDocument();
-    expect(screen.getByText('(Google)')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    const bar = within(await screen.findByRole('banner'));
+    expect(bar.getByRole('link', { name: 'Your account' })).toHaveTextContent('Alice');
+    await userEvent.click(bar.getByRole('button', { name: 'Sign out' }));
     expect(api.logout).toHaveBeenCalled();
-    expect(screen.queryByText('(Google)')).not.toBeInTheDocument();
+    expect(bar.queryByRole('link', { name: 'Your account' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Sign in with Google' }).length).toBeGreaterThan(0);
+  });
+
+  it('shows a not-found page for an address that does not exist, with a way back', async () => {
+    goTo('/nope');
+    api.getMe.mockResolvedValue(null);
+    render(<App />);
+    expect(await screen.findByText('This hand was folded.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Back to p3poker' }));
+    expect(window.location.pathname).toBe('/');
+    expect(await screen.findByText('Poker night, no setup.')).toBeInTheDocument();
+  });
+
+  it('has a footer on the home page but not at a table', async () => {
+    api.getMe.mockResolvedValue(google);
+    const { unmount } = render(<App />);
+    expect(await screen.findByRole('contentinfo')).toHaveTextContent(/Play money only/);
+    unmount();
+    goTo('/t/ABCDEF');
+    api.tableExists.mockResolvedValue(true);
+    render(<App />);
+    await screen.findByRole('banner');
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
 
   it('tells you when a table link is dead', async () => {

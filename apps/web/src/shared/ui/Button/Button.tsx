@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import { cx } from '@/shared/lib';
+import { Link } from '@/shared/router';
 import s from './Button.module.css';
 
 export type ButtonVariant = 'fold' | 'check' | 'call' | 'raise' | 'gold' | 'pre' | 'link' | 'icon';
@@ -27,12 +28,12 @@ export function Button({
   return <button className={cx(look({ variant, small, on, danger }), className)} {...rest} />;
 }
 
-/** A link that looks like a button. */
+/** A link that looks like a button. Addresses inside the app change the page without a reload. */
 export function LinkButton({
   variant,
   small,
   className,
   ...rest
-}: Omit<Look, 'on' | 'danger'> & AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <a className={cx(look({ variant, small }), className)} {...rest} />;
+}: Omit<Look, 'on' | 'danger'> & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  return <Link className={cx(look({ variant, small }), className)} {...rest} />;
 }

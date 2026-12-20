@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { type User, getMe, logout } from '@/shared/api';
-import { navigate, usePath } from '@/shared/router';
-import { cx } from '@/shared/lib';
-import { Button } from '@/shared/ui';
+import { useLocation } from '@/shared/router';
 import { Home } from '@/features/home';
+import { Footer } from './Footer';
+import { NotFound } from './pages/NotFound';
 import { TablePage } from './pages/TablePage';
+import { TopBar } from './TopBar';
+import { hasFooter, matchRoute } from './routes';
 import s from './App.module.css';
-
-const TABLE_PATH = /^\/t\/([A-Za-z0-9]{6})\/?$/;
 
 /** The shell: top bar plus whichever page the URL selects. Owns the signed-in user. */
 export function App() {
-  const path = usePath();
+  const where = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -22,26 +22,35 @@ export function App() {
       .finally(() => setLoaded(true));
   }, []);
 
+  // A link such as /#faq scrolls to that part of the page once the page is there.
+  useEffect(() => {
+    if (!loaded || !where.hash) return;
+    const t = setTimeout(() => document.getElementById(where.hash.slice(1))?.scrollIntoView(), 0);
+    return () => clearTimeout(t);
+  }, [loaded, where]);
+
   if (!loaded) return <div className="u-center u-muted">Loading…</div>;
 
-  const match = TABLE_PATH.exec(path);
+  const route = matchRoute(where.path);
+  const page =
+    route.page === 'table' ? (
+      <TablePage id={route.id} user={user} onUser={setUser} />
+    ) : route.page === 'home' ? (
+      <Home user={user} />
+    ) : (
+      <NotFound />
+    );
   return (
     <div className={s.app}>
-      <header className={s.topbar}>
-        <a href="/" onClick={(e) => (e.preventDefault(), navigate('/'))} className={s.brand}>
-          <img src="/brand/p3poker-logo.svg" alt="p3poker" width={116} height={32} />
-        </a>
-        <span className="u-spacer" />
-        {user && (
-          <span className={cx('u-muted', s.who)}>
-            {user.name} <small>({user.kind === 'google' ? 'Google' : 'guest'})</small>
-            <Button variant="link" onClick={() => logout().then(() => setUser(null))}>
-              Sign out
-            </Button>
-          </span>
-        )}
-      </header>
-      {match ? <TablePage id={match[1]!.toUpperCase()} user={user} onUser={setUser} /> : <Home user={user} />}
+      <TopBar user={user} returnTo={where.path} onSignOut={() => logout().then(() => setUser(null))} />
+      {hasFooter(route) ? (
+        <div className={s.scroll}>
+          <div className={s.content}>{page}</div>
+          <Footer />
+        </div>
+      ) : (
+        page
+      )}
     </div>
   );
 }

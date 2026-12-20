@@ -3,35 +3,24 @@
   display: flex;
   flex-direction: column;
 }
-.app > :not(.topbar) {
+.app > :not(:first-child) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #2a394b transparent;
 }
-.topbar {
+/* Pages that scroll: the page grows to fill the screen and the footer sits under it. */
+.scroll {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 18px;
-  border-bottom: 1px solid var(--line);
-  background: #0b1016cc;
-  backdrop-filter: blur(6px);
+  flex-direction: column;
+  scroll-behavior: smooth;
 }
-.brand {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
+.content {
+  flex: 1 0 auto;
 }
-.brand img {
-  display: block;
-  height: 32px;
-  width: auto;
-}
-.who {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
+@media (prefers-reduced-motion: reduce) {
+  .scroll {
+    scroll-behavior: auto;
+  }
 }

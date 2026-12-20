@@ -1,0 +1,15 @@
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 72px 16px 24px;
+  text-align: center;
+}
+.code {
+  margin: 0;
+  font: 800 72px/1 var(--font-display);
+  color: var(--gold);
+  opacity: 0.85;
+}
+.back {
+  margin-top: 16px;
+}

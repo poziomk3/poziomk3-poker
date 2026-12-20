@@ -1,0 +1,48 @@
+import type { User } from '@/shared/api';
+import { googleLoginUrl } from '@/shared/api';
+import { Link } from '@/shared/router';
+import { Avatar, Button, LinkButton } from '@/shared/ui';
+import s from './TopBar.module.css';
+
+interface Props {
+  user: User | null;
+  /** Where Google sends you back to after signing in. */
+  returnTo: string;
+  onSignOut: () => void;
+}
+
+/** The bar along the top of every page: the logo, the way to your account, and signing in or out. */
+export function TopBar({ user, returnTo, onSignOut }: Props) {
+  return (
+    <header className={s.topbar}>
+      <Link href="/" className={s.brand} aria-label="p3poker home">
+        <img src="/brand/p3poker-logo.svg" alt="p3poker" width={116} height={32} />
+      </Link>
+      <nav className={s.nav} aria-label="Main">
+        <Link href="/" className={s.link}>
+          Play
+        </Link>
+        <Link href="/#trainer" className={s.link}>
+          GTO trainer <span className={s.soon}>soon</span>
+        </Link>
+      </nav>
+      <span className="u-spacer" />
+      {user ? (
+        <div className={s.who}>
+          <Link href="/account" className={s.account} aria-label="Your account">
+            <Avatar name={user.name} size="sm" />
+            <span className={s.name}>{user.name}</span>
+            <small className={s.kind}>{user.kind === 'google' ? 'Google' : 'guest'}</small>
+          </Link>
+          <Button variant="link" onClick={onSignOut}>
+            Sign out
+          </Button>
+        </div>
+      ) : (
+        <LinkButton variant="gold" small href={googleLoginUrl(returnTo)}>
+          Sign in with Google
+        </LinkButton>
+      )}
+    </header>
+  );
+}
