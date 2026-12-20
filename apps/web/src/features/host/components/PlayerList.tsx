@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import type { SeatView, TableView } from '@poker/table';
+import { Avatar, Button, Tag } from '@/shared/ui';
+import s from './HostPanel.module.css';
+
+/** Seated players with a two-step "Remove" (the host cannot remove themselves). */
+export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: number) => void }) {
+  const [confirm, setConfirm] = useState<number | null>(null);
+  const players = view.seats.filter((seat): seat is SeatView => !!seat);
+  return (
+    <ul className={s.plistHost}>
+      {players.map((p) => (
+        <li key={p.playerId}>
+          <Avatar name={p.name} size="xs" />
+          <span className={s.nm}>
+            {p.name}
+            {p.playerId === view.hostId && <Tag>Host</Tag>}
+            {p.leaving ? (
+              <span className={s.off}>leaving after this hand</span>
+            ) : (
+              !p.connected && <span className={s.off}>offline</span>
+            )}
+          </span>
+          <span className={s.stk}>{p.stack.toLocaleString()}</span>
+          {p.playerId !== view.hostId &&
+            !p.leaving &&
+            (confirm === p.index ? (
+              <span className={s.sure}>
+                <Button
+                  variant="fold"
+                  small
+                  onClick={() => {
+                    onKick(p.index);
+                    setConfirm(null);
+                  }}
+                >
+                  Remove
+                </Button>
+                <Button variant="link" onClick={() => setConfirm(null)}>
+                  Cancel
+                </Button>
+              </span>
+            ) : (
+              <Button variant="link" danger onClick={() => setConfirm(p.index)}>
+                Remove
+              </Button>
+            ))}
+        </li>
+      ))}
+    </ul>
+  );
+}

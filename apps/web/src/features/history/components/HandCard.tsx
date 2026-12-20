@@ -1,0 +1,111 @@
+import type { HandRecordView, HistoryAction } from '@poker/table';
+import { cx } from '@/shared/lib';
+import { Avatar, PlayingCard } from '@/shared/ui';
+import { actionKind, actionText, boardForStreet } from '../lib/format';
+import s from './History.module.css';
+
+const STREETS = ['preflop', 'flop', 'turn', 'river'] as const;
+
+function Act({ a, facing }: { a: HistoryAction; facing: number }) {
+  const kind = actionKind(a, facing);
+  const allIn = a.allIn && kind !== 'fold';
+  return (
+    <li className={cx(s.act, s[kind], allIn && s.allin)}>
+      <b>{a.player}</b> {actionText(a, kind)}
+      {allIn && <em>all-in</em>}
+    </li>
+  );
+}
+
+function Players({ hand }: { hand: HandRecordView }) {
+  const winners = new Set(hand.results.map((r) => r.player));
+  return (
+    <ul className={s.hplayers}>
+      {hand.players.map((p) => (
+        <li key={p.name} className={cx(p.you && s.you, winners.has(p.name) && s.won)}>
+          <Avatar name={p.name} size="xs" />
+          <span className={s.nm}>
+            {p.name}
+            {p.you && <small> (you)</small>}
+          </span>
+          <span className={s.hcards}>{p.cards?.map((c, i) => <PlayingCard key={i} card={c} size="xs" />)}</span>
+          <span className={s.stk}>{p.stack.toLocaleString()}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Timeline({ hand }: { hand: HandRecordView }) {
+  return (
+    <div>
+      <div className={s.blindrow}>
+        {hand.blindsPosted.map((b) => (
+          <span key={b.player + b.kind}>
+            {b.player} <small>{b.kind === 'small' ? 'SB' : 'BB'}</small> {b.amount}
+          </span>
+        ))}
+      </div>
+      {STREETS.map((street) => {
+        const acts = hand.actions.filter((a) => a.street === street);
+        const cards = boardForStreet(hand.board, street);
+        if (acts.length === 0 && cards.length === 0) return null;
+        let facing = street === 'preflop' ? hand.blinds.big : 0; // preflop the big blind is already a bet
+        return (
+          <div className={s.st} key={street}>
+            <div className={s.sthead}>
+              <span>{street}</span>
+              {cards.length > 0 && (
+                <span className={s.stcards}>
+                  {cards.map((c) => (
+                    <PlayingCard key={c} card={c} size="xs" />
+                  ))}
+                </span>
+              )}
+            </div>
+            <ul>
+              {acts.map((a, i) => {
+                const el = <Act key={i} a={a} facing={facing} />;
+                if (a.action === 'raise') facing = a.to;
+                return el;
+              })}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One finished hand: a summary line that expands to board, players and the betting by street. */
+export function HandCard({ hand: h, open }: { hand: HandRecordView; open: boolean }) {
+  return (
+    <details className={s.hcard} open={open}>
+      <summary>
+        <span className={s.num}>#{h.number}</span>
+        <span className={s.win}>
+          {h.results.map((r) => (
+            <span key={r.player}>
+              <span className={s.trophy}>★</span> <b>{r.player}</b> +{r.amount.toLocaleString()}
+              {r.handName && <small>{r.handName}</small>}
+            </span>
+          ))}
+        </span>
+        <span className={s.bl}>
+          {h.blinds.small}/{h.blinds.big}
+        </span>
+      </summary>
+      <div className={cx('u-slide-in', s.hbody)}>
+        {h.board.length > 0 && (
+          <div className={s.hboard}>
+            {h.board.map((c) => (
+              <PlayingCard key={c} card={c} size="xs" />
+            ))}
+          </div>
+        )}
+        <Players hand={h} />
+        <Timeline hand={h} />
+      </div>
+    </details>
+  );
+}

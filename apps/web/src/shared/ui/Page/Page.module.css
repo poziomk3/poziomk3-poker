@@ -1,0 +1,2 @@
+.page { align-items: start; max-width: 920px; margin: 18px auto; padding: 0 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.page.narrow { max-width: 480px; grid-template-columns: 1fr; margin-top: 40px; }

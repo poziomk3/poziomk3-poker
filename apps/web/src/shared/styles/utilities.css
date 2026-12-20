@@ -1,0 +1,8 @@
+/* The only global classes (u-*). */
+.u-spacer { flex: 1; }
+.u-muted { color: var(--muted); }
+.u-error { color: #f4908b; }
+.u-center { text-align: center; padding: 60px 16px; }
+.u-code { font: 700 13px ui-monospace, monospace; letter-spacing: 3px; background: #ffffff14; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+/* Slide/fade in. Set --sx (start offset on x) and --slide-ms on the element to tune it. */
+.u-slide-in { animation: slidein var(--slide-ms, .25s) ease-out; }

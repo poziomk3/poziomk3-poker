@@ -1,0 +1,11 @@
+/* Reset and element defaults. Nothing here targets a class. */
+* { box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body { margin: 0; background: radial-gradient(circle at 50% -20%, #1b2a3b, var(--bg) 60%); color: var(--text); font: 15px/1.4 system-ui, 'Segoe UI', sans-serif; overflow-x: hidden; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+kbd { font: 11px ui-monospace, monospace; background: rgba(0,0,0,.28); border-radius: 4px; padding: 1px 5px; opacity: .8; }
+input, select { background: #0b1219; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; min-width: 0; }
+input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; animation-delay: 0s !important; } }

@@ -1,0 +1,6 @@
+.app { height: 100dvh; display: flex; flex-direction: column; }
+.app > :not(.topbar) { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2a394b transparent; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #0b1016cc; backdrop-filter: blur(6px); }
+.brand { display: inline-flex; align-items: center; text-decoration: none; }
+.brand img { display: block; height: 32px; width: auto; }
+.who { display: flex; align-items: center; gap: 6px; font-size: 14px; }

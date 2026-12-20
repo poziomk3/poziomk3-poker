@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react';
+import type { TableView } from '@poker/table';
+import { cx } from '@/shared/lib';
+import { PlayingCard } from '@/shared/ui';
+import { POT_POS, betPos, dealerPos, seatPos } from '../lib/layout';
+import { useNow } from '../hooks/useTable';
+import { ChipStack } from './Chips';
+import { Seat } from './Seat';
+import s from './Felt.module.css';
+
+interface Props {
+  view: TableView;
+  onSit: (seat: number) => void;
+}
+
+/** The oval table: pot, board, dealer button, bets and every seat. */
+export function Felt({ view, onSit }: Props) {
+  const n = view.seats.length;
+  const anchor = view.you ?? 0;
+  useNow(view.deadline !== null);
+
+  const showResult = view.result !== null && view.phase !== 'hand';
+  const wins = new Map<number, number>();
+  if (showResult) for (const p of view.result!.payouts) wins.set(p.seat, p.amount);
+
+  // The pot sweeps to the winner once the hand is over.
+  const [swept, setSwept] = useState(false);
+  useEffect(() => {
+    setSwept(false);
+    if (!showResult) return;
+    const t = window.setTimeout(() => setSwept(true), 650);
+    return () => window.clearTimeout(t);
+  }, [showResult, view.handNumber]);
+
+  const winnerSeat = showResult ? [...wins.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] : undefined;
+  const sweepTo = winnerSeat !== undefined ? seatPos(winnerSeat, anchor, n) : POT_POS;
+  const bets = view.seats.reduce((sum, x) => sum + (x?.bet ?? 0), 0);
+  const collected = Math.max(0, view.pot - bets);
+  const potValue = showResult ? (swept ? 0 : view.result!.payouts.reduce((t, p) => t + p.amount, 0)) : view.pot;
+  const button = view.seats.findIndex((x) => x?.isButton);
+  const dealer = button === -1 ? null : dealerPos(button, anchor, n);
+
+  return (
+    <div className={s.feltWrap}>
+      <div className={s.felt}>
+        <div className={s.rail} />
+        <div className={s.logo} role="img" aria-label="p3poker" />
+
+        <div className={s.potArea} style={{ left: `${POT_POS.x}%`, top: `${POT_POS.y}%` }}>
+          {showResult && potValue > 0 ? (
+            <div
+              className={s.potFly}
+              style={{
+                ['--tx' as string]: `${(sweepTo.x - POT_POS.x) * 10}px`,
+                ['--ty' as string]: `${(sweepTo.y - POT_POS.y) * 6}px`,
+              }}
+            >
+              <ChipStack amount={potValue} />
+            </div>
+          ) : (
+            collected > 0 && <ChipStack amount={collected} label={false} />
+          )}
+          {!showResult && view.pot > 0 && <div className={s.potLabel}>Pot {view.pot.toLocaleString()}</div>}
+        </div>
+
+        <div className={s.board}>
+          {[0, 1, 2, 3, 4].map((i) => {
+            const c = view.board[i];
+            return c ? (
+              <PlayingCard
+                key={`${view.handNumber}-${c}`}
+                card={c}
+                size="lg"
+                anim="flip"
+                delay={view.board.length === 3 ? i * 140 : 0}
+              />
+            ) : (
+              <PlayingCard key={i} card={null} size="lg" empty />
+            );
+          })}
+        </div>
+
+        {showResult && (
+          <div className={cx('u-slide-in', s.banner)}>
+            {view.result!.payouts.map((p) => {
+              const seat = view.seats[p.seat];
+              return (
+                <span key={p.seat}>
+                  <b>{seat?.name ?? 'Player'}</b> wins {p.amount.toLocaleString()}
+                  {seat?.handName ? ` · ${seat.handName}` : ''}
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {dealer && (
+          <div
+            className={s.dealerBtn}
+            style={{ left: `${dealer.x}%`, top: `${dealer.y}%` }}
+            title={`Dealer: ${view.seats[button]!.name}`}
+          >
+            <span>D</span>
+          </div>
+        )}
+
+        {view.seats.map((seat, i) => {
+          const p = seatPos(i, anchor, n);
+          const b = betPos(i, anchor, n);
+          return (
+            <div key={i}>
+              {seat && seat.bet > 0 && (
+                <div
+                  className={s.betSpot}
+                  key={`${view.handNumber}-${view.street}-${seat.bet}`}
+                  style={{
+                    left: `${b.x}%`,
+                    top: `${b.y}%`,
+                    ['--fx' as string]: `${(p.x - b.x) * 8}px`,
+                    ['--fy' as string]: `${(p.y - b.y) * 5}px`,
+                  }}
+                >
+                  <ChipStack amount={seat.bet} />
+                </div>
+              )}
+              <div className={s.seatSlot} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+                {seat ? (
+                  <Seat
+                    seat={seat}
+                    handNumber={view.handNumber}
+                    active={view.toAct === i}
+                    mine={view.you === i}
+                    winner={wins.get(i) ?? 0}
+                    board={view.board}
+                    showBadge={!showResult}
+                    timer={
+                      view.toAct === i && view.deadline
+                        ? { deadline: view.deadline, totalMs: view.settings.turnSeconds * 1000 }
+                        : null
+                    }
+                  />
+                ) : view.you === null ? (
+                  <button className={s.sit} onClick={() => onSit(i)}>
+                    Sit
+                  </button>
+                ) : (
+                  <div className={s.emptySeat} />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

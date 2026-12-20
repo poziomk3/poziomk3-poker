@@ -1,0 +1,83 @@
+import type { Action } from '@poker/engine';
+import type { TableView } from '@poker/table';
+import { cx } from '@/shared/lib';
+import { Button } from '@/shared/ui';
+import type { Preset } from '../lib/betPresets';
+import s from './Controls.module.css';
+
+interface Props {
+  legal: NonNullable<TableView['legal']>;
+  presets: Preset[];
+  raiseTo: number;
+  onRaiseTo: (to: number) => void;
+  bigBlind: number;
+  /** Nobody has bet yet this street, so a raise is called a bet. */
+  isBet: boolean;
+  onAction: (a: Action) => void;
+}
+
+/** Shown on your turn: size presets, slider, and Fold / Check-Call / Raise. */
+export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, isBet, onAction }: Props) {
+  const span = legal.maxRaiseTo - legal.minRaiseTo;
+  const pct = span > 0 ? ((raiseTo - legal.minRaiseTo) / span) * 100 : 100;
+  return (
+    <div className={s.controls}>
+      {legal.canRaise && (
+        <div className={s.sizing}>
+          <div className={s.presets}>
+            {presets.map((p) => (
+              <button key={p.label} className={cx(s.chipbtn, raiseTo === p.to && s.on)} onClick={() => onRaiseTo(p.to)}>
+                {p.label}
+                <small>{p.to.toLocaleString()}</small>
+              </button>
+            ))}
+          </div>
+          <div className={s.slider}>
+            <button className={s.step} onClick={() => onRaiseTo(Math.max(legal.minRaiseTo, raiseTo - bb))}>
+              −
+            </button>
+            <input
+              type="range"
+              min={legal.minRaiseTo}
+              max={legal.maxRaiseTo}
+              step={1}
+              value={raiseTo}
+              style={{ ['--pct' as string]: `${pct}%` }}
+              onChange={(e) => onRaiseTo(Number(e.target.value))}
+            />
+            <button className={s.step} onClick={() => onRaiseTo(Math.min(legal.maxRaiseTo, raiseTo + bb))}>
+              +
+            </button>
+            <input
+              className={s.amount}
+              type="number"
+              min={legal.minRaiseTo}
+              max={legal.maxRaiseTo}
+              value={raiseTo}
+              onChange={(e) => onRaiseTo(Number(e.target.value))}
+            />
+          </div>
+        </div>
+      )}
+      <div className={s.actions}>
+        <Button variant="fold" onClick={() => onAction({ type: 'fold' })}>
+          Fold <kbd>F</kbd>
+        </Button>
+        {legal.canCheck ? (
+          <Button variant="check" onClick={() => onAction({ type: 'check' })}>
+            Check <kbd>C</kbd>
+          </Button>
+        ) : (
+          <Button variant="call" onClick={() => onAction({ type: 'call' })}>
+            Call {legal.callAmount.toLocaleString()} <kbd>C</kbd>
+          </Button>
+        )}
+        {legal.canRaise && (
+          <Button variant="raise" onClick={() => onAction({ type: 'raise', to: raiseTo })}>
+            {raiseTo >= legal.maxRaiseTo ? 'All-in' : isBet ? 'Bet' : 'Raise to'} {raiseTo.toLocaleString()} <kbd>R</kbd>
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
