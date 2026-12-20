@@ -18,7 +18,7 @@ vi.mock('@/shared/audio', () => ({
   setMuted: vi.fn(),
   getVolume: () => 1,
   setVolume: vi.fn(),
-  unlockAudio: vi.fn(),
+  armAudioUnlock: () => () => {},
   sounds: new Proxy({}, { get: () => vi.fn() }),
 }));
 

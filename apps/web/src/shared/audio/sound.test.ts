@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 async function load() {
   vi.resetModules();
@@ -42,5 +42,60 @@ describe('mute', () => {
     const again = await load();
     expect(again.isMuted()).toBe(true);
     expect(again.getVolume()).toBe(0.5);
+  });
+});
+
+describe('armAudioUnlock', () => {
+  /** A stand-in for the browser's audio engine that stays suspended until `allow` is set. */
+  function fakeAudio() {
+    const state = { allow: false, resumes: 0 };
+    class FakeContext {
+      state: 'suspended' | 'running' = 'suspended';
+      currentTime = 0;
+      sampleRate = 8000;
+      destination = {};
+      resume() {
+        state.resumes++;
+        if (state.allow) this.state = 'running';
+        return Promise.resolve();
+      }
+    }
+    vi.stubGlobal('AudioContext', FakeContext);
+    return state;
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps trying on every gesture until the engine is running, then stops listening', async () => {
+    const audio = fakeAudio();
+    const sound = await load();
+    const stop = sound.armAudioUnlock();
+
+    window.dispatchEvent(new Event('pointerdown'));
+    await Promise.resolve();
+    audio.allow = false;
+    window.dispatchEvent(new Event('keydown'));
+    await Promise.resolve();
+    const whileLocked = audio.resumes;
+    expect(whileLocked).toBeGreaterThanOrEqual(2);
+
+    audio.allow = true;
+    window.dispatchEvent(new Event('pointerdown'));
+    await Promise.resolve();
+    await Promise.resolve();
+    const afterUnlock = audio.resumes;
+    window.dispatchEvent(new Event('pointerdown'));
+    await Promise.resolve();
+    expect(audio.resumes).toBe(afterUnlock); // no longer listening
+    stop();
+  });
+
+  it('can be cancelled', async () => {
+    const audio = fakeAudio();
+    const sound = await load();
+    sound.armAudioUnlock()();
+    window.dispatchEvent(new Event('pointerdown'));
+    await Promise.resolve();
+    expect(audio.resumes).toBe(0);
   });
 });

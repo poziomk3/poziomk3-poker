@@ -12,7 +12,7 @@ vi.mock('@/shared/audio', () => ({
   setMuted: vi.fn(),
   getVolume: () => 1,
   setVolume: vi.fn(),
-  unlockAudio: vi.fn(),
+  armAudioUnlock: () => () => {},
   sounds: new Proxy({}, { get: () => vi.fn() }),
 }));
 
@@ -49,10 +49,25 @@ describe('LiveTable', () => {
     expect(sent(ws)).toContainEqual({ t: 'start' });
   });
 
-  it('shows the table header with the rules', () => {
+  it('shows the table code, and keeps the rules behind the info button', async () => {
     open();
     expect(screen.getByText('ABCDEF')).toBeInTheDocument();
-    expect(screen.getByText(/Blinds 10\/20 · 30s/)).toBeInTheDocument();
+    expect(screen.queryByText('Time to act')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Table info' }));
+    expect(screen.getByText('Time to act')).toBeInTheDocument();
+    expect(screen.getByText('30 seconds')).toBeInTheDocument();
+    expect(screen.getByText('10 / 20')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByText('Time to act')).not.toBeInTheDocument();
+  });
+
+  it('copies the invite link and says so', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    open();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy invite link' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('/t/ABCDEF'));
+    expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument();
   });
 
   it('turns your click on Fold into a message to the server', async () => {

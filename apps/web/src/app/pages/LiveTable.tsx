@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { Action } from '@poker/engine';
 import type { User } from '@/shared/api';
-import { getVolume, isMuted, setMuted, setVolume, sounds, unlockAudio } from '@/shared/audio';
+import { armAudioUnlock, getVolume, isMuted, setMuted, setVolume, sounds } from '@/shared/audio';
 import { cx } from '@/shared/lib';
 import { navigate } from '@/shared/router';
-import { Controls, Felt, Lobby, useGameSounds, useNow, useTable, useTurnTicks } from '@/features/table';
+import { Controls, Felt, Lobby, useGameSounds, useNow, usePacedView, useTable, useTurnTicks } from '@/features/table';
 import { History } from '@/features/history';
 import { HostPanel } from '@/features/host';
 import { ReviewPanel, useReview, useReviewPreference } from '@/features/review';
@@ -15,7 +15,9 @@ type Drawer = 'host' | 'history' | null;
 
 /** A table you are connected to: header, lobby or felt + controls, and the side drawers. */
 export function LiveTable({ id, user }: { id: string; user: User }) {
-  const { view, error, connected, send, history, review } = useTable(id, true);
+  const { view: liveView, error, connected, send, history, review } = useTable(id, true);
+  // Other players' actions are shown a beat apart, so a run of instant folds and calls can be followed.
+  const view = usePacedView(liveView);
   const [reviewOn, setReviewOn] = useReviewPreference();
   const rv = useReview(view, connected, send, review, reviewOn);
   const [drawer, setDrawer] = useState<Drawer>(null);
@@ -25,12 +27,8 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
   useGameSounds(view);
   useTurnTicks(view, now);
 
-  // Browsers only allow audio after a gesture.
-  useEffect(() => {
-    const unlock = () => unlockAudio();
-    window.addEventListener('pointerdown', unlock, { once: true });
-    return () => window.removeEventListener('pointerdown', unlock);
-  }, []);
+  // Browsers only allow audio after a gesture: keep trying on every click or key until it is running.
+  useEffect(() => armAudioUnlock(), []);
 
   const handNumber = view?.handNumber;
   const hasResult = !!view?.result;
@@ -77,7 +75,11 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
         onVolumeCommit={() => sounds.chips()}
         onHost={() => toggleDrawer('host')}
         onHistory={() => toggleDrawer('history')}
-        review={{ label: !reviewOn ? 'Review: off' : rv.pending ? 'Review…' : 'Review', onClick: onReviewClick }}
+        review={{
+          label: !reviewOn ? 'Review: off' : rv.pending ? 'Review…' : 'Review',
+          on: reviewOn,
+          onClick: onReviewClick,
+        }}
         onLeave={() => (send({ t: 'leave' }), navigate('/'))}
       />
 

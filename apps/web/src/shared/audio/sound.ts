@@ -2,6 +2,8 @@
 
 let ctx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
+/** Cues are written quietly so they never startle; the master gain lifts them to a comfortable level. */
+const BOOST = 1.8;
 let master: GainNode | null = null;
 let muted = localStorage.getItem('muted') === '1';
 
@@ -21,15 +23,22 @@ export function setVolume(v: number): void {
   volume = clamp01(v);
   localStorage.setItem('poker.volume', String(volume));
   // Loudness is perceived roughly logarithmically, so square the slider position.
-  if (master) master.gain.value = volume * volume;
+  if (master) master.gain.value = volume * volume * BOOST;
 }
 
-/** Every cue goes through one gain node, so the volume applies to all of them at once. */
+/**
+ * Every cue goes through one gain node, so the volume applies to all of them at once. A limiter after it lets the cues
+ * be loud enough to hear clearly without clipping when several overlap.
+ */
 function output(c: AudioContext): AudioNode {
   if (!master) {
     master = c.createGain();
-    master.gain.value = volume * volume;
-    master.connect(c.destination);
+    master.gain.value = volume * volume * BOOST;
+    const limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -10;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 12;
+    master.connect(limiter).connect(c.destination);
   }
   return master;
 }
@@ -47,6 +56,25 @@ function audio(): AudioContext | null {
 
 /** Browsers block audio until a user gesture; call this from a click handler. */
 export const unlockAudio = () => void audio();
+
+/**
+ * Keeps trying to start the audio engine on every click, tap or key press until it is really running, then stops.
+ * A single "first click" listener is not enough: after a reload the first click may come before the table is open,
+ * or the browser may suspend the engine again, and then every cue would be silent.
+ */
+export function armAudioUnlock(): () => void {
+  const events = ['pointerdown', 'keydown', 'touchend'] as const;
+  const remove = () => events.forEach((e) => window.removeEventListener(e, unlock));
+  function unlock() {
+    const c = audio();
+    if (!c) return remove();
+    void c.resume().then(() => {
+      if (c.state === 'running') remove();
+    });
+  }
+  events.forEach((e) => window.addEventListener(e, unlock));
+  return remove;
+}
 
 interface ToneOpts {
   type?: OscillatorType;
