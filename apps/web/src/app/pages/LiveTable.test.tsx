@@ -1,0 +1,147 @@
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { HandRecordView } from '@poker/table';
+import type { User } from '@/shared/api';
+import { FakeWebSocket } from '@/test/fakeWebSocket';
+import { makeLegal, makeSeat, makeView } from '@/test/fixtures';
+import { LiveTable } from './LiveTable';
+
+vi.mock('@/shared/audio', () => ({
+  isMuted: () => false,
+  setMuted: vi.fn(),
+  unlockAudio: vi.fn(),
+  sounds: new Proxy({}, { get: () => vi.fn() }),
+}));
+
+const alice = { id: 'p0', name: 'Alice', kind: 'google' as const };
+const bob = { id: 'p1', name: 'Bob', kind: 'guest' as const };
+
+beforeEach(() => {
+  localStorage.clear();
+  FakeWebSocket.install();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+/** Renders the table, connects the fake socket and delivers one view. */
+function open(view = makeView(), user: User = alice) {
+  render(<LiveTable id="ABCDEF" user={user} />);
+  act(() => FakeWebSocket.last.open());
+  act(() => FakeWebSocket.last.receive({ t: 'state', view }));
+  return FakeWebSocket.last;
+}
+const sent = (ws: FakeWebSocket) => ws.messages;
+
+describe('LiveTable', () => {
+  it('says it is connecting until the first table state arrives', () => {
+    render(<LiveTable id="ABCDEF" user={alice} />);
+    expect(screen.getByText('Connecting…')).toBeInTheDocument();
+    act(() => FakeWebSocket.last.open());
+    expect(screen.getByText('Loading table…')).toBeInTheDocument();
+  });
+
+  it('shows the lobby before the game starts, and the host starts it', async () => {
+    const ws = open(makeView({ phase: 'lobby', seats: [makeSeat(0), makeSeat(1), null, null, null, null] }));
+    expect(screen.getByText('Waiting for players')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Start game' }));
+    expect(sent(ws)).toContainEqual({ t: 'start' });
+  });
+
+  it('shows the table header with the rules', () => {
+    open();
+    expect(screen.getByText('ABCDEF')).toBeInTheDocument();
+    expect(screen.getByText(/Blinds 10\/20 · 30s/)).toBeInTheDocument();
+  });
+
+  it('turns your click on Fold into a message to the server', async () => {
+    const ws = open(makeView({ toAct: 0, legal: makeLegal() }));
+    await userEvent.click(screen.getByRole('button', { name: /^Fold/ }));
+    expect(sent(ws)).toContainEqual({ t: 'action', action: { type: 'fold' } });
+  });
+
+  it('turns a raise from the preset buttons into the right amount', async () => {
+    // Bob has the big blind in: it is a raise, not an opening bet.
+    const seats = [makeSeat(0), makeSeat(1, { bet: 20 }), null, null, null, null];
+    const ws = open(makeView({ toAct: 0, legal: makeLegal(), seats }));
+    await userEvent.click(screen.getByRole('button', { name: /^4x/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Raise to 80/ }));
+    expect(sent(ws)).toContainEqual({ t: 'action', action: { type: 'raise', to: 80 } });
+  });
+
+  it('sits a spectator down at the seat they click', async () => {
+    const ws = open(makeView({ you: null }));
+    await userEvent.click(screen.getAllByRole('button', { name: 'Sit' })[1]!);
+    expect(sent(ws)).toContainEqual({ t: 'join', name: 'Alice', seat: 3 });
+  });
+
+  it('shows Host controls only to the host', () => {
+    open();
+    expect(screen.getByRole('button', { name: 'Host controls' })).toBeInTheDocument();
+  });
+
+  it('hides Host controls from other players', () => {
+    open(makeView({ you: 1 }), bob);
+    expect(screen.queryByRole('button', { name: 'Host controls' })).not.toBeInTheDocument();
+  });
+
+  it('opens the host drawer and sends a kick after confirmation', async () => {
+    const ws = open();
+    await userEvent.click(screen.getByRole('button', { name: 'Host controls' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(sent(ws)).toContainEqual({ t: 'kick', seat: 1 });
+  });
+
+  it('fetches hand history when the drawer opens and lists the hands that come back', async () => {
+    const ws = open();
+    await userEvent.click(screen.getByRole('button', { name: 'History' }));
+    expect(sent(ws)).toContainEqual({ t: 'history' });
+    const hand: HandRecordView = {
+      number: 5,
+      blinds: { small: 10, big: 20 },
+      players: [{ name: 'Alice', stack: 1030, cards: ['As', 'Ad'], you: true }],
+      blindsPosted: [],
+      actions: [],
+      board: [],
+      showdown: false,
+      results: [{ player: 'Alice', amount: 30, handName: null }],
+    };
+    act(() => ws.receive({ t: 'history', hands: [hand] }));
+    expect(screen.getByText('#5')).toBeInTheDocument();
+  });
+
+  it('shows only one drawer at a time', async () => {
+    open();
+    await userEvent.click(screen.getByRole('button', { name: 'Host controls' }));
+    expect(screen.getByText('Table settings')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'History' }));
+    expect(screen.queryByText('Table settings')).not.toBeInTheDocument();
+    expect(screen.getByText('Hand history')).toBeInTheDocument();
+  });
+
+  it('asks for the review when your hand is over, and the Review button can switch it off', async () => {
+    const ws = open(makeView({ reviewReady: true }));
+    expect(sent(ws)).toContainEqual({ t: 'review' });
+    await userEvent.click(screen.getByRole('button', { name: /^Review/ }));
+    expect(screen.getByRole('button', { name: 'Review: off' })).toBeInTheDocument();
+    expect(localStorage.getItem('poker.review')).toBe('off');
+  });
+
+  it('leaves the table', async () => {
+    const ws = open();
+    await userEvent.click(screen.getByRole('button', { name: 'Leave table' }));
+    expect(sent(ws)).toContainEqual({ t: 'leave' });
+  });
+
+  it('shows server errors in a toast', () => {
+    const ws = open();
+    act(() => ws.receive({ t: 'error', message: 'not your turn' }));
+    expect(screen.getByText('not your turn')).toBeInTheDocument();
+  });
+
+  it('warns while reconnecting', () => {
+    const ws = open();
+    act(() => ws.drop());
+    expect(screen.getByText('Reconnecting…')).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { POT_POS, betPos, dealerPos, seatPos } from './layout';
+
+describe('table layout', () => {
+  it('puts the anchor seat at the bottom centre', () => {
+    const p = seatPos(2, 2, 6);
+    expect(p.x).toBeCloseTo(50);
+    expect(p.y).toBeGreaterThan(80);
+  });
+
+  it('spreads six seats to six distinct places', () => {
+    const spots = new Set(Array.from({ length: 6 }, (_, i) => seatPos(i, 0, 6)).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`));
+    expect(spots.size).toBe(6);
+  });
+
+  it('rotates so everybody keeps their relative position', () => {
+    const a = seatPos(3, 0, 6);
+    const b = seatPos(4, 1, 6);
+    expect(b.x).toBeCloseTo(a.x);
+    expect(b.y).toBeCloseTo(a.y);
+  });
+
+  it('keeps bets and the dealer button between the seat and the middle', () => {
+    for (let i = 0; i < 6; i++) {
+      const seat = seatPos(i, 0, 6);
+      const bet = betPos(i, 0, 6);
+      const dist = (p: { x: number; y: number }) => Math.hypot(p.x - 50, p.y - 50);
+      expect(dist(bet)).toBeLessThan(dist(seat));
+      expect(dist(dealerPos(i, 0, 6))).toBeLessThan(dist(seat));
+    }
+    expect(POT_POS.x).toBe(50);
+  });
+});

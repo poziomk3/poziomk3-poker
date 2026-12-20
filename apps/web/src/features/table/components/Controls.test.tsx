@@ -1,0 +1,158 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { makeLegal, makeSeat, makeView } from '@/test/fixtures';
+import { Controls } from './Controls';
+
+const setup = (view = makeView(), over: Partial<React.ComponentProps<typeof Controls>> = {}) => {
+  const props = { view, onAction: vi.fn(), onRebuy: vi.fn(), onShow: vi.fn(), ...over };
+  const utils = render(<Controls {...props} />);
+  return { ...props, ...utils, rerenderView: (v: typeof view) => utils.rerender(<Controls {...props} view={v} />) };
+};
+const myTurn = (legal = makeLegal(), bobBet = 20) =>
+  makeView({ toAct: 0, legal, seats: [makeSeat(0, { cards: ['As', 'Kd'] }), makeSeat(1, { bet: bobBet }), null, null, null, null] });
+
+describe('Controls on your turn', () => {
+  it('folds and calls with the buttons', async () => {
+    const { onAction } = setup(myTurn());
+    await userEvent.click(screen.getByRole('button', { name: /^Fold/ }));
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'fold' });
+    await userEvent.click(screen.getByRole('button', { name: /^Call 20/ }));
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'call' });
+  });
+
+  it('offers Check instead of Call when checking is free', async () => {
+    const { onAction } = setup(myTurn(makeLegal({ canCheck: true, callAmount: 0 }), 0));
+    expect(screen.queryByRole('button', { name: /^Call/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Check/ }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'check' });
+  });
+
+  it('raises to the size picked with a preset', async () => {
+    const { onAction } = setup(myTurn());
+    expect(screen.getByRole('button', { name: /^Raise to 40/ })).toBeInTheDocument(); // starts at the minimum
+    await userEvent.click(screen.getByRole('button', { name: /^3x/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Raise to 60/ }));
+    expect(onAction).toHaveBeenCalledWith({ type: 'raise', to: 60 });
+  });
+
+  it('calls the first bet a bet and a maximum raise all-in', async () => {
+    setup(myTurn(makeLegal({ canCheck: true, callAmount: 0, minRaiseTo: 20 }), 0));
+    expect(screen.getByRole('button', { name: /^Bet 20/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^All-in/ }));
+    expect(screen.getByRole('button', { name: /^All-in 1,?.?000/ })).toBeInTheDocument();
+  });
+
+  it('hides sizing when raising is not possible', () => {
+    setup(myTurn(makeLegal({ canRaise: false })));
+    expect(screen.queryByRole('button', { name: /^Raise/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  });
+
+  it('has keyboard shortcuts: F fold, C call or check, R raise, A all-in', async () => {
+    const { onAction } = setup(myTurn());
+    await userEvent.keyboard('f');
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'fold' });
+    await userEvent.keyboard('c');
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'call' });
+    await userEvent.keyboard('r');
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'raise', to: 40 });
+    await userEvent.keyboard('a');
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'raise', to: 1000 });
+  });
+
+  it('does not fire shortcuts while typing an amount', async () => {
+    const { onAction } = setup(myTurn());
+    await userEvent.click(screen.getByRole('spinbutton'));
+    await userEvent.keyboard('f');
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
+  it('starts every new street at the minimum again', async () => {
+    const { rerenderView } = setup(myTurn());
+    await userEvent.click(screen.getByRole('button', { name: /^4x/ }));
+    expect(screen.getByRole('button', { name: /^Raise to 80/ })).toBeInTheDocument();
+    rerenderView({ ...myTurn(), street: 'flop' });
+    expect(await screen.findByRole('button', { name: /^Raise to 40/ })).toBeInTheDocument();
+  });
+});
+
+describe('Controls while waiting', () => {
+  const waiting = (over = {}) => makeView({ toAct: 1, ...over });
+
+  it('says who the table is waiting for', () => {
+    setup(waiting());
+    expect(screen.getByText('Waiting for Bob…')).toBeInTheDocument();
+  });
+
+  it('arms Check/Fold and fires it as soon as it is your turn: check when free', async () => {
+    const { onAction, rerenderView } = setup(waiting());
+    await userEvent.click(screen.getByRole('button', { name: /Check \/ Fold/ }));
+    expect(screen.getByText('Will check/fold on your turn')).toBeInTheDocument();
+    expect(onAction).not.toHaveBeenCalled();
+    rerenderView(myTurn(makeLegal({ canCheck: true, callAmount: 0 }), 0));
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ type: 'check' });
+  });
+
+  it('folds instead when there is something to call', async () => {
+    const { onAction, rerenderView } = setup(waiting());
+    await userEvent.keyboard('x');
+    rerenderView(myTurn());
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({ type: 'fold' });
+  });
+
+  it('toggles the pre-action off again with X', async () => {
+    setup(waiting());
+    await userEvent.keyboard('x');
+    expect(screen.getByText('Will check/fold on your turn')).toBeInTheDocument();
+    await userEvent.keyboard('x');
+    expect(screen.getByText('Waiting for Bob…')).toBeInTheDocument();
+  });
+
+  it('forgets the pre-action when a new hand starts', async () => {
+    const { rerenderView } = setup(waiting());
+    await userEvent.keyboard('x');
+    rerenderView(waiting({ handNumber: 2 }));
+    expect(await screen.findByText('Waiting for Bob…')).toBeInTheDocument();
+  });
+
+  it('offers no pre-action after you folded, and says so', () => {
+    setup(makeView({ seats: [makeSeat(0, { folded: true }), makeSeat(1), null, null, null, null] }));
+    expect(screen.queryByRole('button', { name: /Check \/ Fold/ })).not.toBeInTheDocument();
+    expect(screen.getByText('You folded')).toBeInTheDocument();
+  });
+
+  it('tells spectators they are spectating', () => {
+    setup(makeView({ you: null }));
+    expect(screen.getByText('You are spectating')).toBeInTheDocument();
+  });
+});
+
+describe('Controls between hands', () => {
+  const between = (me = {}) => makeView({ phase: 'between-hands', seats: [makeSeat(0, { cards: ['As', 'Kd'], ...me }), makeSeat(1), null, null, null, null] });
+
+  it('lets you show one or both cards, then stops offering the ones already shown', async () => {
+    const { onShow, rerenderView } = setup(between());
+    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+    expect(onShow).toHaveBeenLastCalledWith([0]);
+    await userEvent.click(screen.getByRole('button', { name: 'Both' }));
+    expect(onShow).toHaveBeenLastCalledWith([0, 1]);
+    rerenderView(between({ shown: [0] }));
+    expect(screen.queryByRole('button', { name: 'Left' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Right' })).toBeInTheDocument();
+  });
+
+  it('offers a refill only at exactly zero chips', async () => {
+    const { onRebuy, rerenderView } = setup(between({ stack: 5 }));
+    expect(screen.queryByRole('button', { name: /Refill/ })).not.toBeInTheDocument();
+    rerenderView(between({ stack: 0 }));
+    await userEvent.click(screen.getByRole('button', { name: /^Refill to/ }));
+    expect(onRebuy).toHaveBeenCalledTimes(1);
+  });
+
+  it('never offers a refill when the table forbids them', () => {
+    const view = between({ stack: 0 });
+    setup({ ...view, settings: { ...view.settings, rebuys: { mode: 'off' } } });
+    expect(screen.queryByRole('button', { name: /Refill/ })).not.toBeInTheDocument();
+  });
+});

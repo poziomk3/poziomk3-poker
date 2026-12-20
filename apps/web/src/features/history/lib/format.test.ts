@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import type { HistoryAction } from '@poker/table';
+import { actionKind, actionText, boardForStreet } from './format';
+
+const act = (over: Partial<HistoryAction>): HistoryAction => ({ street: 'flop', player: 'Bob', action: 'raise', amount: 40, to: 40, allIn: false, ...over });
+
+describe('hand history formatting', () => {
+  it('slices the board by street', () => {
+    const board = ['As', 'Kd', 'Qc', 'Jh', 'Ts'] as const;
+    expect(boardForStreet([...board], 'preflop')).toEqual([]);
+    expect(boardForStreet([...board], 'flop')).toEqual(['As', 'Kd', 'Qc']);
+    expect(boardForStreet([...board], 'turn')).toEqual(['Jh']);
+    expect(boardForStreet([...board], 'river')).toEqual(['Ts']);
+  });
+
+  it('calls a raise with nothing to call a bet', () => {
+    expect(actionKind(act({}), 0)).toBe('bet');
+    expect(actionKind(act({}), 20)).toBe('raise');
+    expect(actionKind(act({ action: 'call' }), 20)).toBe('call');
+  });
+
+  it('words each kind of action', () => {
+    expect(actionText(act({ action: 'fold' }), 'fold')).toBe('folds');
+    expect(actionText(act({ action: 'check' }), 'check')).toBe('checks');
+    expect(actionText(act({ action: 'call', amount: 1200 }), 'call')).toBe(`calls ${(1200).toLocaleString()}`);
+    expect(actionText(act({ to: 60 }), 'bet')).toBe('bets 60');
+    expect(actionText(act({ to: 90 }), 'raise')).toBe('raises to 90');
+  });
+});
