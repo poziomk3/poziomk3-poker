@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Action } from '@poker/engine';
 import type { TableView } from '@poker/table';
-import { useHotkey } from '../hooks/useHotkey';
+import { useHotkey } from '@/shared/hooks';
 import { betPresets } from '../lib/betPresets';
 import { ActionBar } from './ActionBar';
 import { WaitingBar } from './WaitingBar';
