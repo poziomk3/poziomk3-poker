@@ -49,7 +49,7 @@ features/<name>/
   lib/                pure functions and constants (+ tests): no React, no DOM
 ```
 
-`shared/` is split into `ui/` (components, each in its own folder), `lib/` (pure helpers), `api/` (HTTP client), `router/` (the tiny history router), `audio/` and `styles/`. Every one of them has an `index.ts`.
+`shared/` is split into `ui/` (components, each in its own folder), `lib/` (pure helpers), `api/` (HTTP client), `router/` (the tiny history router), `audio/`, `i18n/`, `amounts/` (writing chip amounts as chips or big blinds: a provider, `useAmounts()` and the switch) and `styles/`. Every one of them has an `index.ts`. Any amount a player reads goes through `useAmounts().format`, never `toLocaleString()`.
 
 | ID | Rule | Enforced by |
 |---|---|---|
@@ -157,7 +157,8 @@ npm run audit:prod     known vulnerabilities in shipped dependencies
 
 - Component stylesheets still contain one-off hex colours (C3). Move them to tokens when you touch a file.
 - Some English still comes from outside the web app, so it is not translatable yet: the review's headlines, takeaways, stat labels and assumed ranges (`packages/review`), error text from the table and the Worker, the hand names the table sends with a result, and the emote `label` in `@poker/table` (the web app ignores it). The way to fix each is to send an id plus values and let the web app word it, as already done for presets and hand names under a player's name.
-- Numbers shown with `toLocaleString()` follow the browser's language, not the app's; new code should use `{n, number}`. The keyboard shortcuts (F, C, R, X) are fixed letters, not translated.
+- The keyboard shortcuts (F, C, R, X) are fixed letters, not translated.
+- The chips / big blinds switch (`shared/amounts`) does not reach the review's own sentences (`packages/review`, see above), which always quote chips. The hand history writes old hands in the table's current big blind, so it is off if the host changes the blinds mid-game.
 - There is no browser end-to-end test in CI. Component and integration tests run in jsdom against a fake `WebSocket`; the local `npm run dev` (plus `npm run smoke -w @poker/worker`) is the real end-to-end check.
 - `TableDO` itself is not unit-tested (it needs the Workers runtime). Its logic lives in `dispatch.ts` and `alarms.ts`, which are.
 - Coverage numbers are not collected.
