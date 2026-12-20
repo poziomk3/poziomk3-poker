@@ -11,11 +11,12 @@ describe('the trainer hub', () => {
     expect(screen.getByRole('link', { name: /Equity calculator/ })).toHaveAttribute('href', '/trainer/equity');
     expect(screen.getByRole('link', { name: /Push\/fold charts/ })).toHaveAttribute('href', '/trainer/pushfold');
     expect(screen.getByRole('link', { name: /Drills/ })).toHaveAttribute('href', '/trainer/drills');
-    for (const name of ['Range study', 'Hand import']) {
+    expect(screen.getByRole('link', { name: /Range study/ })).toHaveAttribute('href', '/trainer/ranges');
+    for (const name of ['Hand import']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument();
     }
-    expect(screen.getAllByText('Soon')).toHaveLength(2);
+    expect(screen.getAllByText('Soon')).toHaveLength(1);
   });
 });
 

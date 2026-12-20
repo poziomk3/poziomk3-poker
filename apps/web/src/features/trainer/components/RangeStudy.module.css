@@ -1,0 +1,135 @@
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 16px 0;
+  display: grid;
+  gap: 18px;
+}
+.back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 14px;
+}
+.back:hover {
+  color: var(--text);
+}
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+}
+.lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  max-width: 66ch;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.stack {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 260px;
+  font-size: 14px;
+}
+.stack input {
+  accent-color: var(--gold);
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+}
+.chart {
+  display: grid;
+  gap: 10px;
+}
+.side {
+  display: grid;
+  gap: 18px;
+}
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend li::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--k);
+}
+.legend [data-kind='fold'] {
+  --k: #2d3b52;
+}
+.legend [data-kind='call'] {
+  --k: var(--green);
+}
+.legend [data-kind='raise'] {
+  --k: var(--red);
+}
+.detail {
+  display: grid;
+  gap: 8px;
+  min-height: 130px;
+  align-content: start;
+}
+.detail h2,
+.panel h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.detail ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.panel {
+  display: grid;
+  gap: 12px;
+}
+.range {
+  display: grid;
+  gap: 8px;
+}
+.range h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.range dl {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.range dt {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.range dd {
+  margin: 0;
+}
+.text {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.range button {
+  justify-self: start;
+}

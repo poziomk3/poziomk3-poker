@@ -37,10 +37,11 @@ describe('trainer routes', () => {
     expect(matchRoute('/trainer/equity')).toEqual({ page: 'trainer', tool: 'equity' });
     expect(matchRoute('/trainer/pushfold')).toEqual({ page: 'trainer', tool: 'pushfold' });
     expect(matchRoute('/trainer/drills')).toEqual({ page: 'trainer', tool: 'drills' });
+    expect(matchRoute('/trainer/ranges')).toEqual({ page: 'trainer', tool: 'ranges' });
   });
 
   it('sends tools that are only planned, or do not exist, to not-found', () => {
-    for (const path of ['/trainer/ranges', '/trainer/nope', '/trainer/math/x', '/trainers']) {
+    for (const path of ['/trainer/import', '/trainer/nope', '/trainer/math/x', '/trainers']) {
       expect(matchRoute(path)).toEqual({ page: 'not-found' });
     }
   });

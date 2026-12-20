@@ -7,7 +7,7 @@ describe('isOpenTool', () => {
     expect(isOpenTool('equity')).toBe(true);
     expect(isOpenTool('pushfold')).toBe(true);
     expect(isOpenTool('drills')).toBe(true);
-    expect(isOpenTool('ranges')).toBe(false);
+    expect(isOpenTool('ranges')).toBe(true);
     expect(isOpenTool('nope')).toBe(false);
   });
   it('lists every tool once', () => {

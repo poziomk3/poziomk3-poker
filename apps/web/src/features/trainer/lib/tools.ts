@@ -3,7 +3,7 @@ export const TOOLS = [
   { id: 'math', state: 'open' },
   { id: 'equity', state: 'open' },
   { id: 'pushfold', state: 'open' },
-  { id: 'ranges', state: 'soon' },
+  { id: 'ranges', state: 'open' },
   { id: 'drills', state: 'open' },
   { id: 'import', state: 'soon' },
 ] as const;
