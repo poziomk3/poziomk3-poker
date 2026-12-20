@@ -12,4 +12,13 @@
     "bindings": [{ "name": "TABLES", "class_name": "TableDO" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TableDO"] }],
+  // Saved profiles. CI applies migrations/*.sql to this database before each deploy (see docs/deployment.md).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "p3poker",
+      "database_id": "267386ac-b8c5-498c-89c4-9523b0c8a44b",
+      "migrations_dir": "migrations",
+    },
+  ],
 }
