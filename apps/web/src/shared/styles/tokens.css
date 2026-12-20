@@ -12,4 +12,7 @@
   --blue: #2f7fd1;
   --gold: #f0b429;
   --felt: #12603f;
+
+  --font-body: 'Inter Variable', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit Variable', 'Inter Variable', system-ui, sans-serif;
 }

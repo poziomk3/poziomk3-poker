@@ -1,3 +1,6 @@
+/* Fonts are served from our own files (nothing is loaded from Google). Outfit is for headings, Inter for text. */
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource-variable/inter/wght.css';
 @import './tokens.css';
 @import './base.css';
 @import './utilities.css';
