@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ClipboardCheck, History, Info, Link2, LogOut, Settings } from 'lucide-react';
+import { Check, ClipboardCheck, Crown, History, Info, Link2, LogOut, Settings } from 'lucide-react';
 import type { TableView } from '@poker/table';
 import { IconButton, Popover, VolumeControl } from '@/shared/ui';
 import { infoRows } from './tableInfo';
@@ -32,9 +32,6 @@ export function TableHeader(p: Props) {
   };
   return (
     <div className={s.tableHead}>
-      <span className="u-code" title="Table code">
-        {p.id}
-      </span>
       <IconButton
         icon={ClipboardCheck}
         label="Private post-hand review: your decisions checked against pot odds"
@@ -47,6 +44,10 @@ export function TableHeader(p: Props) {
 
       <Popover icon={Info} label="Table info">
         <dl className={s.info}>
+          <div>
+            <dt>Table code</dt>
+            <dd className="u-code">{p.id}</dd>
+          </div>
           {infoRows(p.view.settings, p.view.handNumber).map((row) => (
             <div key={row.label}>
               <dt>{row.label}</dt>
@@ -54,22 +55,29 @@ export function TableHeader(p: Props) {
             </div>
           ))}
         </dl>
+        <IconButton
+          className={s.copy}
+          icon={copied ? Check : Link2}
+          label="Copy invite link"
+          text={copied ? 'Copied!' : 'Copy invite link'}
+          active={copied}
+          onClick={copyLink}
+        />
       </Popover>
-      <IconButton
-        icon={copied ? Check : Link2}
-        label={copied ? 'Copied!' : 'Copy invite link'}
-        active={copied}
-        onClick={copyLink}
-      />
       <IconButton icon={History} label="History" onClick={p.onHistory} />
-      {p.isHost && <IconButton icon={Settings} label="Host controls" onClick={p.onHost} />}
-      <VolumeControl
-        volume={p.volume}
-        muted={p.muted}
-        onVolume={p.onVolume}
-        onCommit={p.onVolumeCommit}
-        onToggleMute={p.onToggleMute}
-      />
+      {p.isHost && <IconButton icon={Crown} label="Host controls" onClick={p.onHost} />}
+      <Popover icon={Settings} label="Settings">
+        <div className={s.settings}>
+          <span className={s.settingsTitle}>Sound</span>
+          <VolumeControl
+            volume={p.volume}
+            muted={p.muted}
+            onVolume={p.onVolume}
+            onCommit={p.onVolumeCommit}
+            onToggleMute={p.onToggleMute}
+          />
+        </div>
+      </Popover>
       {p.view.you !== null && <IconButton icon={LogOut} label="Leave table" danger onClick={p.onLeave} />}
     </div>
   );

@@ -56,3 +56,18 @@
 .toast {
   --sx: -50%;
 }
+
+.copy {
+  width: 100%;
+  margin-top: 12px;
+}
+.settings {
+  display: grid;
+  gap: 8px;
+}
+.settings-title {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
