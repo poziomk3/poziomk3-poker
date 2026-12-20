@@ -3,6 +3,15 @@
  * changes), so they are not part of the saved table state.
  */
 
+export interface EmoteDef {
+  id: string;
+  /** Shown as the tooltip and read out by screen readers. */
+  label: string;
+  group: 'chat' | 'poker';
+  /** Frosts over the sender's seat for as long as it is shown. */
+  frost?: boolean;
+}
+
 export const EMOTES = [
   // Everyday reactions
   { id: 'thumbs-up', label: 'Nice', group: 'chat' },
@@ -13,6 +22,8 @@ export const EMOTES = [
   { id: 'angry', label: 'Grr', group: 'chat' },
   { id: 'think', label: 'Hmm', group: 'chat' },
   { id: 'cool', label: 'Cool', group: 'chat' },
+  { id: 'monkey', label: 'I cannot look', group: 'chat' },
+  { id: 'cold', label: 'Ice cold', group: 'chat', frost: true },
   // Poker
   { id: 'on-fire', label: 'On fire', group: 'poker' },
   { id: 'money', label: 'Show me the money', group: 'poker' },
@@ -22,15 +33,10 @@ export const EMOTES = [
   { id: 'luck', label: 'Good luck', group: 'poker' },
   { id: 'dead', label: 'Dead', group: 'poker' },
   { id: 'tank', label: 'Tanking', group: 'poker' },
-  // Cold ones: these also frost over the sender's seat for a moment
-  { id: 'freeze', label: 'Freeze!', group: 'ice' },
-  { id: 'cold', label: 'Ice cold', group: 'ice' },
-  { id: 'ice-cube', label: 'Cooling down', group: 'ice' },
-  { id: 'snowman', label: 'Frosty', group: 'ice' },
-] as const;
+] as const satisfies readonly EmoteDef[];
 
 export type EmoteId = (typeof EMOTES)[number]['id'];
-export type EmoteGroup = (typeof EMOTES)[number]['group'];
+export type EmoteGroup = EmoteDef['group'];
 
 const IDS: ReadonlySet<string> = new Set(EMOTES.map((e) => e.id));
 export const isEmoteId = (value: unknown): value is EmoteId => typeof value === 'string' && IDS.has(value);

@@ -5,7 +5,7 @@ describe('emote catalogue', () => {
   it('has unique ids and the three groups', () => {
     const ids = EMOTES.map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(new Set(EMOTES.map((e) => e.group))).toEqual(new Set(['chat', 'poker', 'ice']));
+    expect(new Set(EMOTES.map((e) => e.group))).toEqual(new Set(['chat', 'poker']));
   });
 
   it('recognises only known ids', () => {
@@ -13,6 +13,18 @@ describe('emote catalogue', () => {
     expect(isEmoteId('nope')).toBe(false);
     expect(isEmoteId(5)).toBe(false);
     expect(isEmoteId('__proto__')).toBe(false);
+  });
+});
+
+describe('the frozen face', () => {
+  it('is the only emote that frosts the seat, and the snowflake, ice cube and snowman are gone', () => {
+    const frosty = (EMOTES as readonly { id: string; frost?: boolean }[]).filter((e) => e.frost).map((e) => e.id);
+    expect(frosty).toEqual(['cold']);
+    for (const gone of ['freeze', 'ice-cube', 'snowman']) expect(isEmoteId(gone)).toBe(false);
+  });
+
+  it('has the monkey', () => {
+    expect(isEmoteId('monkey')).toBe(true);
   });
 });
 

@@ -99,9 +99,9 @@ describe('dispatch', () => {
     it('relays an emote from a seated player to everyone, with their seat, and changes nothing', () => {
       const table = seated();
       const before = JSON.stringify(table.state);
-      expect(send(table, bob, { t: 'emote', id: 'freeze' })).toEqual({
+      expect(send(table, bob, { t: 'emote', id: 'cold' })).toEqual({
         kind: 'relay',
-        message: { t: 'emote', seat: table.seatOf(bob.playerId), id: 'freeze' },
+        message: { t: 'emote', seat: table.seatOf(bob.playerId), id: 'cold' },
       });
       expect(JSON.stringify(table.state)).toBe(before);
     });
