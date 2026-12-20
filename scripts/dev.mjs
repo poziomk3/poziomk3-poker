@@ -2,13 +2,24 @@
 // Usage: npm run dev     Stop with Ctrl+C (both servers are stopped).
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const vars = new URL('../apps/worker/.dev.vars', import.meta.url);
 if (!existsSync(vars)) {
   // Local only and gitignored. DEV_LOGIN=1 enables the fake Google login below.
   writeFileSync(vars, `SESSION_SECRET=${randomBytes(32).toString('hex')}\nDEV_LOGIN=1\n`);
   console.log('Created apps/worker/.dev.vars (local secrets, not committed).');
+}
+
+// With a D1 database bound, local development uses a SQLite file under apps/worker/.wrangler. Bring it up to date.
+const worker = new URL('../apps/worker/', import.meta.url);
+if (readFileSync(new URL('wrangler.jsonc', worker), 'utf8').includes('d1_databases')) {
+  spawnSync('npx wrangler d1 migrations apply DB --local', {
+    cwd: worker,
+    shell: true,
+    input: 'y\n', // answers the "continue?" question, which is only about a local file
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
 }
 
 let stopping = false;
