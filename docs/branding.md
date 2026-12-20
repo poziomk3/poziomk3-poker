@@ -63,7 +63,7 @@ Rules:
 | Text | paper | `#eaf0f6` |
 | Secondary text | mist | `#8a9bb0` |
 | **Signature accent** | **gold** | **`#f0b429`** |
-| Table felt | felt | `#1b8058` centre, `#12603f` mid, `#0b3d28` edge |
+| Table felt | felt | `#26a876` centre, `#14845a` mid, `#053c28` edge, under a lamp-lit highlight and a fine weave |
 | Table rail | walnut | `#3a2616` with a `#7a5530` edge |
 | Positive / negative / info | | `#2faa5f` / `#d24b46` / `#2f7fd1` |
 
@@ -107,7 +107,7 @@ Constraints:
 - Works on the dark background (`#0b1016`) first, and on white second.
 - Readable at 16 x 16.
 - One or two colours. Gold on night is the default.
-- Mark has to survive being used as an avatar and a felt watermark (low contrast, large).
+- Mark has to survive being used as an avatar and at small sizes.
 - No currency symbols, no dice, no playing-with-fire imagery.
 
 ## 6. Card back brief
@@ -135,7 +135,7 @@ Optional later: a second back (for example gold on black) so players can choose 
 I will apply these once the logo and card back exist. If you want a say in any of them, mention it.
 
 - Top bar: wordmark, replacing the text.
-- Table: low-contrast mark in the centre of the felt (today: text "p3poker").
+- Table: no watermark on the felt (it took space from the board and pot and looked out of place). The brand shows in the top bar, the card backs and the favicon.
 - Dealer button: today a cream disc with a gold ring and "D". Could carry the mark.
 - Avatars: keep the coloured initial circles.
 - Browser tab: favicon and title ("p3poker").
@@ -155,13 +155,13 @@ Do not
 
 ## 9. Hand-off
 
-**Done (2026-12-20):** the logo, icon and card back are in `apps/web/public/brand/` (`p3poker-logo.svg`, `p3poker-icon.svg`, `p3poker-card-back.svg`) and wired into the top bar, felt watermark, favicon, apple-touch icon and every face-down card. Still open: the link-preview image and tags (they need the final public domain), and a one-colour mark.
+**Done (2026-12-20):** the logo, icon and card back are in `apps/web/public/brand/` (`p3poker-logo.svg`, `p3poker-icon.svg`, `p3poker-card-back.svg`) and wired into the top bar, favicon, apple-touch icon and every face-down card. Still open: the link-preview image and tags (they need the final public domain), and a one-colour mark.
 
 Original hand-off plan, kept for reference:
 
 Put finished files in `apps/web/public/brand/` (I will create it when the first file arrives), SVG preferred, with a short note on fonts and licences. Send me the files, or just tell me where they are, and I will:
 
-1. Replace the top-bar text, the felt watermark and the tab title with the real assets.
+1. Replace the top-bar text and the tab title with the real assets.
 2. Replace the CSS card back with the SVG.
 3. Add favicon, theme colour and link preview tags.
 4. Re-check contrast and small sizes in the browser.
