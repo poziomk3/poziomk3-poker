@@ -3,7 +3,9 @@ import type { HistoryAction } from '@poker/table';
 import { translator } from '../messages';
 import { actionKind, actionText as words, boardForStreet } from './format';
 
-const actionText = (a: HistoryAction, kind: Parameters<typeof words>[1]) => words(a, kind, translator());
+const chips = (n: number) => n.toLocaleString('en');
+const actionText = (a: HistoryAction, kind: Parameters<typeof words>[1], fmt = chips) =>
+  words(a, kind, translator(), fmt);
 
 const act = (over: Partial<HistoryAction>): HistoryAction => ({
   street: 'flop',
@@ -36,5 +38,11 @@ describe('hand history formatting', () => {
     expect(actionText(act({ action: 'call', amount: 1200 }), 'call')).toBe('calls 1,200');
     expect(actionText(act({ to: 60 }), 'bet')).toBe('bets 60');
     expect(actionText(act({ to: 90 }), 'raise')).toBe('raises to 90');
+  });
+
+  it('writes amounts in the unit it is given', () => {
+    const bb = (n: number) => `${n / 20} BB`;
+    expect(actionText(act({ amount: 40 }), 'call', bb)).toBe('calls 2 BB');
+    expect(actionText(act({ to: 100 }), 'raise', bb)).toBe('raises to 5 BB');
   });
 });

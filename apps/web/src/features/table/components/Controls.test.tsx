@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makeLegal, makeSeat, makeView } from '@/test/fixtures';
+import { AmountsProvider } from '@/shared/amounts';
 import { Controls } from './Controls';
 
 const setup = (view = makeView(), over: Partial<React.ComponentProps<typeof Controls>> = {}) => {
@@ -195,5 +196,31 @@ describe('Controls between hands', () => {
     const view = between({ stack: 0 });
     setup({ ...view, settings: { ...view.settings, rebuys: { mode: 'off' } } });
     expect(screen.queryByRole('button', { name: /Refill/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Controls in big blinds', () => {
+  const inBlinds = (view: ReturnType<typeof myTurn>) => {
+    const onAction = vi.fn();
+    render(
+      <AmountsProvider mode="bb" bigBlind={20}>
+        <Controls view={view} onAction={onAction} onRebuy={vi.fn()} onShow={vi.fn()} />
+      </AmountsProvider>,
+    );
+    return onAction;
+  };
+
+  it('writes the call and the presets in big blinds', () => {
+    inBlinds(myTurn());
+    expect(screen.getByRole('button', { name: /^Call 1 BB/ })).toBeInTheDocument();
+  });
+
+  it('reads a typed size as big blinds and sends chips', async () => {
+    const onAction = inBlinds(myTurn());
+    const input = screen.getByRole('spinbutton');
+    await userEvent.clear(input);
+    await userEvent.type(input, '3');
+    await userEvent.click(screen.getByRole('button', { name: /^Raise to 3 BB/ }));
+    expect(onAction).toHaveBeenLastCalledWith({ type: 'raise', to: 60 });
   });
 });

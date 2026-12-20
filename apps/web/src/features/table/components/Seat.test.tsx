@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeSeat } from '@/test/fixtures';
+import { AmountsProvider } from '@/shared/amounts';
 import { Seat } from './Seat';
 
 const base = { handNumber: 1, active: false, mine: false, winner: 0, board: [], showBadge: true, timer: null };
@@ -185,5 +186,22 @@ describe('Seat', () => {
       expect(container.querySelector('[class*="frozen"]')).toBeNull();
       expect(container.querySelector('[class*="flake"]')).toBeNull();
     });
+  });
+});
+
+describe('Seat in big blinds', () => {
+  it('shows the stack, the last action and a win in big blinds', () => {
+    const seat = makeSeat(1, {
+      stack: 450,
+      lastAction: { action: 'raise', amount: 60, to: 60, allIn: false },
+    });
+    render(
+      <AmountsProvider mode="bb" bigBlind={20}>
+        <Seat {...base} seat={seat} winner={100} />
+      </AmountsProvider>,
+    );
+    expect(screen.getByText('22.5 BB')).toBeInTheDocument();
+    expect(screen.getByText('Raise 3 BB')).toBeInTheDocument();
+    expect(screen.getByText('+5 BB')).toBeInTheDocument();
   });
 });

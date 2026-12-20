@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, ClipboardCheck, Crown, History, Info, Link2, LogOut, Settings } from 'lucide-react';
 import type { TableView } from '@poker/table';
+import { AmountModeControl, type AmountMode } from '@/shared/amounts';
 import { IconButton, Popover, VolumeControl } from '@/shared/ui';
 import { useText } from '../messages';
 import { infoRows } from './tableInfo';
@@ -17,6 +18,8 @@ interface Props {
   onToggleMute: () => void;
   onVolume: (volume: number) => void;
   onVolumeCommit: () => void;
+  amountMode: AmountMode;
+  onAmountMode: (mode: AmountMode) => void;
   onHost: () => void;
   onHistory: () => void;
   review: { label: string; on: boolean; onClick: () => void };
@@ -78,6 +81,8 @@ export function TableHeader(p: Props) {
             onCommit={p.onVolumeCommit}
             onToggleMute={p.onToggleMute}
           />
+          <span className={s.settingsTitle}>{t('header.amounts')}</span>
+          <AmountModeControl mode={p.amountMode} onChange={p.onAmountMode} />
         </div>
       </Popover>
       {p.view.you !== null && <IconButton icon={LogOut} label={t('header.leave')} danger onClick={p.onLeave} />}

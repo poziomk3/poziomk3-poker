@@ -1,4 +1,5 @@
 import type { SeatView, TableView } from '@poker/table';
+import { useAmounts } from '@/shared/amounts';
 import { cx } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import { type Text, useText } from '../messages';
@@ -31,6 +32,7 @@ function hint(view: TableView, me: SeatView | null, preFold: boolean, t: Text): 
 /** Shown when it is not your turn: pre-action, show-cards, refill and a status line. */
 export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canShow, canRebuy, onShow, onRebuy }: Props) {
   const t = useText();
+  const { format } = useAmounts();
   return (
     <div className={cx(s.controls, s.idle)}>
       <span className={s.hint}>{hint(view, me, preFold, t)}</span>
@@ -68,7 +70,7 @@ export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canSho
       )}
       {canRebuy && (
         <Button variant="gold" className={s.wide} onClick={onRebuy}>
-          {t('wait.refill', { chips: view.settings.startingStack })}
+          {t('wait.refill', { chips: format(view.settings.startingStack) })}
         </Button>
       )}
     </div>

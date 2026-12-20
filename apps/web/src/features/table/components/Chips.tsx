@@ -1,3 +1,4 @@
+import { useAmounts } from '@/shared/amounts';
 import { POT_PILE, breakdown } from '../lib/chips';
 import s from './Chips.module.css';
 
@@ -7,6 +8,7 @@ function Chip({ color }: { color: string }) {
 
 /** A pile of chips worth `amount`, with an optional amount label. `pot` draws the larger pile for the middle. */
 export function ChipStack({ amount, label = true, pot }: { amount: number; label?: boolean; pot?: boolean }) {
+  const { format } = useAmounts();
   if (amount <= 0) return null;
   return (
     <div className={s.chipstack}>
@@ -19,7 +21,7 @@ export function ChipStack({ amount, label = true, pot }: { amount: number; label
           </div>
         ))}
       </div>
-      {label && <span className={s.amount}>{amount.toLocaleString()}</span>}
+      {label && <span className={s.amount}>{format(amount)}</span>}
     </div>
   );
 }

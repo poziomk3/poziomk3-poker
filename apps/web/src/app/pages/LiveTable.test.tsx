@@ -24,7 +24,10 @@ beforeEach(() => {
   localStorage.clear();
   FakeWebSocket.install();
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
 
 /** Renders the table, connects the fake socket and delivers one view. */
 function open(view = makeView(), user: User = alice) {
@@ -78,6 +81,26 @@ describe('LiveTable', () => {
     expect(screen.queryByRole('slider', { name: 'Volume' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(screen.getByRole('slider', { name: 'Volume' })).toBeInTheDocument();
+  });
+
+  it('shows amounts in big blinds when asked, and remembers the choice', async () => {
+    const seats = [makeSeat(0), makeSeat(1, { bet: 40 }), null, null, null, null];
+    const ws = open(makeView({ toAct: 0, legal: makeLegal({ callAmount: 40 }), seats }));
+    expect(screen.getByRole('button', { name: /^Call 40/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Big blinds' }));
+    expect(screen.getByRole('button', { name: /^Call 2 BB/ })).toBeInTheDocument();
+    expect(localStorage.getItem('poker.amounts')).toBe('bb');
+    // What the server is sent is still chips.
+    await userEvent.click(screen.getByRole('button', { name: /^Call 2 BB/ }));
+    expect(sent(ws)).toContainEqual({ t: 'action', action: { type: 'call' } });
+  });
+
+  it('opens in big blinds when that was the saved choice', () => {
+    localStorage.setItem('poker.amounts', 'bb');
+    const seats = [makeSeat(0), makeSeat(1, { bet: 40 }), null, null, null, null];
+    open(makeView({ toAct: 0, legal: makeLegal({ callAmount: 40 }), seats }));
+    expect(screen.getByRole('button', { name: /^Call 2 BB/ })).toBeInTheDocument();
   });
 
   it('turns your click on Fold into a message to the server', async () => {

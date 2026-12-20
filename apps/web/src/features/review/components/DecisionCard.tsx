@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { DecisionReview } from '@poker/review';
+import { useAmounts } from '@/shared/amounts';
 import { cx } from '@/shared/lib';
 import { Button, CardText } from '@/shared/ui';
 import { actionText } from '../lib/format';
@@ -38,6 +39,7 @@ function HowEstimated({ d }: { d: DecisionReview }) {
 /** One decision of yours, rated, with the numbers behind the rating. */
 export function DecisionCard({ d }: { d: DecisionReview }) {
   const t = useText();
+  const { format } = useAmounts();
   const [open, setOpen] = useState(false);
   return (
     <section className={cx('u-slide-in', s.decision, s[d.verdict])}>
@@ -47,7 +49,7 @@ export function DecisionCard({ d }: { d: DecisionReview }) {
         <span className={cx(s.pill, s[d.verdict])}>{t(`verdict.${d.verdict}`)}</span>
       </div>
       <div className={s.whatrow}>
-        <span className={s.act}>{actionText(d, t)}</span>
+        <span className={s.act}>{actionText(d, t, format)}</span>
         {d.board.length > 0 && (
           <span className={s.cards}>
             {d.board.map((c) => (

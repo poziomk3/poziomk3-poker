@@ -14,9 +14,9 @@ export const { useText, translator } = createMessages({
     'street.river': 'river',
     'action.fold': 'folds',
     'action.check': 'checks',
-    'action.call': 'calls {amount, number}',
-    'action.bet': 'bets {amount, number}',
-    'action.raise': 'raises to {amount, number}',
+    'action.call': 'calls {amount}',
+    'action.bet': 'bets {amount}',
+    'action.raise': 'raises to {amount}',
   },
 });
 

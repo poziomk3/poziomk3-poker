@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SeatView, TableView } from '@poker/table';
+import { useAmounts } from '@/shared/amounts';
 import { Avatar, Button, Tag } from '@/shared/ui';
 import { useText } from '../messages';
 import s from './HostPanel.module.css';
@@ -7,6 +8,7 @@ import s from './HostPanel.module.css';
 /** Seated players with a two-step "Remove" (the host cannot remove themselves). */
 export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: number) => void }) {
   const t = useText();
+  const { format } = useAmounts();
   const [confirm, setConfirm] = useState<number | null>(null);
   const players = view.seats.filter((seat): seat is SeatView => !!seat);
   return (
@@ -23,7 +25,7 @@ export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: n
               !p.connected && <span className={s.off}>{t('offline')}</span>
             )}
           </span>
-          <span className={s.stk}>{p.stack.toLocaleString()}</span>
+          <span className={s.stk}>{format(p.stack)}</span>
           {p.playerId !== view.hostId &&
             !p.leaving &&
             (confirm === p.index ? (

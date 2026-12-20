@@ -51,6 +51,7 @@ export const { useText, translator } = createMessages({
     'header.host': 'Host controls',
     'header.settings': 'Settings',
     'header.sound': 'Sound',
+    'header.amounts': 'Amounts',
     'header.leave': 'Leave table',
 
     'info.blinds': 'Blinds',

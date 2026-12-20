@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { EmoteId, TableView } from '@poker/table';
 import type { ActiveEmote } from '../lib/emotes';
+import { useAmounts } from '@/shared/amounts';
 import { cx } from '@/shared/lib';
 import { PlayingCard } from '@/shared/ui';
 import { POT_POS, betPos, dealerPos, seatPos } from '../lib/layout';
@@ -24,6 +25,7 @@ interface Props {
 /** The oval table: pot, board, dealer button, bets and every seat. */
 export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
   const text = useText();
+  const { format } = useAmounts();
   const n = view.seats.length;
   const anchor = view.you ?? 0;
   useNow(view.deadline !== null);
@@ -72,7 +74,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
             !showResult &&
             view.pot > 0 && (
               <>
-                <div className={s.potLabel}>{text('felt.pot', { amount: view.pot })}</div>
+                <div className={s.potLabel}>{text('felt.pot', { amount: format(view.pot) })}</div>
                 <ChipStack amount={collected} label={false} pot />
               </>
             )
@@ -102,7 +104,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
               const seat = view.seats[p.seat];
               return (
                 <span key={p.seat}>
-                  <b>{seat?.name ?? text('felt.player')}</b> {text('felt.wins', { amount: p.amount })}
+                  <b>{seat?.name ?? text('felt.player')}</b> {text('felt.wins', { amount: format(p.amount) })}
                   {seat?.handName ? ` · ${seat.handName}` : ''}
                 </span>
               );

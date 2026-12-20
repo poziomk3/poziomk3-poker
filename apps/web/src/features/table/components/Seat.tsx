@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
+import { type Format, useAmounts } from '@/shared/amounts';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
 import { WifiOff } from 'lucide-react';
@@ -34,10 +35,10 @@ interface Props {
   emoteCooling?: boolean;
 }
 
-function actionLabel(la: NonNullable<SeatView['lastAction']>, t: Text): string {
+function actionLabel(la: NonNullable<SeatView['lastAction']>, t: Text, fmt: Format): string {
   if (la.allIn) return t('seat.allInBadge');
-  if (la.action === 'call') return t('seat.call', { amount: la.amount });
-  if (la.action === 'raise') return t('seat.raise', { to: la.to });
+  if (la.action === 'call') return t('seat.call', { amount: fmt(la.amount) });
+  if (la.action === 'raise') return t('seat.raise', { to: fmt(la.to) });
   return la.action === 'fold' ? t('seat.fold') : t('seat.check');
 }
 
@@ -78,8 +79,9 @@ export function Seat({
   emoteCooling = false,
 }: Props) {
   const t = useText();
+  const { format } = useAmounts();
   const la = seat.lastAction;
-  const actionText = la ? actionLabel(la, t) : null;
+  const actionText = la ? actionLabel(la, t, format) : null;
   // Everyone's cards are the same size as yours, so an opponent's hand is as easy to read.
   const size = 'lg';
   const have =
@@ -143,7 +145,7 @@ export function Seat({
           <div className={s.name} title={seat.name}>
             {seat.name}
           </div>
-          <div className={s.stack}>{seat.allIn ? t('seat.allIn') : seat.stack.toLocaleString()}</div>
+          <div className={s.stack}>{seat.allIn ? t('seat.allIn') : format(seat.stack)}</div>
           <TurnBar timer={timer} />
           {have && (
             <div className={cx(s.have, s[`tier${have.tier}`])} key={have.id} title={t('seat.hand')}>
@@ -160,7 +162,7 @@ export function Seat({
       {seat.handName && <div className={s.handname}>{seat.handName}</div>}
       {winner > 0 && (
         <div className={s.plus} key={`w${handNumber}`}>
-          +{winner.toLocaleString()}
+          +{format(winner)}
         </div>
       )}
     </div>

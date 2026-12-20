@@ -1,4 +1,5 @@
 import type { HandRecordView, HistoryAction } from '@poker/table';
+import { useAmounts } from '@/shared/amounts';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
 import { actionKind, actionText, boardForStreet } from '../lib/format';
@@ -9,11 +10,12 @@ const STREETS = ['preflop', 'flop', 'turn', 'river'] as const;
 
 function Act({ a, facing }: { a: HistoryAction; facing: number }) {
   const t = useText();
+  const { format } = useAmounts();
   const kind = actionKind(a, facing);
   const allIn = a.allIn && kind !== 'fold';
   return (
     <li className={cx(s.act, s[kind], allIn && s.allin)}>
-      <b>{a.player}</b> {actionText(a, kind, t)}
+      <b>{a.player}</b> {actionText(a, kind, t, format)}
       {allIn && <em>{t('allIn')}</em>}
     </li>
   );
@@ -21,6 +23,7 @@ function Act({ a, facing }: { a: HistoryAction; facing: number }) {
 
 function Players({ hand }: { hand: HandRecordView }) {
   const t = useText();
+  const { format } = useAmounts();
   const winners = new Set(hand.results.map((r) => r.player));
   return (
     <ul className={s.hplayers}>
@@ -36,7 +39,7 @@ function Players({ hand }: { hand: HandRecordView }) {
               <PlayingCard key={i} card={c} size="xs" />
             ))}
           </span>
-          <span className={s.stk}>{p.stack.toLocaleString()}</span>
+          <span className={s.stk}>{format(p.stack)}</span>
         </li>
       ))}
     </ul>
@@ -87,6 +90,7 @@ function Timeline({ hand }: { hand: HandRecordView }) {
 
 /** One finished hand: a summary line that expands to board, players and the betting by street. */
 export function HandCard({ hand: h, open }: { hand: HandRecordView; open: boolean }) {
+  const { format } = useAmounts();
   return (
     <details className={s.hcard} open={open}>
       <summary>
@@ -94,7 +98,7 @@ export function HandCard({ hand: h, open }: { hand: HandRecordView; open: boolea
         <span className={s.win}>
           {h.results.map((r) => (
             <span key={r.player}>
-              <span className={s.trophy}>★</span> <b>{r.player}</b> +{r.amount.toLocaleString()}
+              <span className={s.trophy}>★</span> <b>{r.player}</b> +{format(r.amount)}
               {r.handName && <small>{r.handName}</small>}
             </span>
           ))}

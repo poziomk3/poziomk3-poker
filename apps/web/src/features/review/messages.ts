@@ -37,12 +37,12 @@ export const { useText, translator } = createMessages({
 
     'you.fold': 'You folded',
     'you.check': 'You checked',
-    'you.call': 'You called {amount, number}',
-    'you.callAllIn': 'You called {amount, number} (all-in)',
-    'you.bet': 'You bet to {to, number}',
-    'you.betAllIn': 'You bet to {to, number} (all-in)',
-    'you.raise': 'You raised to {to, number}',
-    'you.raiseAllIn': 'You raised to {to, number} (all-in)',
+    'you.call': 'You called {amount}',
+    'you.callAllIn': 'You called {amount} (all-in)',
+    'you.bet': 'You bet to {to}',
+    'you.betAllIn': 'You bet to {to} (all-in)',
+    'you.raise': 'You raised to {to}',
+    'you.raiseAllIn': 'You raised to {to} (all-in)',
 
     'how.show': 'Show how this was estimated',
     'how.hide': 'Hide how this was estimated',

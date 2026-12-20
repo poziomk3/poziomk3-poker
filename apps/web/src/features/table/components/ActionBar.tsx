@@ -1,5 +1,6 @@
 import type { Action } from '@poker/engine';
 import type { TableView } from '@poker/table';
+import { useAmounts } from '@/shared/amounts';
 import { cx } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import { type Preset, presetLabel } from '../lib/betPresets';
@@ -31,15 +32,16 @@ function ActionLabel({ main, sub, hotkey }: { main: string; sub?: string; hotkey
 
 export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, isBet, onAction }: Props) {
   const t = useText();
+  const { mode, format, toInput, fromInput } = useAmounts();
   const span = legal.maxRaiseTo - legal.minRaiseTo;
   const pct = span > 0 ? ((raiseTo - legal.minRaiseTo) / span) * 100 : 100;
   const allIn = raiseTo >= legal.maxRaiseTo;
   const raiseMain = allIn ? t('actions.allIn') : isBet ? t('actions.bet') : t('actions.raise');
   const raiseAria = allIn
-    ? t('actions.allInAmount', { amount: raiseTo })
+    ? t('actions.allInAmount', { amount: format(raiseTo) })
     : isBet
-      ? t('actions.betAmount', { amount: raiseTo })
-      : t('actions.raiseTo', { amount: raiseTo });
+      ? t('actions.betAmount', { amount: format(raiseTo) })
+      : t('actions.raiseTo', { amount: format(raiseTo) });
   return (
     <div className={s.controls}>
       <b className={s.title}>{t('actions.title')}</b>
@@ -49,7 +51,7 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
             {presets.map((p) => (
               <button key={p.id} className={cx(s.chipbtn, raiseTo === p.to && s.on)} onClick={() => onRaiseTo(p.to)}>
                 {presetLabel(p.id, t)}
-                <small>{p.to.toLocaleString()}</small>
+                <small>{format(p.to)}</small>
               </button>
             ))}
           </div>
@@ -82,10 +84,11 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
               className={s.amount}
               type="number"
               aria-label={t('actions.amount')}
-              min={legal.minRaiseTo}
-              max={legal.maxRaiseTo}
-              value={raiseTo}
-              onChange={(e) => onRaiseTo(Number(e.target.value))}
+              min={toInput(legal.minRaiseTo)}
+              max={toInput(legal.maxRaiseTo)}
+              step={mode === 'bb' ? 0.5 : 1}
+              value={toInput(raiseTo)}
+              onChange={(e) => onRaiseTo(fromInput(Number(e.target.value)))}
             />
           </div>
         </div>
@@ -101,15 +104,15 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
         ) : (
           <Button
             variant="call"
-            aria-label={t('actions.callAmount', { amount: legal.callAmount })}
+            aria-label={t('actions.callAmount', { amount: format(legal.callAmount) })}
             onClick={() => onAction({ type: 'call' })}
           >
-            <ActionLabel main={t('actions.call')} sub={legal.callAmount.toLocaleString()} hotkey="C" />
+            <ActionLabel main={t('actions.call')} sub={format(legal.callAmount)} hotkey="C" />
           </Button>
         )}
         {legal.canRaise && (
           <Button variant="raise" aria-label={raiseAria} onClick={() => onAction({ type: 'raise', to: raiseTo })}>
-            <ActionLabel main={raiseMain} sub={raiseTo.toLocaleString()} hotkey="R" />
+            <ActionLabel main={raiseMain} sub={format(raiseTo)} hotkey="R" />
           </Button>
         )}
       </div>
