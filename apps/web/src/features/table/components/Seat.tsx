@@ -3,6 +3,7 @@ import type { SeatView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
 import { handInfo } from '../lib/handInfo';
+import { ringArc, ringOffset } from '../lib/ring';
 import s from './Seat.module.css';
 
 interface Props {
@@ -31,21 +32,22 @@ function actionLabel(la: NonNullable<SeatView['lastAction']>): string {
   return LABEL[la.action] ?? la.action;
 }
 
+const ARC = ringArc();
+
+/** The turn timer: an arc around the avatar that shrinks clockwise and is gone exactly when the time is. */
 function TurnRing({ timer }: { timer: NonNullable<Props['timer']> }) {
   const remaining = Math.max(0, timer.deadline - Date.now());
   return (
     <svg className={s.ring} viewBox="0 0 40 40">
-      <circle className={s.track} cx="20" cy="20" r="18" />
-      <circle
+      <path className={s.track} d={ARC.d} pathLength={100} />
+      <path
         key={timer.deadline}
         className={s.progress}
-        cx="20"
-        cy="20"
-        r="18"
+        d={ARC.d}
         pathLength={100}
         style={{
           animationDuration: `${remaining}ms`,
-          strokeDashoffset: 100 - Math.min(100, (remaining / timer.totalMs) * 100),
+          strokeDashoffset: ringOffset(remaining, timer.totalMs),
         }}
       />
     </svg>
