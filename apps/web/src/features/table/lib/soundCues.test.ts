@@ -70,6 +70,43 @@ describe('soundCues', () => {
   });
 });
 
+describe('the action that closes a street', () => {
+  // Heads-up on the flop: Bob (seat 1) acts last and the turn card arrives. Everyone's last action is cleared by
+  // then, so the sound has to be worked out from who was to act.
+  const seats = (bob: object, alice: object = {}) => [makeSeat(0, alice), makeSeat(1, bob), null, null, null, null];
+  const flop = (bob: object = {}, alice: object = {}) =>
+    makeView({ you: null, street: 'flop', toAct: 1, board: ['2c', '7d', '9h'], seats: seats(bob, alice) });
+  const turn = (bob: object = {}, alice: object = {}) =>
+    makeView({ you: null, street: 'turn', toAct: 0, board: ['2c', '7d', '9h', 'Kd'], seats: seats(bob, alice) });
+
+  it('checks before the new card is turned over', () => {
+    const out = soundCues(flop({ bet: 0 }), turn());
+    expect(out.map((c) => c.cue)).toEqual(['check', 'flip']);
+    expect(out[0]!.delay).toBeLessThan(out[1]!.delay);
+  });
+
+  it('calls with chips when the last player had something to call', () => {
+    expect(cues(flop({ bet: 20 }, { bet: 60 }), turn())).toEqual(['chips', 'flip']);
+  });
+
+  it('folds when the last player to act folded', () => {
+    expect(cues(flop({ bet: 0, folded: false }), turn({ folded: true }))).toEqual(['fold', 'flip']);
+  });
+
+  it('sounds the all-in when the last player to act went all-in', () => {
+    expect(cues(flop({ bet: 0, allIn: false }), turn({ allIn: true }))).toEqual(['allIn', 'flip']);
+  });
+
+  it('does not sound twice when the action itself came through', () => {
+    const acted = { lastAction: { action: 'check', amount: 0, to: 0, allIn: false } };
+    expect(cues(flop(), turn(acted)).sort()).toEqual(['check', 'flip']);
+  });
+
+  it('stays quiet when the street did not change', () => {
+    expect(cues(flop(), flop())).toEqual([]);
+  });
+});
+
 describe('tickSecond', () => {
   const mine = (deadline: number) => makeView({ toAct: 0, deadline });
   it('ticks only in the last five seconds of your own turn', () => {

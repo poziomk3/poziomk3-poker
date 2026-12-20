@@ -40,6 +40,13 @@ export function soundCues(prev: TableView | null, view: TableView | null): Sched
     });
   }
 
+  // The action that closes a street clears everyone's last action, so it is not seen above: its sound would be
+  // lost, and the new cards would arrive in silence. Work out what it was from the seat that was to act.
+  if (sameHand && view.street !== prev.street && prev.toAct !== null) {
+    const closing = closingCue(prev, view, prev.toAct);
+    if (closing) out.unshift({ cue: closing, delay: 0 });
+  }
+
   if (view.you !== null && view.toAct === view.you && prev.toAct !== view.you) out.push({ cue: 'turn', delay: 0 });
 
   if (view.result && !prev.result) {
@@ -47,6 +54,25 @@ export function soundCues(prev: TableView | null, view: TableView | null): Sched
     out.push({ cue: mine ? 'win' : 'lose', delay: 500 });
   }
   return out;
+}
+
+const changedAction = (prev: TableView, view: TableView, seat: number): boolean => {
+  const a = view.seats[seat]?.lastAction;
+  const before = prev.seats[seat]?.lastAction;
+  return !!a && !(before && before.action === a.action && before.to === a.to);
+};
+
+/** The cue for what `seat` did to end the betting round, judged from the table as it was just before. */
+function closingCue(prev: TableView, view: TableView, seat: number): Cue | null {
+  // Its own last action already changed: the loop above has made the sound.
+  if (changedAction(prev, view, seat)) return null;
+  const before = prev.seats[seat];
+  const now = view.seats[seat];
+  if (!before || !now) return null;
+  if (now.folded && !before.folded) return 'fold';
+  if (now.allIn && !before.allIn) return 'allIn';
+  const highest = Math.max(0, ...prev.seats.map((x) => x?.bet ?? 0));
+  return before.bet < highest ? 'chips' : 'check';
 }
 
 /** Seconds left that deserve a tick (the last five of your own turn), or null. */
