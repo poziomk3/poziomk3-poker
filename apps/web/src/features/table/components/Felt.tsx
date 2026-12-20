@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { TableView } from '@poker/table';
+import type { EmoteId, TableView } from '@poker/table';
 import type { ActiveEmote } from '../lib/emotes';
 import { cx } from '@/shared/lib';
 import { PlayingCard } from '@/shared/ui';
@@ -15,10 +15,13 @@ interface Props {
   onSit: (seat: number) => void;
   /** Reactions being shown, by seat. */
   emotes?: Record<number, ActiveEmote>;
+  /** Sends an emote from your own seat. */
+  onEmote?: (id: EmoteId) => void;
+  emoteCooling?: boolean;
 }
 
 /** The oval table: pot, board, dealer button, bets and every seat. */
-export function Felt({ view, onSit, emotes }: Props) {
+export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
   const n = view.seats.length;
   const anchor = view.you ?? 0;
   useNow(view.deadline !== null);
@@ -134,7 +137,11 @@ export function Felt({ view, onSit, emotes }: Props) {
                   <ChipStack amount={seat.bet} />
                 </div>
               )}
-              <div className={s.seatSlot} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+              <div
+                className={s.seatSlot}
+                // Your seat is above the others, so the emote picker is not covered by a neighbour.
+                style={{ left: `${p.x}%`, top: `${p.y}%`, zIndex: view.you === i ? 15 : undefined }}
+              >
                 {seat ? (
                   <Seat
                     seat={seat}
@@ -147,6 +154,8 @@ export function Felt({ view, onSit, emotes }: Props) {
                     below={cardsBelow(p)}
                     emote={emotes?.[i]}
                     emoteSide={p.x <= 50 ? 'right' : 'left'}
+                    onEmote={onEmote}
+                    emoteCooling={emoteCooling}
                     timer={
                       view.toAct === i && view.deadline
                         ? { deadline: view.deadline, totalMs: view.settings.turnSeconds * 1000 }

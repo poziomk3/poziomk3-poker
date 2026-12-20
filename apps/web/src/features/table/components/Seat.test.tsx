@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeSeat } from '@/test/fixtures';
 import { Seat } from './Seat';
@@ -152,10 +153,36 @@ describe('Seat', () => {
       expect(screen.queryByRole('img')).not.toBeInTheDocument();
     });
 
-    it('freezes the seat and lets it snow for an ice emote', () => {
-      const { container } = render(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'freeze', key: 1 }} />);
+    it('freezes the seat and lets it snow for the freezing face', () => {
+      const { container } = render(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'cold', key: 1 }} />);
       expect(container.querySelector('[class*="seat"][class*="frozen"]')).not.toBeNull();
       expect(container.querySelectorAll('[class*="flake"]').length).toBeGreaterThan(3);
+    });
+
+    it('moves a different way each time the same emote is sent', () => {
+      const { container, rerender } = render(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'dead', key: 1 }} />);
+      const first = container.querySelector('[class*="glyph"]')?.className;
+      rerender(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'dead', key: 2 }} />);
+      expect(container.querySelector('[class*="glyph"]')?.className).not.toBe(first);
+    });
+
+    it('puts the emote button beside your own plate only, away from where reactions appear', () => {
+      const onEmote = vi.fn();
+      const { rerender, container } = render(<Seat {...base} mine seat={makeSeat(0)} onEmote={onEmote} />);
+      expect(screen.getByRole('button', { name: 'Emotes' })).toBeInTheDocument();
+      expect(container.querySelector('[class*="slotLeft"]')).not.toBeNull(); // reactions appear on the right
+      rerender(<Seat {...base} mine seat={makeSeat(0)} onEmote={onEmote} emoteSide="left" />);
+      expect(container.querySelector('[class*="slotRight"]')).not.toBeNull();
+      rerender(<Seat {...base} seat={makeSeat(1)} onEmote={onEmote} />);
+      expect(screen.queryByRole('button', { name: 'Emotes' })).not.toBeInTheDocument();
+    });
+
+    it('sends the emote you pick', async () => {
+      const onEmote = vi.fn();
+      render(<Seat {...base} mine seat={makeSeat(0)} onEmote={onEmote} />);
+      await userEvent.click(screen.getByRole('button', { name: 'Emotes' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Shark' }));
+      expect(onEmote).toHaveBeenCalledExactlyOnceWith('shark');
     });
 
     it('leaves an ordinary emote unfrozen, without snow', () => {

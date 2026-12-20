@@ -76,7 +76,7 @@ export function armAudioUnlock(): () => void {
   return remove;
 }
 
-interface ToneOpts {
+export interface ToneOpts {
   type?: OscillatorType;
   vol?: number;
   to?: number;
@@ -127,13 +127,6 @@ const guard = (fn: () => void) => () => {
 };
 
 export const sounds = {
-  /** A soft pop when someone sends an emote. */
-  emote: guard(() => tone(520, 0, 0.09, { type: 'triangle', vol: 0.07, to: 780 })),
-  /** A few glassy notes for the freezing emotes. */
-  freeze: guard(() => {
-    [2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.07, 0.35, { vol: 0.045 }));
-    noise(0, 0.25, 7000, 0.04, 2);
-  }),
   /** Card slid across felt. */
   deal: guard(() => noise(0, 0.08, 2600, 0.11, 0.9)),
   /** Board card turned over. */
@@ -172,4 +165,17 @@ export const sounds = {
     tone(400, 0, 0.18, { vol: 0.1, to: 300 });
     noise(0.1, 0.08, 4000, 0.1, 3);
   }),
+};
+
+/**
+ * Building blocks for cues that belong to a feature (such as each emote's own sound). They follow the mute switch and
+ * the volume like every other cue.
+ */
+export const synth = {
+  tone: (freq: number, at: number, dur: number, opts?: ToneOpts): void => {
+    if (!muted) tone(freq, at, dur, opts);
+  },
+  noise: (at: number, dur: number, freq: number, vol?: number, q?: number): void => {
+    if (!muted) noise(at, dur, freq, vol, q);
+  },
 };

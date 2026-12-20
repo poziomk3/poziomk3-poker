@@ -15,3 +15,11 @@
   --slide-ms: 0.15s;
   --sx: 0;
 }
+/* Opens above the button, centred on it (for a button near the bottom of the screen). */
+.panel.up {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+}

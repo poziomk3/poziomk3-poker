@@ -59,12 +59,12 @@ describe('useTable', () => {
     act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 1, id: 'laugh' }));
     const first = result.current.emotes[1]!.key;
     act(() => void vi.advanceTimersByTime(EMOTE_SHOW_MS - 500));
-    act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 1, id: 'freeze' }));
-    expect(result.current.emotes[1]).toMatchObject({ id: 'freeze' });
+    act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 1, id: 'cold' }));
+    expect(result.current.emotes[1]).toMatchObject({ id: 'cold' });
     expect(result.current.emotes[1]!.key).not.toBe(first);
     // The first one's timer must not remove the second early.
     act(() => void vi.advanceTimersByTime(600));
-    expect(result.current.emotes[1]?.id).toBe('freeze');
+    expect(result.current.emotes[1]?.id).toBe('cold');
     act(() => void vi.advanceTimersByTime(EMOTE_SHOW_MS));
     expect(result.current.emotes).toEqual({});
   });

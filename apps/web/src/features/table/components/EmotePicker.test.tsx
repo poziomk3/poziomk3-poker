@@ -7,15 +7,15 @@ import { EmotePicker } from './EmotePicker';
 describe('EmotePicker', () => {
   it('offers every emote under its group, each with a name', () => {
     render(<EmotePicker onPick={vi.fn()} cooling={false} />);
-    for (const title of ['Reactions', 'Poker', 'Freezing']) expect(screen.getByText(title)).toBeInTheDocument();
+    for (const title of ['Reactions', 'Poker']) expect(screen.getByText(title)).toBeInTheDocument();
     for (const e of EMOTES) expect(screen.getByRole('button', { name: e.label })).toBeEnabled();
   });
 
   it('sends the one you pick', async () => {
     const onPick = vi.fn();
     render(<EmotePicker onPick={onPick} cooling={false} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Freeze!' }));
-    expect(onPick).toHaveBeenCalledExactlyOnceWith('freeze');
+    await userEvent.click(screen.getByRole('button', { name: 'Ice cold' }));
+    expect(onPick).toHaveBeenCalledExactlyOnceWith('cold');
   });
 
   it('waits while cooling down, and says so', async () => {

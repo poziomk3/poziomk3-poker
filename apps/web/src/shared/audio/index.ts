@@ -1,1 +1,1 @@
-export { armAudioUnlock, getVolume, isMuted, setMuted, setVolume, sounds, unlockAudio } from './sound';
+export { armAudioUnlock, getVolume, isMuted, setMuted, setVolume, sounds, synth, unlockAudio } from './sound';

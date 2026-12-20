@@ -20,6 +20,7 @@ vi.mock('@/shared/audio', () => ({
   setVolume: vi.fn(),
   armAudioUnlock: () => () => {},
   sounds: new Proxy({}, { get: () => vi.fn() }),
+  synth: { tone: vi.fn(), noise: vi.fn() },
 }));
 
 const google = { id: 'u1', name: 'Alice', kind: 'google' as const };

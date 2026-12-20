@@ -3,10 +3,12 @@ import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
-import { type ActiveEmote, isIce } from '../lib/emotes';
+import type { EmoteId } from '@poker/table';
+import { type ActiveEmote, frostsSeat } from '../lib/emotes';
 import { handInfo } from '../lib/handInfo';
 import { barScale } from '../lib/turnBar';
 import { EmoteBubble, Snowfall } from './EmoteBubble';
+import { EmoteButton } from './EmoteButton';
 import s from './Seat.module.css';
 
 interface Props {
@@ -27,6 +29,9 @@ interface Props {
   /** A reaction being shown, and which side of the avatar it appears on (towards the middle of the table). */
   emote?: ActiveEmote;
   emoteSide?: 'left' | 'right';
+  /** Your own seat only: lets you send an emote, from a button beside the plate. */
+  onEmote?: (id: EmoteId) => void;
+  emoteCooling?: boolean;
 }
 
 const LABEL: Record<string, string> = { fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise' };
@@ -71,10 +76,13 @@ export function Seat({
   below,
   emote,
   emoteSide = 'right',
+  onEmote,
+  emoteCooling = false,
 }: Props) {
   const la = seat.lastAction;
   const actionText = la ? actionLabel(la) : null;
-  const size = mine ? 'lg' : 'md';
+  // Everyone's cards are the same size as yours, so an opponent's hand is as easy to read.
+  const size = 'lg';
   const have =
     mine && showBadge && seat.cards && !seat.folded
       ? handInfo(
@@ -92,7 +100,7 @@ export function Seat({
         seat.folded && s.folded,
         mine && s.mine,
         winner > 0 && s.winner,
-        emote && isIce(emote.id) && s.frozen,
+        emote && frostsSeat(emote.id) && s.frozen,
         !(seat.inHand || seat.cards) && s.idle,
       )}
     >
@@ -118,7 +126,7 @@ export function Seat({
         })}
       </div>
       <div className={s.id}>
-        {emote && isIce(emote.id) && <Snowfall key={`snow-${emote.key}`} />}
+        {emote && frostsSeat(emote.id) && <Snowfall key={`snow-${emote.key}`} />}
         {emote && <EmoteBubble key={emote.key} emote={emote} side={emoteSide} />}
         <Avatar name={seat.name} size="lg" className={s.avatar}>
           {!seat.connected && (
@@ -128,6 +136,12 @@ export function Seat({
           )}
         </Avatar>
         <div className={s.plate}>
+          {mine && onEmote && (
+            // On the side away from where reactions appear, so the two never overlap.
+            <div className={cx(s.emoteSlot, emoteSide === 'right' ? s.slotLeft : s.slotRight)}>
+              <EmoteButton onPick={onEmote} cooling={emoteCooling} />
+            </div>
+          )}
           <div className={s.name} title={seat.name}>
             {seat.name}
           </div>

@@ -94,8 +94,6 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
           onClick: onReviewClick,
         }}
         onLeave={() => (send({ t: 'leave' }), navigate('/'))}
-        onEmote={sendEmote}
-        emoteCooling={cooling}
       />
 
       <div className={s.tableBody}>
@@ -103,7 +101,13 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
           <Lobby view={view} userName={user.name} isHost={isHost} send={send} link={link} />
         ) : (
           <>
-            <Felt view={view} emotes={emotes} onSit={(seat) => send({ t: 'join', name: user.name, seat })} />
+            <Felt
+              view={view}
+              emotes={emotes}
+              onEmote={sendEmote}
+              emoteCooling={cooling}
+              onSit={(seat) => send({ t: 'join', name: user.name, seat })}
+            />
             <Controls
               view={view}
               onAction={(action: Action) => send({ t: 'action', action })}

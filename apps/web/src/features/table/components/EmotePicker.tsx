@@ -1,5 +1,4 @@
 import { type EmoteId } from '@poker/table';
-import { cx } from '@/shared/lib';
 import { GROUPS, LOOKS, emotesIn } from '../lib/emotes';
 import s from './Emote.module.css';
 
@@ -14,7 +13,7 @@ export function EmotePicker({ onPick, cooling }: Props) {
   return (
     <div className={s.picker}>
       {GROUPS.map((group) => (
-        <section key={group.id} className={cx(group.id === 'ice' && s.ice)}>
+        <section key={group.id}>
           <h3 className={s.groupTitle}>{group.title}</h3>
           <div className={s.grid}>
             {emotesIn(group.id).map((e) => (

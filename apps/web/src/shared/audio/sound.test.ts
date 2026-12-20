@@ -99,3 +99,23 @@ describe('armAudioUnlock', () => {
     expect(audio.resumes).toBe(0);
   });
 });
+
+describe('synth', () => {
+  it('plays nothing while muted', async () => {
+    const created = vi.fn();
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          created();
+        }
+      },
+    );
+    const { synth, setMuted } = await load();
+    setMuted(true);
+    synth.tone(440, 0, 0.1);
+    synth.noise(0, 0.1, 1000);
+    expect(created).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+});
