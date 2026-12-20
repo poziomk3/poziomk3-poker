@@ -67,19 +67,39 @@
 .plate {
   position: relative;
   margin-top: -0.75em;
-  min-width: 6.2em;
-  max-width: 9em;
-  padding: 0.22em 0.9em 0.28em;
+  min-width: 7.6em;
+  max-width: 10.6em;
+  padding: 0.4em 1.1em 0.6em;
   text-align: center;
   background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%), linear-gradient(#27364a, #121c29);
   border: 0.1em solid rgba(160, 190, 225, 0.35);
-  border-radius: 1.4em;
+  border-radius: 0.6em;
   box-shadow:
     0 0.3em 0.8em rgba(0, 0, 0, 0.5),
     inset 0 0.08em 0 rgba(255, 255, 255, 0.12);
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
+}
+/* The turn timer: a thin bar inside the bottom edge of the plate. */
+.timer {
+  position: absolute;
+  left: 0.5em;
+  right: 0.5em;
+  bottom: 0.3em;
+  height: 0.3em;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 0.2em;
+}
+.timer-fill {
+  height: 100%;
+  background: #4cd37a;
+  border-radius: inherit;
+  transform-origin: left center;
+  animation:
+    timerdown linear forwards,
+    timercolor linear forwards;
 }
 .seat.mine .plate {
   border-color: rgba(95, 185, 133, 0.85);
@@ -94,7 +114,7 @@
   border-color: #ffe27a;
 }
 .name {
-  font-size: 0.9em;
+  font-size: 1em;
   font-weight: 600;
   line-height: 1.25;
   color: #cfdae8;
@@ -107,6 +127,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.4em;
+  font-size: 1.08em;
   color: #ffe9a8;
   font-weight: 800;
   line-height: 1.25;
@@ -123,30 +144,6 @@
   box-shadow:
     0 0 0 0.12em rgba(0, 0, 0, 0.35),
     inset 0 0 0 0.14em rgba(255, 255, 255, 0.45);
-}
-.ring {
-  position: absolute;
-  inset: -0.35em;
-  width: calc(100% + 0.7em);
-  height: calc(100% + 0.7em);
-}
-/* Thick enough to read at a glance; it stays inside the svg (radius 18 + half of 4.6 is under 20). */
-.ring path {
-  fill: none;
-  stroke-width: 4.6;
-}
-.ring .track {
-  stroke: rgba(255, 255, 255, 0.12);
-}
-.ring .progress {
-  stroke: #4cd37a;
-  /* Flat ends: a round cap keeps a dot drawn for the last second or two after the time has run out. */
-  stroke-linecap: butt;
-  stroke-dasharray: 100;
-  animation:
-    ringdown linear forwards,
-    ringcolor linear forwards;
-  animation-duration: inherit;
 }
 .offline {
   position: absolute;
@@ -220,20 +217,20 @@
 .badge ~ .handname {
   bottom: calc(100% + 4.2em);
 }
-@keyframes ringdown {
+@keyframes timerdown {
   to {
-    stroke-dashoffset: -100;
+    transform: scaleX(0);
   }
 }
-@keyframes ringcolor {
+@keyframes timercolor {
   0% {
-    stroke: #4cd37a;
+    background: #4cd37a;
   }
   60% {
-    stroke: #ffd24a;
+    background: #ffd24a;
   }
   100% {
-    stroke: #ff4d4d;
+    background: #ff4d4d;
   }
 }
 @keyframes badgein {
@@ -305,8 +302,7 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .plate {
-    min-width: 7.4em;
-    padding-right: 0.8em;
+    min-width: 7.6em;
   }
 }
 /* Your own cards are taller, so the labels sit a little higher. */

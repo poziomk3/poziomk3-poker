@@ -89,23 +89,36 @@ describe('Seat', () => {
 
   describe('turn timer', () => {
     afterEach(() => vi.useRealTimers());
-    const progress = (c: HTMLElement) => c.querySelector('path[class*="progress"]') as SVGPathElement | null;
+    const fill = (c: HTMLElement) => c.querySelector('[class*="timerFill"]') as HTMLElement | null;
 
-    it('runs the ring for exactly the time left, once, however often the seat re-renders', () => {
+    it("shows no timer when it is not the seat's turn", () => {
+      render(<Seat {...base} seat={makeSeat(1)} />);
+      expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    });
+
+    it('puts the timer bar inside the name plate, not around the avatar', () => {
+      const timer = { deadline: Date.now() + 10_000, totalMs: 10_000 };
+      const { container } = render(<Seat {...base} active seat={makeSeat(1)} timer={timer} />);
+      const bar = screen.getByRole('timer');
+      expect(bar.closest('[class*="plate"]')).not.toBeNull();
+      expect(container.querySelector('svg')).toBeNull();
+    });
+
+    it('runs the bar for exactly the time left, once, however often the seat re-renders', () => {
       vi.useFakeTimers();
       vi.setSystemTime(1_000_000);
       const timer = { deadline: 1_000_000 + 10_000, totalMs: 10_000 };
       const { container, rerender } = render(<Seat {...base} active seat={makeSeat(1)} timer={timer} />);
-      expect(progress(container)?.style.animationDuration).toBe('10000ms');
+      expect(fill(container)?.style.animationDuration).toBe('10000ms');
 
       // Four seconds later the table re-renders (the countdown ticks twice a second). The animation is
-      // already running with its original length, so changing it would make the ring finish too early.
+      // already running with its original length, so changing it would make the bar empty too early.
       vi.setSystemTime(1_004_000);
       rerender(<Seat {...base} active seat={makeSeat(1)} timer={{ ...timer }} />);
-      expect(progress(container)?.style.animationDuration).toBe('10000ms');
+      expect(fill(container)?.style.animationDuration).toBe('10000ms');
     });
 
-    it('starts a new ring, with the time left, for a new deadline', () => {
+    it('starts a new bar, full, for a new deadline', () => {
       vi.useFakeTimers();
       vi.setSystemTime(1_000_000);
       const { container, rerender } = render(
@@ -113,7 +126,8 @@ describe('Seat', () => {
       );
       vi.setSystemTime(1_020_000);
       rerender(<Seat {...base} active seat={makeSeat(1)} timer={{ deadline: 1_030_000, totalMs: 10_000 }} />);
-      expect(progress(container)?.style.animationDuration).toBe('10000ms');
+      expect(fill(container)?.style.animationDuration).toBe('10000ms');
+      expect(fill(container)?.style.transform).toBe('scaleX(1)');
     });
 
     it('joins a turn already under way with only the time that is left', () => {
@@ -122,8 +136,8 @@ describe('Seat', () => {
       const { container } = render(
         <Seat {...base} active seat={makeSeat(1)} timer={{ deadline: 1_003_000, totalMs: 10_000 }} />,
       );
-      expect(progress(container)?.style.animationDuration).toBe('3000ms');
-      expect(progress(container)?.style.strokeDashoffset).toBe('-70');
+      expect(fill(container)?.style.animationDuration).toBe('3000ms');
+      expect(fill(container)?.style.transform).toBe('scaleX(0.3)');
     });
   });
 });

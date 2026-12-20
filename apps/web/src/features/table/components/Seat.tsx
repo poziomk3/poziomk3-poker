@@ -4,7 +4,7 @@ import type { SeatView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
 import { handInfo } from '../lib/handInfo';
-import { ringArc, ringOffset } from '../lib/ring';
+import { barScale } from '../lib/turnBar';
 import s from './Seat.module.css';
 
 interface Props {
@@ -33,27 +33,19 @@ function actionLabel(la: NonNullable<SeatView['lastAction']>): string {
   return LABEL[la.action] ?? la.action;
 }
 
-const ARC = ringArc();
-
-/** The turn timer: an arc around the avatar that shrinks clockwise and is gone exactly when the time is. */
-function TurnRing({ timer }: { timer: NonNullable<Props['timer']> }) {
+/** The turn timer: a bar along the bottom of the name plate that empties exactly when the time is up. */
+function TurnBar({ timer }: { timer: NonNullable<Props['timer']> }) {
   // Worked out once per deadline. The seat re-renders twice a second for the countdown, and a different
-  // duration on a running animation changes its progress, so the ring would finish long before the time is up.
+  // duration on a running animation changes its progress, so the bar would empty long before the time is up.
   const remaining = useMemo(() => Math.max(0, timer.deadline - Date.now()), [timer.deadline]);
   return (
-    <svg className={s.ring} viewBox="0 0 40 40">
-      <path className={s.track} d={ARC.d} pathLength={100} />
-      <path
+    <div className={s.timer} role="timer" aria-label="Time left to act">
+      <div
         key={timer.deadline}
-        className={s.progress}
-        d={ARC.d}
-        pathLength={100}
-        style={{
-          animationDuration: `${remaining}ms`,
-          strokeDashoffset: ringOffset(remaining, timer.totalMs),
-        }}
+        className={s.timerFill}
+        style={{ animationDuration: `${remaining}ms`, transform: `scaleX(${barScale(remaining, timer.totalMs)})` }}
       />
-    </svg>
+    </div>
   );
 }
 
@@ -104,7 +96,6 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
       </div>
       <div className={s.id}>
         <Avatar name={seat.name} size="lg" className={s.avatar}>
-          {timer && <TurnRing timer={timer} />}
           {!seat.connected && (
             <span className={s.offline} title="Disconnected">
               !
@@ -116,6 +107,7 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
             {seat.name}
           </div>
           <div className={s.stack}>{seat.allIn ? 'ALL-IN' : seat.stack.toLocaleString()}</div>
+          {timer && <TurnBar timer={timer} />}
           {have && (
             <div className={cx(s.have, s[`tier${have.tier}`])} key={have.text} title="Your current hand">
               {have.text}
