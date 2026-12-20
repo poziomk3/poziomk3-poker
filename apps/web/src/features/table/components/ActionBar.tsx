@@ -22,9 +22,10 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
   const pct = span > 0 ? ((raiseTo - legal.minRaiseTo) / span) * 100 : 100;
   return (
     <div className={s.controls}>
+      <b className={s.title}>Your turn</b>
       {legal.canRaise && (
         <div className={s.sizing}>
-          <div className={s.presets}>
+          <div className={s.presets} style={{ ['--cols' as string]: presets.length }}>
             {presets.map((p) => (
               <button key={p.label} className={cx(s.chipbtn, raiseTo === p.to && s.on)} onClick={() => onRaiseTo(p.to)}>
                 {p.label}
@@ -33,11 +34,16 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
             ))}
           </div>
           <div className={s.slider}>
-            <button className={s.step} onClick={() => onRaiseTo(Math.max(legal.minRaiseTo, raiseTo - bb))}>
+            <button
+              className={s.step}
+              aria-label="Smaller"
+              onClick={() => onRaiseTo(Math.max(legal.minRaiseTo, raiseTo - bb))}
+            >
               −
             </button>
             <input
               type="range"
+              aria-label="Bet size"
               min={legal.minRaiseTo}
               max={legal.maxRaiseTo}
               step={1}
@@ -45,12 +51,17 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
               style={{ ['--pct' as string]: `${pct}%` }}
               onChange={(e) => onRaiseTo(Number(e.target.value))}
             />
-            <button className={s.step} onClick={() => onRaiseTo(Math.min(legal.maxRaiseTo, raiseTo + bb))}>
+            <button
+              className={s.step}
+              aria-label="Larger"
+              onClick={() => onRaiseTo(Math.min(legal.maxRaiseTo, raiseTo + bb))}
+            >
               +
             </button>
             <input
               className={s.amount}
               type="number"
+              aria-label="Amount"
               min={legal.minRaiseTo}
               max={legal.maxRaiseTo}
               value={raiseTo}

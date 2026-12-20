@@ -57,21 +57,33 @@ describe('Seat', () => {
 
   it('tells you what you currently hold, but never describes someone else', () => {
     const { rerender } = render(<Seat {...base} mine seat={makeSeat(0, { cards: ['Ks', 'Kd'] })} />);
-    expect(screen.getByText('Pocket Kings')).toBeInTheDocument();
+    expect(screen.getByText('Pair')).toBeInTheDocument();
     rerender(<Seat {...base} mine={false} seat={makeSeat(1, { cards: ['Ks', 'Kd'] })} />);
-    expect(screen.queryByText('Pocket Kings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pair')).not.toBeInTheDocument();
   });
 
   it('stops describing your hand once you fold or the hand is over', () => {
     const { rerender } = render(<Seat {...base} mine seat={makeSeat(0, { cards: ['Ks', 'Kd'], folded: true })} />);
-    expect(screen.queryByText('Pocket Kings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pair')).not.toBeInTheDocument();
     rerender(<Seat {...base} mine showBadge={false} seat={makeSeat(0, { cards: ['Ks', 'Kd'] })} />);
-    expect(screen.queryByText('Pocket Kings')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pair')).not.toBeInTheDocument();
   });
 
   it('flags a disconnected player and shows a made hand name at showdown', () => {
     render(<Seat {...base} seat={makeSeat(1, { connected: false, handName: 'Flush' })} />);
     expect(screen.getByTitle('Disconnected')).toBeInTheDocument();
     expect(screen.getByText('Flush')).toBeInTheDocument();
+  });
+
+  it('holds the cards below the name for seats in the top half of the table', () => {
+    const { container, rerender } = render(<Seat {...base} seat={makeSeat(1)} />);
+    expect(container.firstElementChild).not.toHaveClass('below');
+    rerender(<Seat {...base} below seat={makeSeat(1)} />);
+    expect(container.firstElementChild).toHaveClass('below');
+  });
+
+  it('shows the initial of a player without a picture', () => {
+    render(<Seat {...base} seat={makeSeat(1)} />);
+    expect(screen.getByText('B')).toBeInTheDocument();
   });
 });

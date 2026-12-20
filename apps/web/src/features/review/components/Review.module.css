@@ -1,5 +1,5 @@
 .review {
-  --sx: 30px;
+  --sx: -30px;
 }
 .rv-top {
   display: flex;

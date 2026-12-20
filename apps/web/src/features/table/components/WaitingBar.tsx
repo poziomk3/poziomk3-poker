@@ -31,6 +31,7 @@ function hint(view: TableView, me: SeatView | null, preFold: boolean): string {
 export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canShow, canRebuy, onShow, onRebuy }: Props) {
   return (
     <div className={cx(s.controls, s.idle)}>
+      <span className={s.hint}>{hint(view, me, preFold)}</span>
       {waiting && (
         <Button
           variant="pre"
@@ -64,7 +65,6 @@ export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canSho
           Refill to {view.settings.startingStack.toLocaleString()}
         </Button>
       )}
-      <span className={s.hint}>{hint(view, me, preFold)}</span>
     </div>
   );
 }

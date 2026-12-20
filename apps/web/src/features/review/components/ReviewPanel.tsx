@@ -18,6 +18,7 @@ export function ReviewPanel({ number, review, onClose, onDisable }: Props) {
   return (
     <Drawer
       title={`Hand #${number} review`}
+      side="left"
       className={s.review}
       onClose={onClose}
       actions={

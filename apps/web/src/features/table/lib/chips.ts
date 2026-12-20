@@ -18,16 +18,27 @@ export interface ChipColumn {
   count: number;
 }
 
+export interface PileLimits {
+  /** Most columns (denominations) to draw. */
+  columns: number;
+  /** Most chips in one column. */
+  perColumn: number;
+}
+
+const SMALL: PileLimits = { columns: 4, perColumn: 8 };
+/** The pot in the middle is drawn bigger, so you can see at a glance how much is in. */
+export const POT_PILE: PileLimits = { columns: 6, perColumn: 12 };
+
 /** Greedy chip breakdown, capped so huge pots still render as a tidy pile. */
-export function breakdown(amount: number): ChipColumn[] {
+export function breakdown(amount: number, limits: PileLimits = SMALL): ChipColumn[] {
   const out: ChipColumn[] = [];
   let rest = Math.max(0, Math.floor(amount));
   for (const d of DENOMS) {
     const count = Math.floor(rest / d.v);
     if (count > 0) {
-      out.push({ ...d, count: Math.min(count, 8) });
+      out.push({ ...d, count: Math.min(count, limits.perColumn) });
       rest -= count * d.v;
     }
   }
-  return out.slice(0, 4);
+  return out.slice(0, limits.columns);
 }

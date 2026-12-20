@@ -1,7 +1,7 @@
 import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
-import { avatarColor, cx } from '@/shared/lib';
-import { PlayingCard } from '@/shared/ui';
+import { cx } from '@/shared/lib';
+import { Avatar, PlayingCard } from '@/shared/ui';
 import { handInfo } from '../lib/handInfo';
 import s from './Seat.module.css';
 
@@ -18,6 +18,8 @@ interface Props {
   showBadge: boolean;
   /** Deadline and total length of the turn timer; null when it is not this seat's turn. */
   timer: { deadline: number; totalMs: number } | null;
+  /** Hold the cards below the name instead of above it (seats in the top half of the table). */
+  below?: boolean;
 }
 
 const LABEL: Record<string, string> = { fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise' };
@@ -50,7 +52,7 @@ function TurnRing({ timer }: { timer: NonNullable<Props['timer']> }) {
   );
 }
 
-export function Seat({ seat, handNumber, active, mine, winner, board, showBadge, timer }: Props) {
+export function Seat({ seat, handNumber, active, mine, winner, board, showBadge, timer, below }: Props) {
   const la = seat.lastAction;
   const actionText = la ? actionLabel(la) : null;
   const size = mine ? 'lg' : 'md';
@@ -66,6 +68,7 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
     <div
       className={cx(
         s.seat,
+        below && s.below,
         active && s.active,
         seat.folded && s.folded,
         mine && s.mine,
@@ -94,31 +97,30 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
           ) : null;
         })}
       </div>
-      <div className={s.plate}>
-        <div className={s.avatar} style={{ background: avatarColor(seat.name) }}>
-          {seat.name.slice(0, 1).toUpperCase()}
+      <div className={s.id}>
+        <Avatar name={seat.name} size="lg" className={s.avatar}>
           {timer && <TurnRing timer={timer} />}
           {!seat.connected && (
             <span className={s.offline} title="Disconnected">
               !
             </span>
           )}
-        </div>
-        <div className={s.info}>
+        </Avatar>
+        <div className={s.plate}>
           <div className={s.name} title={seat.name}>
             {seat.name}
           </div>
           <div className={s.stack}>{seat.allIn ? 'ALL-IN' : seat.stack.toLocaleString()}</div>
+          {have && (
+            <div className={cx(s.have, s[`tier${have.tier}`])} key={have.text} title="Your current hand">
+              {have.text}
+            </div>
+          )}
         </div>
       </div>
       {la && actionText && (showBadge || la.action === 'fold') && (
         <div className={cx(s.badge, s[la.action], la.allIn && s.allin)} key={actionText}>
           {actionText}
-        </div>
-      )}
-      {have && (
-        <div className={cx(s.youhave, s[`tier${have.tier}`])} key={have.text} title="Your current hand">
-          {have.text}
         </div>
       )}
       {seat.handName && <div className={s.handname}>{seat.handName}</div>}

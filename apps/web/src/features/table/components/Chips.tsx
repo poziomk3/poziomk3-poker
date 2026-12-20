@@ -1,17 +1,17 @@
-import { breakdown } from '../lib/chips';
+import { POT_PILE, breakdown } from '../lib/chips';
 import s from './Chips.module.css';
 
 function Chip({ color }: { color: string }) {
   return <i className={s.chip} style={{ ['--chip' as string]: color }} />;
 }
 
-/** A pile of chips worth `amount`, with an optional amount label. */
-export function ChipStack({ amount, label = true }: { amount: number; label?: boolean }) {
+/** A pile of chips worth `amount`, with an optional amount label. `pot` draws the larger pile for the middle. */
+export function ChipStack({ amount, label = true, pot }: { amount: number; label?: boolean; pot?: boolean }) {
   if (amount <= 0) return null;
   return (
     <div className={s.chipstack}>
       <div className={s.columns}>
-        {breakdown(amount).map((col) => (
+        {breakdown(amount, pot ? POT_PILE : undefined).map((col) => (
           <div className={s.column} key={col.v}>
             {Array.from({ length: col.count }, (_, i) => (
               <Chip key={i} color={col.c} />

@@ -1,3 +1,5 @@
+/* A seat sits on the rail: a large avatar, the name and stack on a plate tucked under it, and the cards on the
+   table side of the avatar (above it, or below it for seats in the top half). */
 .seat {
   position: relative;
   display: flex;
@@ -14,36 +16,65 @@
 .seat.idle {
   opacity: 0.75;
 }
+/* The cards are out of the flow, so the seat is exactly the avatar and its plate and can be placed by the avatar.
+   They tuck behind the avatar, above it (below it for seats in the top half). */
 .hole {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 1.3em);
+  transform: translateX(-50%);
   display: flex;
   gap: 0.15em;
-  height: 3.4em;
   align-items: flex-end;
-  margin-bottom: -1.1em;
   z-index: 1;
 }
+.seat.below .hole {
+  bottom: auto;
+  top: calc(100% - 1.3em);
+  align-items: flex-start;
+}
 .seat.mine .hole {
-  height: 4.7em;
-  margin-bottom: -1.5em;
+  bottom: calc(100% - 1.7em);
 }
 .hole > :first-child {
-  transform: rotate(-6deg);
+  rotate: -6deg;
 }
 .hole > :last-child {
-  transform: rotate(6deg);
+  rotate: 6deg;
 }
-.plate {
+.id {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.6em;
-  background: linear-gradient(#1c2836, #0f1620);
-  border: 0.14em solid #3a4b60;
-  border-radius: 3em;
-  padding: 0.35em 1.1em 0.35em 0.35em;
-  min-width: 8.6em;
-  box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.5);
+}
+.seat.mine .avatar {
+  font-size: 1.12em;
+  border-color: #5fb985;
+}
+.seat.active .avatar {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 0.12em rgba(240, 180, 41, 0.55),
+    0 0 1.6em rgba(240, 180, 41, 0.75),
+    0 0.35em 0.9em rgba(0, 0, 0, 0.55);
+}
+.seat.winner .avatar {
+  border-color: #ffe27a;
+  animation: winglow 1s ease-in-out infinite alternate;
+}
+.plate {
+  position: relative;
+  margin-top: -1.15em;
+  min-width: 6.8em;
+  max-width: 9em;
+  padding: 0.28em 0.9em 0.32em;
+  text-align: center;
+  background: linear-gradient(#1f2c3d, #0f1620);
+  border: 0.13em solid #3a4b60;
+  border-radius: 0.9em;
+  box-shadow: 0 0.35em 0.9em rgba(0, 0, 0, 0.55);
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
@@ -53,24 +84,22 @@
 }
 .seat.active .plate {
   border-color: var(--gold);
-  box-shadow:
-    0 0 1.2em rgba(240, 180, 41, 0.7),
-    0 0.4em 1em rgba(0, 0, 0, 0.5);
 }
 .seat.winner .plate {
   border-color: #ffe27a;
-  animation: winglow 1s ease-in-out infinite alternate;
 }
-.avatar {
-  position: relative;
-  width: 3.1em;
-  height: 3.1em;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 1.15em;
-  flex: none;
+.name {
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stack {
+  color: #9de6b8;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 .ring {
   position: absolute;
@@ -107,24 +136,9 @@
   display: grid;
   place-items: center;
 }
-.info {
-  min-width: 0;
-}
-.name {
-  font-weight: 700;
-  max-width: 7em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.stack {
-  color: #9de6b8;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 .badge {
   position: absolute;
-  top: calc(100% + 0.25em);
+  bottom: calc(100% + 2.6em);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -157,7 +171,7 @@
 }
 .handname {
   position: absolute;
-  top: calc(100% + 0.3em);
+  bottom: calc(100% + 2.6em);
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -180,7 +194,7 @@
   z-index: 7;
 }
 .badge ~ .handname {
-  top: calc(100% + 1.7em);
+  bottom: calc(100% + 4.2em);
 }
 @keyframes ringdown {
   to {
@@ -229,40 +243,32 @@
     filter: brightness(1.35);
   }
 }
-.youhave {
-  position: absolute;
-  left: calc(100% + 0.6em);
-  top: -2.6em;
+/* Your current hand, a quiet line under your stack; it only gets louder as the hand gets stronger. */
+.have {
+  margin-top: 0.1em;
+  padding-top: 0.15em;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
-  font-weight: 800;
-  font-size: 1.05em;
-  padding: 0.25em 0.85em;
-  border-radius: 2em;
-  z-index: 6;
-  background: #ffffff24;
-  color: #e9f0f8;
-  border: 1px solid #ffffff33;
-  animation: youin 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3);
-  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #aab8c8;
+  animation: youin 0.3s ease-out;
 }
-.youhave.tier2 {
-  background: #2f7fd140;
-  color: #a9d6ff;
-  border-color: #5aa2ff88;
+.have.tier2 {
+  color: #9ccaff;
 }
-.youhave.tier3 {
-  background: #f0b42938;
+.have.tier3 {
   color: #ffd36b;
-  border-color: var(--gold);
 }
-.youhave.tier4 {
-  background: linear-gradient(#ffe27a, #f0b429);
-  color: #2a1b00;
-  border-color: #fff3c4;
+.have.tier4 {
+  color: #ffe27a;
+  font-weight: 800;
   animation:
-    youin 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    youin 0.3s ease-out,
     pulse 1.6s ease-in-out 0.3s infinite alternate;
-  box-shadow: 0 0 1.2em rgba(255, 210, 74, 0.8);
 }
 @keyframes youin {
   from {
@@ -275,7 +281,22 @@
     min-width: 7.4em;
     padding-right: 0.8em;
   }
-  .name {
-    max-width: 5em;
-  }
+}
+/* Your own cards are taller, so the labels sit a little higher. */
+.seat.mine .badge,
+.seat.mine .handname {
+  bottom: calc(100% + 3.9em);
+}
+.seat.mine .badge ~ .handname {
+  bottom: calc(100% + 5.5em);
+}
+/* Seats in the top half have their cards below, so the labels go below the cards. */
+.seat.below .badge,
+.seat.below .handname {
+  bottom: auto;
+  top: calc(100% + 2.7em);
+}
+.seat.below .badge ~ .handname {
+  bottom: auto;
+  top: calc(100% + 4.2em);
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { TableView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { PlayingCard } from '@/shared/ui';
-import { POT_POS, betPos, dealerPos, seatPos } from '../lib/layout';
+import { POT_POS, betPos, cardsBelow, dealerPos, seatPos } from '../lib/layout';
 import { useNow } from '../hooks/useTable';
 import { ChipStack } from './Chips';
 import { Seat } from './Seat';
@@ -34,8 +34,6 @@ export function Felt({ view, onSit }: Props) {
 
   const winnerSeat = showResult ? [...wins.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] : undefined;
   const sweepTo = winnerSeat !== undefined ? seatPos(winnerSeat, anchor, n) : POT_POS;
-  const bets = view.seats.reduce((sum, x) => sum + (x?.bet ?? 0), 0);
-  const collected = Math.max(0, view.pot - bets);
   const potValue = showResult ? (swept ? 0 : view.result!.payouts.reduce((t, p) => t + p.amount, 0)) : view.pot;
   const button = view.seats.findIndex((x) => x?.isButton);
   const dealer = button === -1 ? null : dealerPos(button, anchor, n);
@@ -43,7 +41,8 @@ export function Felt({ view, onSit }: Props) {
   return (
     <div className={s.feltWrap}>
       <div className={s.felt}>
-        <div className={s.rail} />
+        <div className={s.cloth} />
+        <div className={s.piping} />
         <div className={s.logo} role="img" aria-label="p3poker" />
 
         <div className={s.potArea} style={{ left: `${POT_POS.x}%`, top: `${POT_POS.y}%` }}>
@@ -58,9 +57,14 @@ export function Felt({ view, onSit }: Props) {
               <ChipStack amount={potValue} />
             </div>
           ) : (
-            collected > 0 && <ChipStack amount={collected} label={false} />
+            !showResult &&
+            view.pot > 0 && (
+              <>
+                <div className={s.potLabel}>Pot {view.pot.toLocaleString()}</div>
+                <ChipStack amount={view.pot} label={false} pot />
+              </>
+            )
           )}
-          {!showResult && view.pot > 0 && <div className={s.potLabel}>Pot {view.pot.toLocaleString()}</div>}
         </div>
 
         <div className={s.board}>
@@ -133,6 +137,7 @@ export function Felt({ view, onSit }: Props) {
                     winner={wins.get(i) ?? 0}
                     board={view.board}
                     showBadge={!showResult}
+                    below={cardsBelow(p)}
                     timer={
                       view.toAct === i && view.deadline
                         ? { deadline: view.deadline, totalMs: view.settings.turnSeconds * 1000 }

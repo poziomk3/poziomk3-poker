@@ -40,6 +40,16 @@ describe('Controls on your turn', () => {
     expect(onAction).toHaveBeenCalledWith({ type: 'raise', to: 60 });
   });
 
+  it('shows every opening size, including 3x, when you open from the small blind', () => {
+    // 10 posted, 20 to call: a pot-sized raise is 60, which is also 3x. Both sizes mean the same amount.
+    const view = myTurn(makeLegal({ callAmount: 10 }), 20);
+    view.seats[0] = makeSeat(0, { cards: ['As', 'Kd'], bet: 10 });
+    setup(view);
+    for (const label of ['2x', '2.5x', '3x', '4x', 'All-in']) {
+      expect(screen.getByRole('button', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
+    }
+  });
+
   it('calls the first bet a bet and a maximum raise all-in', async () => {
     setup(myTurn(makeLegal({ canCheck: true, callAmount: 0, minRaiseTo: 20 }), 0));
     expect(screen.getByRole('button', { name: /^Bet 20/ })).toBeInTheDocument();

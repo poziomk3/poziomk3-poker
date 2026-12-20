@@ -4,27 +4,59 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 3vw 10px;
+  /* Room for the seats that sit half outside the table. */
+  /* The bottom leaves room for your seat and for the action panel in the corner, so the panel never covers the felt. */
+  padding: 46px 3vw 198px;
   container-type: size;
+  background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(47, 170, 95, 0.1), transparent 70%);
 }
+/* The padded rail. The cloth sits inside it, and seats are placed along its middle. */
 .felt {
   --w: min(100cqw, 185cqh);
+  --rail: 1.5em;
   position: relative;
   width: var(--w);
   aspect-ratio: 1.85 / 1;
-  font-size: clamp(8px, calc(var(--w) / 66), 17px);
-  background: radial-gradient(ellipse at 50% 42%, #1b8058 0%, var(--felt) 55%, #0b3d28 100%);
-  border: 0.9em solid #3a2616;
+  font-size: clamp(8px, calc(var(--w) / 66), 24px);
   border-radius: 50% / 50%;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.22), transparent 42%),
+    linear-gradient(#6a4528, #3f2815 45%, #26160a);
   box-shadow:
-    0 0 0 0.18em #7a5530,
-    0 2.2em 4em rgba(0, 0, 0, 0.65),
-    inset 0 0 6em rgba(0, 0, 0, 0.5);
+    0 0 0 0.14em #a67c44,
+    0 0 0 0.3em #2a1a0c,
+    0 2.4em 4.5em rgba(0, 0, 0, 0.75),
+    inset 0 0.18em 0.35em rgba(255, 255, 255, 0.28),
+    inset 0 -0.4em 0.8em rgba(0, 0, 0, 0.6);
 }
-.rail {
+.cloth {
   position: absolute;
-  inset: 4%;
-  border: 0.14em solid rgba(255, 255, 255, 0.09);
+  inset: var(--rail);
+  border-radius: 50% / 50%;
+  background:
+    radial-gradient(ellipse at 50% 36%, rgba(255, 255, 255, 0.13), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, #1e8d62 0%, #157049 46%, #0d4d33 82%, #093a27 100%);
+  box-shadow:
+    inset 0 0 0 0.14em rgba(0, 0, 0, 0.55),
+    inset 0 0.6em 1.6em rgba(0, 0, 0, 0.5),
+    inset 0 -0.3em 1em rgba(255, 255, 255, 0.06),
+    inset 0 0 9em rgba(0, 0, 0, 0.42);
+  overflow: hidden;
+}
+/* Woven texture, so the cloth does not look like a flat gradient. */
+.cloth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* The thin gold betting line printed on the cloth. */
+.piping {
+  position: absolute;
+  inset: calc(var(--rail) + 3.2%);
+  border: 0.12em solid rgba(240, 180, 41, 0.3);
   border-radius: 50% / 50%;
   pointer-events: none;
 }
@@ -36,14 +68,14 @@
   width: 19em;
   aspect-ratio: 243 / 67;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   -webkit-mask: url(/brand/p3poker-logo.svg) center / contain no-repeat;
   mask: url(/brand/p3poker-logo.svg) center / contain no-repeat;
 }
 .board {
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: 58.5%;
   transform: translate(-50%, -50%);
   display: flex;
   gap: 0.55em;
@@ -59,9 +91,10 @@
 }
 .pot-label {
   font-weight: 700;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(240, 180, 41, 0.35);
   border-radius: 1em;
-  padding: 0.1em 0.8em;
+  padding: 0.1em 0.9em;
   font-size: 1.1em;
 }
 .pot-fly {
@@ -94,7 +127,8 @@
 }
 .seat-slot {
   position: absolute;
-  transform: translate(-50%, -50%);
+  /* The seat starts with its avatar, so lifting it by half an avatar puts the avatar on the rail. */
+  transform: translate(-50%, -2.3em);
   z-index: 5;
 }
 .sit {
@@ -113,10 +147,10 @@
   transform: scale(1.06);
 }
 .empty-seat {
-  width: 6em;
-  height: 2.2em;
-  border-radius: 2em;
-  border: 1.5px dashed rgba(255, 255, 255, 0.12);
+  width: 4em;
+  height: 4em;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
 }
 .dealer-btn {
   position: absolute;
@@ -180,9 +214,12 @@
 @media (max-aspect-ratio: 1/1) {
   .felt {
     --w: min(100cqw, 62cqh);
+    --rail: 1.1em;
     aspect-ratio: 0.62 / 1;
     font-size: clamp(7px, calc(var(--w) / 35), 14px);
-    border-width: 0.7em;
+  }
+  .felt-wrap {
+    padding: 40px 6vw 80px;
   }
   .logo {
     display: none;
