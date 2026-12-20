@@ -4,6 +4,9 @@ on:
   push:
     branches: [master, main]
   pull_request:
+  # Weekly, so a newly published advisory shows up even when nobody pushes.
+  schedule:
+    - cron: '0 6 * * 1'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -11,6 +14,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,8 +24,28 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build -w @poker/web
+
+  # Known vulnerabilities in dependencies. Reported as its own check; it does not block deploys, so a freshly
+  # published advisory with no fix yet cannot stop an unrelated release. Dependabot opens the fixing PRs.
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # What ships to users: any severity fails.
+      - run: npm run audit:prod
+      # Build and test tooling: high and critical fail.
+      - run: npm run audit:all
 
   deploy:
     needs: test
