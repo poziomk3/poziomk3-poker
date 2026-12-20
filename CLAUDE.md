@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Early implementation. Build order: tables -> post-hand review -> trainer. Stack (see `docs/technologies.md`): TypeScript, npm workspaces, Vite + React SPA as Workers static assets, Hono Worker, one Durable Object per table, D1, GitHub Actions CI/CD. All on Cloudflare's free plan; keep the Worker bundle under 3 MiB compressed. Planning docs live in `docs/` (`requirements/` split by trainer/tables/accounts); keep them in sync with decisions.
 
 Commands (run from repo root):
+- `npm run dev` - Worker (:8787) + Vite (:5173) together for local play; open http://localhost:5173 and fake a Google login at `/api/dev/login?name=Alice` (see README)
 - `npm install` - install all workspaces; `npm test` - Vitest in every package; `npm run typecheck` - tsc everywhere
 - single test: `npx vitest run test/hand.test.ts -t "name"` inside `packages/engine` or `packages/table`
 - local Worker: put `SESSION_SECRET` and `DEV_LOGIN=1` in `apps/worker/.dev.vars` (see `.dev.vars.example`), run `npm run dev -w @poker/worker`, then `BASE=http://127.0.0.1:8787 npm run smoke -w @poker/worker` for an end-to-end WebSocket check. `GET /api/dev/login?name=X` fakes a Google login locally only.

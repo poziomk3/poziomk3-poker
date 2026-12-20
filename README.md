@@ -9,8 +9,21 @@ Target: free or near-free hosting.
 
 ## Status
 
-Early planning. No code yet. See [docs/](docs/README.md) for requirements, technology choices and deployment notes.
+Friend tables work end to end: Google login or guest, host-set rules, live play, a private post-hand review and hand history. The GTO trainer is not started. See [docs/](docs/README.md) for requirements, technology choices, deployment and the brand brief.
 
-## Getting started
+## Run it locally
 
-Not available yet; setup and run instructions will be added once the stack is chosen.
+Needs Node 20+.
+
+```
+npm install
+npm run dev
+```
+
+`npm run dev` starts the Worker (wrangler, port 8787) and the web app (Vite, port 5173) together and creates `apps/worker/.dev.vars` with a random secret on first run. Stop both with Ctrl+C.
+
+1. Open http://localhost:5173. Edits under `apps/web` reload instantly.
+2. Creating a table needs a Google login. Locally, http://localhost:5173/api/dev/login?name=Alice fakes one (works only because `DEV_LOGIN=1` is in `.dev.vars`; never set it in production).
+3. For more players, open the table link in a private window or another browser and join as a guest. Each browser is its own player.
+
+Other commands: `npm test`, `npm run typecheck`, `npm run build -w @poker/web`.

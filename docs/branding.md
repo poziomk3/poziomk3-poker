@@ -155,6 +155,10 @@ Do not
 
 ## 9. Hand-off
 
+**Done (2026-12-20):** the logo, icon and card back are in `apps/web/public/brand/` (`p3poker-logo.svg`, `p3poker-icon.svg`, `p3poker-card-back.svg`) and wired into the top bar, felt watermark, favicon, apple-touch icon and every face-down card. Still open: the link-preview image and tags (they need the final public domain), and a one-colour mark.
+
+Original hand-off plan, kept for reference:
+
 Put finished files in `apps/web/public/brand/` (I will create it when the first file arrives), SVG preferred, with a short note on fonts and licences. Send me the files, or just tell me where they are, and I will:
 
 1. Replace the top-bar text, the felt watermark and the tab title with the real assets.
