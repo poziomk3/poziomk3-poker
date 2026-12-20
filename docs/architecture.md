@@ -1,0 +1,143 @@
+# Architecture and code rules
+
+The rules every change follows. Each has an ID so reviews, commits and lint messages can point at it. "Enforced by" says what stops a violation; where it says *review*, nothing automatic does, so be strict with yourself.
+
+If a rule is wrong or in the way, change the rule here in the same commit as the code, with the reason. Do not quietly break it.
+
+## 1. Big picture
+
+```
+packages/engine   pure poker rules                     (no dependencies on other code of ours)
+packages/table    table lifecycle + client protocol    -> engine
+packages/review   post-hand math review                -> engine
+apps/worker       Cloudflare Worker + Durable Object   -> table
+apps/web          React SPA                            -> table, review, engine (display helpers only)
+```
+
+| ID | Rule | Enforced by |
+|---|---|---|
+| A1 | Dependencies point one way, down the diagram. `table` and `review` never import each other. Packages never import apps. | review, package manifests |
+| A2 | Other code imports a package only through its `index.ts`. No deep imports (`@poker/table/src/...`). | lint |
+| A3 | The server is the authority on the game. The client sends intents and renders the `TableView` it receives. It never decides legality, pots or winners. Deriving a display label from data it already has (for example "Pair of Kings") is fine. | review |
+| A4 | Hidden information (deck, other players' hole cards) exists only inside `engine`/`table` state and per-player views. Every new message to a client goes through `viewFor` or `reviewDataFor`. | tests in `packages/table` |
+| A5 | Logic lives in the lowest layer that can host it and is testable in plain Node. The Durable Object and React components stay thin. | review |
+
+## 2. Packages (`packages/*`)
+
+| ID | Rule | Enforced by |
+|---|---|---|
+| P1 | Pure and deterministic: no DOM, no Workers APIs, no `Date.now()`, no `Math.random()`. Time (`now`) and randomness (`rng`) are passed in. State is plain JSON. | review, tests |
+| P2 | One responsibility per file. Aim for 300 lines, never more than 400 (code only, tests excluded). Split by concept (`positions.ts`, `assumptions.ts`), not by "part 1 / part 2". | lint `max-lines` |
+| P3 | The public API is whatever `index.ts` exports. Keep it small. | review |
+| P4 | Types shared with clients (protocol, views) live in `table/src/types` and are the single source of truth. | review |
+
+## 3. Web app (`apps/web/src`)
+
+```
+app/        composition: bootstrap, routes, pages, shell          may import features, shared
+features/   one folder per user-facing capability                 may import shared only
+shared/     generic building blocks used by 2+ features           imports nothing above it
+```
+
+A feature folder looks like this:
+
+```
+features/<name>/
+  index.ts            the feature's public API; the only file others may import
+  components/         React components: Name.tsx + Name.module.css + Name.test.tsx
+  hooks/              useThing.ts (+ test): state, effects, IO
+  lib/                pure functions and constants (+ tests): no React, no DOM
+```
+
+`shared/` is split into `ui/` (components, each in its own folder), `lib/` (pure helpers), `api/` (HTTP client), `router/` (the tiny history router), `audio/` and `styles/`. Every one of them has an `index.ts`.
+
+| ID | Rule | Enforced by |
+|---|---|---|
+| W1 | Dependency direction: `app` → `features` → `shared`. A feature never imports another feature; pages in `app/pages` compose features. If two features need the same thing, it moves to `shared/`. | lint `no-restricted-imports` |
+| W2 | Cross-folder imports use the `@/` alias and go through `index.ts` (`@/features/table`, never `@/features/table/components/Seat`). Inside a feature use relative paths, at most one `../`. | lint |
+| W3 | Components render. Hooks own state, effects and IO. `lib/` is pure. If a component contains logic worth testing, move it to `lib/` or a hook. | review |
+| W4 | Components do not call `fetch`, open `WebSocket`s or touch `localStorage`. They use `shared/api`, `shared/audio` or a feature hook. | lint `no-restricted-globals` |
+| W5 | `lib/` files import no React and no browser globals. | lint |
+| W6 | Named exports only (default exports only for config files). Props are a named interface. One exported component per file. | review |
+| W7 | Keep components under about 150 lines. A bigger one has an inner part that wants to be its own component or hook. | lint `max-lines` (400 hard limit) |
+| W8 | Server data is typed with the `@poker/table` protocol types. Never redefine them in the web app. | review |
+
+### Styling
+
+| ID | Rule | Enforced by |
+|---|---|---|
+| C1 | Styles are CSS Modules: `Name.module.css` next to `Name.tsx`, imported as `s`. Class names are local, camelCase when used from TypeScript (`s.potArea`). | lint (no string `className`) |
+| C2 | Global CSS exists only in `shared/styles/`: `tokens.css` (CSS variables), `base.css` (reset and element defaults), `utilities.css` (a few `u-*` helpers). Nothing else is global. | review |
+| C3 | Colours, radii and shadows come from tokens (`var(--gold)`). A hex colour in a component stylesheet is a smell: add or reuse a token unless it is a one-off effect. | review |
+| C4 | A component styles itself only. A parent positions a child through a wrapper element or a prop, never by reaching into the child's class names. | review |
+| C5 | Reusable look = reusable component (`Button`, `Drawer`, `Panel`, `Avatar`, `PlayingCard`), not copy-pasted CSS. | review |
+| C6 | Conditional classes use `cx(...)` from `@/shared/lib`; template-string class names are a lint error. | lint |
+| C7 | Keyframes live in the module of the component that uses them. Motion shared by several components is a global `u-*` utility class (`u-slide-in`, tuned with the `--sx` and `--slide-ms` custom properties), because a module cannot reference a global keyframe by name. | review |
+
+## 4. Worker (`apps/worker/src`)
+
+```
+index.ts            wires the app and re-exports the Durable Object. No logic.
+app.ts              createApp(): Hono instance, middleware, mounts the routes
+env.ts              Env bindings and the Hono environment type
+auth/               session.ts (sign/verify), cookies.ts, middleware.ts, google.ts (OAuth, safeNext), names.ts
+routes/             one Hono sub-app per resource: me.ts, auth.ts, tables.ts, dev.ts
+table-do/           TableDO.ts (plumbing), dispatch.ts (message -> Table call), alarms.ts (when to wake / expire)
+test/               shared test helpers (a fake TABLES namespace)
+```
+
+| ID | Rule | Enforced by |
+|---|---|---|
+| K1 | No game rules in the Worker. Routes validate input and call `@poker/table`. The Durable Object parses, dispatches, persists, broadcasts. | review |
+| K2 | Only `table-do/TableDO.ts` imports `cloudflare:workers`. Everything else runs in plain Node so it can be unit-tested. | lint |
+| K3 | Every external input (HTTP body, query, WebSocket message, OAuth response) is validated once at the boundary and then trusted inside. | review, tests |
+| K4 | Secrets come from `env`, never from code, and are never logged. `DEV_LOGIN` is read in exactly one place. | review |
+| K5 | Time-based work uses Durable Object alarms, never `setTimeout`. | review |
+
+## 5. Tests
+
+| ID | Rule |
+|---|---|
+| T1 | Pure logic gets unit tests (`lib/`, packages, worker `auth/`, `dispatch`). These are the cheapest and most valuable tests; write them first. |
+| T2 | Components get behaviour tests with Testing Library: query by role and text, click like a user, assert what is visible or what callback fired. No snapshots, no CSS class assertions. |
+| T3 | Hooks that wrap IO are tested with a fake at the boundary (a fake `WebSocket`, a mocked `fetch`). The network is never real in tests. |
+| T4 | No test depends on real time or randomness: use fake timers and seeded RNGs. |
+| T5 | A bug fix starts with a failing test that reproduces it. |
+| T6 | Tests sit next to the code (`Name.test.tsx`) in `apps/*`; packages keep their `test/` folder. Test files are exempt from the size limit. |
+| T7 | Coverage is a smell detector, not a target. Pure `lib/` and packages should be close to fully covered; do not write tests only to raise a number. |
+
+## 6. Conventions
+
+- **Files:** components `PascalCase.tsx`, hooks `useThing.ts`, everything else `camelCase.ts`. Folders are lowercase. Stylesheets match their component.
+- **Comments** explain why, not what. Link a rule ID if you are working around one.
+- **Commits:** Conventional Commits, scope = package or app (`feat(web): ...`, `refactor(table): ...`). A refactor commit changes no behaviour; keep moves and edits in separate commits where practical.
+- **Format and lint:** Prettier formats, ESLint checks. CI runs `format:check`, `lint`, `typecheck`, `test` and the build. Run `npm run check` locally before pushing.
+- **Docs:** a decision that changes a rule, a layer or the stack updates `docs/` and `CLAUDE.md` in the same commit.
+- **Secrets:** never in git. `.dev.vars` and `.env*` are ignored; commit only the `.example` files.
+
+## 7. Dependencies and security
+
+- `npm run audit:prod` (any severity) and `npm run audit:all` (high and critical) run in CI as a separate `security` job on every push and PR, and weekly on a schedule so a new advisory surfaces without a push. The job is reported but does not gate deploys, so an advisory with no fix cannot block an unrelated release.
+- Dependabot opens the fixing PRs (`.github/dependabot.yml`): weekly for npm, monthly for GitHub Actions.
+- Add a dependency only when it earns its weight: the Worker bundle must stay under 3 MiB compressed, and every package is something to patch later.
+- Secrets never go in git (see section 6). `DEV_LOGIN` must never be set on the deployed Worker.
+
+## 8. Commands
+
+```
+npm run dev            Worker (:8787) + Vite (:5173) together
+npm run check          everything CI runs: format:check, lint, typecheck, test, audit
+npm run lint           ESLint (the mechanical architecture rules)     npm run lint:fix
+npm run format         Prettier --write                               npm run format:check
+npm test               Vitest in every package (apps/web uses jsdom + Testing Library)
+npm run typecheck      tsc everywhere
+npm run audit:prod     known vulnerabilities in shipped dependencies
+```
+
+## 9. Known gaps (be honest)
+
+- Component stylesheets still contain one-off hex colours (C3). Move them to tokens when you touch a file.
+- There is no browser end-to-end test in CI. Component and integration tests run in jsdom against a fake `WebSocket`; the local `npm run dev` (plus `npm run smoke -w @poker/worker`) is the real end-to-end check.
+- `TableDO` itself is not unit-tested (it needs the Workers runtime). Its logic lives in `dispatch.ts` and `alarms.ts`, which are.
+- Coverage numbers are not collected.
+- Layout and animation are verified by eye. jsdom has no layout engine, so no test can catch a visual regression.

@@ -9,6 +9,7 @@ Early implementation. Build order: tables -> post-hand review -> trainer. Stack 
 Commands (run from repo root):
 - `npm run dev` - Worker (:8787) + Vite (:5173) together for local play; open http://localhost:5173 and fake a Google login at `/api/dev/login?name=Alice` (see README)
 - `npm install` - install all workspaces; `npm test` - Vitest in every package; `npm run typecheck` - tsc everywhere
+- `npm run check` - everything CI runs (format:check, lint, typecheck, test, audit); `npm run lint` / `lint:fix` (ESLint enforces the architecture rules), `npm run format` (Prettier), `npm run audit:prod` (known CVEs in shipped dependencies)
 - single test: `npx vitest run test/hand.test.ts -t "name"` inside `packages/engine` or `packages/table`
 - local Worker: put `SESSION_SECRET` and `DEV_LOGIN=1` in `apps/worker/.dev.vars` (see `.dev.vars.example`), run `npm run dev -w @poker/worker`, then `BASE=http://127.0.0.1:8787 npm run smoke -w @poker/worker` for an end-to-end WebSocket check. `GET /api/dev/login?name=X` fakes a Google login locally only.
 - web app: `npm run dev -w @poker/web` (Vite on :5173, proxies `/api` and WebSockets to wrangler on :8787, so run both). `npm run build -w @poker/web` writes `apps/web/dist`, which `apps/worker/wrangler.jsonc` serves as static assets (SPA fallback; `/api/*` runs the Worker first).
@@ -21,9 +22,11 @@ Three layers, each depending only on the one above it:
 3. `apps/worker` - Cloudflare Worker (Hono) + `TableDO`. HTTP: signed-cookie sessions (Google OAuth by hand, guests by name, no external auth library), `POST /api/tables` (Google login required), `/api/tables/:id/ws` forwards to the table's Durable Object with trusted `x-player-*` headers. `TableDO` uses the WebSocket Hibernation API: it persists `TableState` to storage after every change and uses alarms, never `setTimeout`, so idle tables cost nothing. With no sockets connected it finishes the running hand but starts no new one, and idle tables self-delete after 6h.
 
 3b. `packages/review` - pure post-hand review: `reviewHand({events, heroSeat, names})` replays one player's filtered event log (never the full hand log) and rates each decision with Monte Carlo equity vs pot odds ("math check", not solver output). It runs in the browser; `Table.reviewDataFor` is the only server-side producer of its input and cuts a folder's log at their fold. Uses `fastEval` ids (`cardId`) from the engine. Regenerate the preflop hand ranking with `npm run gen:preflop -w @poker/review`.
-4. `apps/web` - Vite + React SPA, no router/state libraries: `nav.ts` is a tiny history router (`/` and `/t/:code`), `useTable` owns the WebSocket (auto-reconnect) and renders whatever `TableView` the server sends. The client never computes game state; legal actions come from the server's `view.legal`.
+4. `apps/web` - Vite + React SPA, no router/state libraries. Folders: `app/` (shell and pages, composes features), `features/<name>/` (`components/`, `hooks/`, `lib/`, public `index.ts`), `shared/` (ui, lib, api, router, audio, styles). Styling is CSS Modules next to each component; only `shared/styles` is global. `useTable` owns the WebSocket (auto-reconnect) and the page renders whatever `TableView` the server sends. The client never computes game state; legal actions come from the server's `view.legal`.
 
-Keep logic in layers 1-2 (testable in plain Node); the Durable Object should stay plumbing.
+**Code rules live in `docs/architecture.md`** (rule IDs like W1, C1, K2). Read it before changing code; ESLint enforces the mechanical ones (dependency direction, `@/` imports through `index.ts`, no string `className`, React-free `lib/`, no IO in components, `cloudflare:workers` only in `TableDO.ts`). A change to a rule updates that doc in the same commit. Tests sit next to the code (`Name.test.tsx`); fix a bug by first writing the failing test.
+
+Keep logic in layers 1-2 (testable in plain Node); the Durable Object should stay plumbing (`table-do/dispatch.ts` and `alarms.ts` hold its testable logic).
 
 Commits follow Conventional Commits (`feat(table): ...`, `fix(engine): ...`, `docs:`, `ci:`, `chore:`; scope = package name).
 
