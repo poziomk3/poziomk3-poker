@@ -1,4 +1,5 @@
 import type { User } from '@/shared/api';
+import { DealBand } from './DealBand';
 import { Faq } from './Faq';
 import { Features } from './Features';
 import { Hero } from './Hero';
@@ -16,6 +17,7 @@ export function Home({ user }: { user: User | null }) {
       <Features />
       <TrainerTeaser />
       <Faq />
+      <DealBand />
     </main>
   );
 }

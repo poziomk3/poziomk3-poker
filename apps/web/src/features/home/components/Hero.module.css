@@ -1,5 +1,38 @@
+/* The stage is as wide as the page so the layers can sit near its edges; the text stays in the narrow column. */
+.stage {
+  overflow: hidden;
+}
+.chip {
+  display: block;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5));
+  opacity: 0.9;
+}
+.tilt,
+.tiltBack {
+  display: block;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5));
+  opacity: 0.85;
+}
+.tilt {
+  transform: rotate(14deg);
+}
+.tiltBack {
+  transform: rotate(-16deg);
+}
+/* On a narrow screen only the corner chips stay, so nothing sits behind the text. */
+@media (max-width: 1000px) {
+  .wide {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .chip {
+    opacity: 0.4;
+  }
+}
 .hero {
   position: relative;
+  z-index: 1;
   text-align: center;
   padding: 56px 18px 24px;
   max-width: 760px;
