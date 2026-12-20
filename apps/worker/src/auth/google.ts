@@ -9,6 +9,7 @@ export interface GoogleConfig {
 export interface GoogleProfile {
   sub: string;
   name?: string;
+  picture?: string;
 }
 
 export function googleAuthUrl(config: Pick<GoogleConfig, 'clientId' | 'redirectUri'>, state: string): string {

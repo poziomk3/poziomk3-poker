@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { cookieOptions, startSession } from '../auth/cookies';
+import { cleanGooglePicture, profilesOf } from '../profiles';
 import { fetchGoogleProfile, googleAuthUrl, safeNext } from '../auth/google';
 import { cleanName } from '../auth/names';
 import { randomId, sign, verify } from '../auth/session';
@@ -37,6 +38,13 @@ auth.get('/auth/google/callback', async (c) => {
   });
   if (!profile) return c.text('Login failed', 400);
 
-  await startSession(c, { id: `google:${profile.sub}`, name: cleanName(profile.name) || 'Player', kind: 'google' });
+  const id = `google:${profile.sub}`;
+  const googleName = cleanName(profile.name) || 'Player';
+  // A name chosen on the account page wins over the one Google has. Signing in must work even if the database is down
+  // or not migrated yet, so a failure here only means no saved profile this time.
+  const stored = await profilesOf(c.env)
+    ?.signIn(id, googleName, cleanGooglePicture(profile.picture), Date.now())
+    .catch(() => null);
+  await startSession(c, { id, name: stored?.name ?? googleName, kind: 'google' });
   return c.redirect(safeNext(saved.next));
 });

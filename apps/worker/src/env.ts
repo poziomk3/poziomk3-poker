@@ -4,6 +4,8 @@ import type { Session } from './auth/session';
 export interface Env {
   TABLES: DurableObjectNamespace<TableDO>;
   ASSETS: Fetcher;
+  /** Saved profiles (D1). Optional: without it the app works as before and just offers no profiles. */
+  DB?: D1Database;
   SESSION_SECRET: string;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
