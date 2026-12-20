@@ -1,4 +1,5 @@
 import type { Action, Card, HandEvent, LegalActions } from '@poker/engine';
+import type { EmoteId } from './emotes';
 
 export type CardPair = [Card | null, Card | null];
 
@@ -27,13 +28,17 @@ export type ClientMessage =
   /** Show cards after the hand: indexes 0 and/or 1 of your hole cards. */
   | { t: 'show'; cards: number[] }
   | { t: 'history' }
-  | { t: 'review' };
+  | { t: 'review' }
+  /** A reaction shown over your seat. Throttled by the server. */
+  | { t: 'emote'; id: EmoteId };
 
 export type ServerMessage =
   /** `now` is the server's clock when it sent this, so the client can correct its countdowns for clock skew. */
   | { t: 'state'; view: TableView; now?: number }
   | { t: 'history'; hands: HandRecordView[] }
   | { t: 'review'; data: ReviewData | null }
+  /** Someone in `seat` sent an emote. Relayed to everyone; not part of the table state. */
+  | { t: 'emote'; seat: number; id: EmoteId }
   | { t: 'error'; message: string };
 
 /**
