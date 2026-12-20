@@ -70,6 +70,18 @@ export default tseslint.config(
           selector: "JSXAttribute[name.name='className'] > JSXExpressionContainer > TemplateLiteral",
           message: 'C6: build class lists with cx(), not template strings.',
         },
+        {
+          selector: 'JSXText[value=/[A-Za-z]{2}/]',
+          message:
+            "I1: words on screen live in the feature's messages.ts. Use t('key') instead of typing the text here.",
+        },
+        {
+          // The brand name is not translated, so it may stay as it is.
+          selector:
+            "JSXAttribute[name.name=/^(aria-label|title|placeholder|alt|label|text)$/] > Literal[value=/[A-Za-z]{2}/]:not([value='p3poker'])",
+          message:
+            "I1: labels and tooltips live in the feature's messages.ts. Use t('key') instead of typing the text here.",
+        },
       ],
     },
   },
