@@ -27,7 +27,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run coverage
       - run: npm run build -w @poker/web
 
   # Known vulnerabilities in dependencies. Reported as its own check; it does not block deploys, so a freshly
