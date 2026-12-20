@@ -41,5 +41,7 @@
 
 Solver sources considered: `postflop-solver` / WASM Postflop (AGPL-3.0, postflop only, development suspended), TexasSolver (AGPL-3.0, commercial licence for integration), commercial charts (GTO Wizard, GTO+, Pio, Monker: consumer licences, no redistribution terms found), and our own CFR solver (chosen for preflop: no licence risk, fine for monetization).
 
-## GTO trainer data (later)
-Precomputed strategies shipped as static JSON, loaded client-side.
+## GTO trainer data
+Precomputed strategies shipped as static JSON, loaded client-side, and only when the page that needs them opens (the push/fold charts are their own 42 kB compressed chunk).
+
+`packages/solver` is our own solver, run offline on a developer's machine and never in production. It currently solves heads-up push or fold: `npm run gen:equity -w @poker/solver` builds the 169 x 169 table of all-in equities by Monte Carlo (about 3 minutes), and `npm run gen:pushfold -w @poker/solver` solves every stack from 1 to 20 big blinds with CFR+ (about 2 minutes). Both outputs live in `packages/solver/src/data` and are committed. Next for the solver: deeper stacks with raise sizes, then multiway.
