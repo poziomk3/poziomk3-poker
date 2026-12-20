@@ -1,0 +1,45 @@
+.section {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 72px 18px 0;
+  scroll-margin-top: 12px;
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+}
+.shown {
+  opacity: 1;
+  transform: none;
+}
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.title {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.12;
+}
+.lead {
+  margin: 12px 0 0;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 16px;
+}
+.section > :not(.eyebrow, .title, .lead) {
+  margin-top: 28px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

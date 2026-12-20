@@ -1,0 +1,37 @@
+.list {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+}
+.item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #172230aa;
+  padding: 0 16px;
+}
+.item summary {
+  padding: 14px 0;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.item summary::-webkit-details-marker {
+  display: none;
+}
+.item summary::after {
+  content: '+';
+  color: var(--gold);
+  font-weight: 700;
+  transition: transform 0.2s;
+}
+.item[open] summary::after {
+  transform: rotate(45deg);
+}
+.item p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
