@@ -24,35 +24,84 @@
   height: 2.6em;
   font-size: 13px;
   border-radius: 0.25em;
-  padding: 0.1em 0 !important;
 }
-.card.xs.face .r {
-  font-size: 1em;
-}
-.card.xs.face .s {
-  font-size: 1.1em;
-}
+/* Paper face: a soft sheen, a hairline edge and a printed inner frame. */
 .card.face {
-  background: linear-gradient(#fff, #e9e9ee);
-  color: #14161a;
-  padding: 0.2em 0;
-  font-weight: 800;
-  justify-content: flex-start;
-  gap: 0.02em;
+  display: block;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 18%, #fff 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #fdfcf8, #e8e5da);
+  color: #1b1d22;
+  font-style: normal;
+  box-shadow:
+    0 0.15em 0.5em rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 0.09em rgba(255, 255, 255, 0.9),
+    inset 0 -0.35em 0.6em rgba(120, 110, 80, 0.14);
 }
 .card.face.red {
-  color: #cc2b2b;
+  color: #c8242b;
+}
+/* The corner index: rank over a small suit, like a printed card. */
+.card.face .index {
+  position: absolute;
+  top: 0.14em;
+  left: 0.14em;
+  width: 1.1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.95;
 }
 .card.face .r {
-  font-size: 1.35em;
-  line-height: 1;
+  font-size: 1.3em;
+  font-weight: 800;
+  font-style: normal;
+  letter-spacing: -0.04em;
 }
 .card.face .s {
-  font-size: 1.5em;
+  font-size: 0.95em;
+  font-style: normal;
+}
+/* One big suit, tucked in the lower right, so the card reads at a glance even when small. */
+.card.face .pip {
+  position: absolute;
+  right: 0.08em;
+  bottom: -0.02em;
+  font-size: 2.15em;
   line-height: 1;
+  filter: drop-shadow(0 0.02em 0 rgba(0, 0, 0, 0.12));
+}
+.card.lg.face .index {
+  top: 0.18em;
+  left: 0.2em;
+  width: 1.2em;
+}
+.card.lg.face .r {
+  font-size: 1.45em;
 }
 .card.lg.face .s {
-  font-size: 2em;
+  font-size: 1.1em;
+}
+.card.lg.face .pip {
+  font-size: 3em;
+  right: 0.1em;
+  bottom: 0;
+}
+.card.xs.face .index {
+  top: 0.08em;
+  left: 0.1em;
+  width: 0.95em;
+}
+.card.xs.face .r {
+  font-size: 1.05em;
+}
+.card.xs.face .s {
+  font-size: 0.8em;
+}
+.card.xs.face .pip {
+  font-size: 1.5em;
+  right: 0.05em;
 }
 /* A real card has a pale margin around its back. It also makes the green back stand out on the green felt. */
 .card.back {
@@ -70,9 +119,7 @@
   padding: 0.1em !important;
 }
 .card.empty {
-  background: rgba(255, 255, 255, 0.05);
-  border: 0.12em dashed rgba(255, 255, 255, 0.18);
-  box-shadow: none;
+  visibility: hidden;
 }
 .card.deal {
   animation: dealin 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;

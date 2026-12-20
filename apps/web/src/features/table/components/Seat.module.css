@@ -140,7 +140,8 @@
 }
 .ring .progress {
   stroke: #4cd37a;
-  stroke-linecap: round;
+  /* Flat ends: a round cap keeps a dot drawn for the last second or two after the time has run out. */
+  stroke-linecap: butt;
   stroke-dasharray: 100;
   animation:
     ringdown linear forwards,
@@ -266,17 +267,20 @@
     filter: brightness(1.35);
   }
 }
-/* Your current hand, a quiet line under your stack; it only gets louder as the hand gets stronger. */
+/* Your current hand, a small pill hanging under the name plate; it only gets louder as the hand gets stronger. */
 .have {
-  margin-top: 0.1em;
-  padding-top: 0.15em;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  position: absolute;
+  top: calc(100% + 0.35em);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.12em 0.8em;
+  background: rgba(8, 14, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1em;
   font-size: 0.82em;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: #aab8c8;
   animation: youin 0.3s ease-out;
 }

@@ -46,6 +46,7 @@ export function Felt({ view, onSit }: Props) {
     <div className={s.feltWrap}>
       <div className={s.felt}>
         <div className={s.cloth} />
+        <div className={s.logo} role="img" aria-label="p3poker" />
         <div className={s.piping} />
 
         <div className={s.potArea} style={{ left: `${POT_POS.x}%`, top: `${POT_POS.y}%` }}>

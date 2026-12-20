@@ -40,4 +40,4 @@ export function dealerPos(i: number, anchor: number, n: number): Pos {
 /** Seats in the top half hold their cards below the name, toward the middle, so nothing leaves the table. */
 export const cardsBelow = (pos: Pos): boolean => pos.y < 42;
 
-export const POT_POS: Pos = { x: 50, y: 42 };
+export const POT_POS: Pos = { x: 50, y: 38.5 };

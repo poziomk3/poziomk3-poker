@@ -13,7 +13,7 @@ interface Props {
   /** 'deal' flies in from the deck; 'flip' turns over in place. */
   anim?: 'deal' | 'flip' | 'none';
   win?: boolean;
-  /** An empty slot (for a board card that is not out yet). */
+  /** Space kept for a board card that is not out yet. It is invisible, so the cards already out do not shift. */
   empty?: boolean;
 }
 
@@ -26,8 +26,11 @@ export function PlayingCard({ card, size = 'md', delay = 0, anim = 'none', win, 
   const red = suit === 'h' || suit === 'd';
   return (
     <span className={cx(base, s.face, red && s.red)} style={style}>
-      <b className={s.r}>{rankLabel(card)}</b>
-      <b className={s.s}>{SUIT[suit]}</b>
+      <b className={s.index}>
+        <i className={s.r}>{rankLabel(card)}</i>
+        <i className={s.s}>{SUIT[suit]}</i>
+      </b>
+      <b className={s.pip}>{SUIT[suit]}</b>
     </span>
   );
 }

@@ -70,21 +70,34 @@
     inset 0 0 0.8em rgba(240, 180, 41, 0.12);
   pointer-events: none;
 }
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 76%;
+  aspect-ratio: 243 / 67;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.055);
+  -webkit-mask: url(/brand/p3poker-logo.svg) center / contain no-repeat;
+  mask: url(/brand/p3poker-logo.svg) center / contain no-repeat;
+}
 .board {
   position: absolute;
   left: 50%;
-  top: 58.5%;
+  top: 50%;
   transform: translate(-50%, -50%);
   display: flex;
   gap: 0.55em;
 }
+/* The pot total with the chips beside it, one compact row between the top bets and the board. */
 .pot-area {
   position: absolute;
   transform: translate(-50%, -50%);
   display: flex;
-  flex-direction: column;
+  flex-direction: row-reverse;
   align-items: center;
-  gap: 0.3em;
+  gap: 0.7em;
   z-index: 3;
 }
 .pot-label {
@@ -101,7 +114,7 @@
 .banner {
   position: absolute;
   left: 50%;
-  top: 38%;
+  top: 36%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;

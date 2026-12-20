@@ -27,7 +27,7 @@ export interface PileLimits {
 
 const SMALL: PileLimits = { columns: 4, perColumn: 8 };
 /** The pot in the middle is drawn bigger, so you can see at a glance how much is in. */
-export const POT_PILE: PileLimits = { columns: 6, perColumn: 12 };
+export const POT_PILE: PileLimits = { columns: 6, perColumn: 10 };
 
 /** Greedy chip breakdown, capped so huge pots still render as a tidy pile. */
 export function breakdown(amount: number, limits: PileLimits = SMALL): ChipColumn[] {

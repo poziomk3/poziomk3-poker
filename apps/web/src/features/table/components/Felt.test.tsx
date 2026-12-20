@@ -59,8 +59,11 @@ describe('Felt', () => {
     expect(screen.getByText(/wins 200/)).toHaveTextContent('Bob wins 200 · Flush');
   });
 
-  it('shows every board card that is out and an empty slot for the rest', () => {
-    render(<Felt view={makeView({ board: ['As', 'Kd', 'Qc'] })} onSit={vi.fn()} />);
+  it('shows every board card that is out, and keeps the rest of the row invisible', () => {
+    const { container } = render(<Felt view={makeView({ board: ['As', 'Kd', 'Qc'] })} onSit={vi.fn()} />);
+    const slots = container.querySelectorAll('.empty');
+    expect(slots).toHaveLength(2);
+    slots.forEach((slot) => expect(slot).toBeEmptyDOMElement());
     expect(screen.getAllByText('A').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Q').length).toBeGreaterThan(0);
   });

@@ -128,9 +128,9 @@ const guard = (fn: () => void) => () => {
 
 export const sounds = {
   /** Card slid across felt. */
-  deal: guard(() => noise(0, 0.07, 3200, 0.22)),
+  deal: guard(() => noise(0, 0.08, 2600, 0.11, 0.9)),
   /** Board card turned over. */
-  flip: guard(() => (noise(0, 0.09, 2400, 0.25), tone(520, 0.02, 0.06, { vol: 0.05 }))),
+  flip: guard(() => (noise(0, 0.11, 1900, 0.1, 0.8), tone(440, 0.02, 0.07, { vol: 0.02 }))),
   /** Chips clacking. */
   chips: guard(() => {
     for (let i = 0; i < 3; i++) {
