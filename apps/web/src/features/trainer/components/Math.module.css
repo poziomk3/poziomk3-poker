@@ -1,0 +1,153 @@
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 28px 16px 0;
+  display: grid;
+  gap: 22px;
+}
+.back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 14px;
+}
+.back:hover {
+  color: var(--text);
+}
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+}
+.lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.field input {
+  width: 100%;
+}
+.hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.size {
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.stat {
+  padding: 14px 16px;
+  background: #0b121980;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.stat dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.stat dd {
+  margin: 4px 0 0;
+}
+.value {
+  display: block;
+  font: 700 28px var(--font-display);
+  color: var(--gold);
+}
+.note {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.empty {
+  margin: 18px 0 0;
+  color: var(--muted);
+}
+.tableWrap {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.table caption {
+  caption-side: bottom;
+  padding-top: 10px;
+  text-align: left;
+  color: var(--muted);
+  font-size: 13px;
+}
+.table th,
+.table td {
+  padding: 8px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+.table th {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.table tbody th {
+  color: var(--text);
+  font-size: inherit;
+}
+.on th,
+.on td {
+  color: var(--gold);
+  font-weight: 700;
+}
+.guide {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.formula {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.formula h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.formula code {
+  display: inline-block;
+  margin: 8px 0 6px;
+  padding: 3px 10px;
+  background: #ffffff0f;
+  border-radius: 8px;
+  font:
+    600 15px ui-monospace,
+    'Cascadia Mono',
+    monospace;
+}
+.formula p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 70ch;
+}

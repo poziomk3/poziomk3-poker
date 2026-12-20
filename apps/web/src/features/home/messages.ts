@@ -50,17 +50,18 @@ export const { useText } = createMessages({
     'features.money.title': 'Play money only',
     'features.money.text': 'Everyone starts with the same stack. Nothing to deposit, nothing to cash out.',
 
-    'trainer.eyebrow': 'Coming soon',
+    'trainer.eyebrow': 'In progress',
     'trainer.title': 'A GTO trainer, built into the same place.',
     'trainer.lead':
       'The tables came first. The trainer is next on the list: study ranges, practise decisions and see how your play compares to game-theory-optimal strategy.',
-    'trainer.status': 'In the works, not available yet',
+    'trainer.status': 'The maths tools are open. The rest is being built.',
     'trainer.planned.ranges': 'Preflop ranges by position and stack depth',
     'trainer.planned.sizes': 'Bet sizes, and why the solver picks them',
-    'trainer.planned.maths': 'Pot odds, equity and the other formulas, explained',
+    'trainer.planned.maths': 'Pot odds, minimum defence and the other formulas, explained (open now)',
     'trainer.planned.drills': 'Scenario drills with instant feedback',
     'trainer.planned.progress': 'Progress tracking across sessions',
     'trainer.planned.import': 'Importing hand histories from other sites',
+    'trainer.open': 'Open the trainer',
     'trainer.chart': 'Illustration of a chart of starting hands, strongest in green',
     'trainer.caption':
       'Illustration: starting hands ordered by raw strength. Real ranges by position are what the trainer will teach.',

@@ -49,7 +49,7 @@ export function Hero() {
           <LinkButton variant="gold" href="/#play">
             {t('hero.start')}
           </LinkButton>
-          <Link href="/#trainer" className={s.secondary}>
+          <Link href="/trainer" className={s.secondary}>
             {t('hero.trainer')}
           </Link>
         </div>

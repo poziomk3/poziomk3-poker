@@ -20,7 +20,7 @@ export function Footer() {
         </nav>
         <nav className={s.col} aria-label={t('footer.learn')}>
           <h2>{t('footer.learn')}</h2>
-          <Link href="/#trainer">{t('footer.trainer')}</Link>
+          <Link href="/trainer">{t('footer.trainer')}</Link>
           <Link href="/#how-it-works">{t('footer.how')}</Link>
           <Link href="/#faq">{t('footer.faq')}</Link>
         </nav>

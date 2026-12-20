@@ -4,6 +4,7 @@ import { useLocation } from '@/shared/router';
 import { Account } from '@/features/account';
 import { Home } from '@/features/home';
 import { YourTables, useYourTables } from '@/features/mytables';
+import { Trainer } from '@/features/trainer';
 import { Footer } from './Footer';
 import { useText } from './messages';
 import { NotFound } from './pages/NotFound';
@@ -42,6 +43,8 @@ export function App() {
       <TablePage id={route.id} user={user} onUser={setUser} />
     ) : route.page === 'home' ? (
       <Home user={user} yourTables={<YourTables tables={tables} onForget={forgetTable} />} />
+    ) : route.page === 'trainer' ? (
+      <Trainer tool={route.tool} />
     ) : route.page === 'account' ? (
       <Account user={user} onUser={setUser} />
     ) : (

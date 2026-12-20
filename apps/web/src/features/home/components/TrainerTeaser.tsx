@@ -1,3 +1,4 @@
+import { LinkButton } from '@/shared/ui';
 import { rangeGrid } from '../lib/rangeGrid';
 import { useText } from '../messages';
 import { Section } from './Section';
@@ -10,7 +11,7 @@ const GRID = rangeGrid();
 const shade = (weakness: number) =>
   `color-mix(in srgb, var(--green) ${Math.round((1 - weakness) ** 1.6 * 100)}%, #101a26)`;
 
-/** What the GTO trainer will be. It is not built yet, and the page says so. */
+/** What the GTO trainer is and will be. It is partly built, and the page says which part is open. */
 export function TrainerTeaser() {
   const t = useText();
   return (
@@ -23,6 +24,9 @@ export function TrainerTeaser() {
               <li key={item}>{t(`trainer.planned.${item}`)}</li>
             ))}
           </ul>
+          <LinkButton variant="gold" href="/trainer">
+            {t('trainer.open')}
+          </LinkButton>
         </div>
         <figure className={s.figure}>
           <div className={s.grid} role="img" aria-label={t('trainer.chart')}>

@@ -1,0 +1,70 @@
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 16px 0;
+}
+.title {
+  margin: 0;
+  font-size: clamp(28px, 4.5vw, 40px);
+}
+.lead {
+  margin: 10px 0 26px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--panel), #121c28);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+a.card {
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+a.card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+a.card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.soon {
+  opacity: 0.7;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.icon {
+  color: var(--gold);
+}
+.card h2 {
+  margin: 0;
+  font-size: 18px;
+  flex: 1;
+}
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.open {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 14px;
+}

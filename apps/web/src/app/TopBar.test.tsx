@@ -35,12 +35,12 @@ describe('TopBar', () => {
     expect(onSignOut).toHaveBeenCalled();
   });
 
-  it('says a guest is a guest, and points the trainer link at its section', () => {
+  it('says a guest is a guest, and points the trainer link at the trainer', () => {
     render(
       <TopBar user={{ id: 'guest:1', name: 'Bob', kind: 'guest' }} returnTo="/" tableCount={0} onSignOut={vi.fn()} />,
     );
     expect(screen.getByRole('link', { name: 'Your account' })).toHaveTextContent('guest');
-    expect(screen.getByRole('link', { name: /GTO trainer/ })).toHaveAttribute('href', '/#trainer');
+    expect(screen.getByRole('link', { name: /GTO trainer/ })).toHaveAttribute('href', '/trainer');
   });
 
   it('links to your tables, with how many, only when there are some', () => {

@@ -28,3 +28,21 @@ describe('hasFooter', () => {
     expect(hasFooter({ page: 'not-found' })).toBe(true);
   });
 });
+
+describe('trainer routes', () => {
+  it('knows the trainer hub and its open tools', () => {
+    expect(matchRoute('/trainer')).toEqual({ page: 'trainer', tool: null });
+    expect(matchRoute('/trainer/')).toEqual({ page: 'trainer', tool: null });
+    expect(matchRoute('/trainer/math')).toEqual({ page: 'trainer', tool: 'math' });
+  });
+
+  it('sends tools that are only planned, or do not exist, to not-found', () => {
+    for (const path of ['/trainer/equity', '/trainer/nope', '/trainer/math/x', '/trainers']) {
+      expect(matchRoute(path)).toEqual({ page: 'not-found' });
+    }
+  });
+
+  it('keeps the footer on trainer pages', () => {
+    expect(hasFooter({ page: 'trainer', tool: null })).toBe(true);
+  });
+});

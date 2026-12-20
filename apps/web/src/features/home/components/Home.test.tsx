@@ -17,12 +17,12 @@ describe('Home', () => {
     }
   });
 
-  it('says plainly that the GTO trainer is not available yet', () => {
+  it('says plainly which part of the GTO trainer is open, and links to it', () => {
     render(<Home user={null} />);
     const trainer = screen.getByRole('region', { name: /GTO trainer/ });
-    expect(within(trainer).getByText(/not available yet/)).toBeInTheDocument();
-    expect(within(trainer).getByText('Coming soon')).toBeInTheDocument();
-    expect(within(trainer).queryByRole('link', { name: /start/i })).not.toBeInTheDocument();
+    expect(within(trainer).getByText(/maths tools are open/)).toBeInTheDocument();
+    expect(within(trainer).getByText('In progress')).toBeInTheDocument();
+    expect(within(trainer).getByRole('link', { name: 'Open the trainer' })).toHaveAttribute('href', '/trainer');
   });
 
   it('draws the whole chart of 169 starting hands in the illustration', () => {

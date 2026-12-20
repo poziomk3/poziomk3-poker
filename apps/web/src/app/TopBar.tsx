@@ -31,8 +31,8 @@ export function TopBar({ user, returnTo, tableCount, onSignOut }: Props) {
             {t('nav.yourTables')} <span className={s.count}>{tableCount}</span>
           </Link>
         )}
-        <Link href="/#trainer" className={s.link}>
-          {t('nav.trainer')} <span className={s.soon}>{t('nav.soon')}</span>
+        <Link href="/trainer" className={s.link}>
+          {t('nav.trainer')}
         </Link>
       </nav>
       <span className="u-spacer" />
