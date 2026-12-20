@@ -39,6 +39,56 @@ describe('lobby', () => {
   });
 });
 
+describe('names follow the player', () => {
+  const nameAt = (t: Table, id: string) => t.state.seats[t.seatOf(id)]!.name;
+
+  it('connecting again under a new name renames the seat, keeping seat and chips', () => {
+    const t = make();
+    t.join('g1', 'Guest', 0);
+    const i = t.seatOf('g1');
+    t.setConnected('g1', false, 0);
+    t.connect('g1', 'Ace', 5);
+    expect(nameAt(t, 'g1')).toBe('Ace');
+    expect(t.seatOf('g1')).toBe(i);
+    expect(t.state.seats[i]!.connected).toBe(true);
+    expect(t.state.seats[i]!.stack).toBe(100);
+    expect(t.viewFor('host').seats[i]!.name).toBe('Ace');
+  });
+
+  it('joining again while seated takes the new name too', () => {
+    const t = make();
+    t.join('g1', 'Guest', 0);
+    t.join('g1', 'Ace', 5);
+    expect(nameAt(t, 'g1')).toBe('Ace');
+  });
+
+  it('trims and shortens a new name like a first one, and ignores a blank or unchanged one', () => {
+    const t = make();
+    t.join('g1', 'Guest', 0);
+    t.connect('g1', '  ' + 'x'.repeat(40) + '  ', 1);
+    expect(nameAt(t, 'g1')).toBe('x'.repeat(20));
+    t.connect('g1', '   ', 2);
+    expect(nameAt(t, 'g1')).toBe('x'.repeat(20));
+    expect(t.rename('g1', 'x'.repeat(20))).toBe(false);
+  });
+
+  it('does nothing for someone who is not seated', () => {
+    const t = make();
+    expect(t.rename('stranger', 'Ace')).toBe(false);
+    expect(() => t.connect('stranger', 'Ace', 0)).not.toThrow();
+    expect(t.seatOf('stranger')).toBe(-1);
+  });
+
+  it('shows the new name at the table at once, but the hand being played keeps the names it began with', () => {
+    const t = make();
+    t.join('g1', 'Guest', 0);
+    t.startGame('host', 0);
+    t.connect('g1', 'Ace', 1);
+    expect(t.viewFor('host').seats[t.seatOf('g1')]!.name).toBe('Ace');
+    expect(t.state.handSeats.find((h) => h.playerId === 'g1')!.name).toBe('Guest');
+  });
+});
+
 describe('hidden information', () => {
   it('shows a player only their own cards until showdown', () => {
     const t = make();

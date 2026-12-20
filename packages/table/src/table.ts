@@ -88,6 +88,7 @@ export class Table {
     const existing = this.seatOf(playerId);
     if (existing !== -1) {
       this.state.seats[existing]!.connected = true;
+      this.rename(playerId, rawName);
       this.scheduleIfIdle(now);
       return;
     }
@@ -107,6 +108,24 @@ export class Table {
       leaving: false,
     };
     this.scheduleIfIdle(now);
+  }
+
+  /** Seats keep the name a player had when they sat down, so a name changed since has to be carried over. */
+  rename(playerId: string, rawName: string): boolean {
+    const i = this.seatOf(playerId);
+    const name = rawName.trim().slice(0, 20);
+    if (i === -1 || !name || this.state.seats[i]!.name === name) return false;
+    this.state.seats[i]!.name = name;
+    return true;
+  }
+
+  /**
+   * A player (re)connected under the name their account has now. Seat and chips are kept; the seat shows the current
+   * name. The hand being played keeps the names it began with, so its record does not change halfway.
+   */
+  connect(playerId: string, currentName: string, now: number): void {
+    this.rename(playerId, currentName);
+    this.setConnected(playerId, true, now);
   }
 
   /**
