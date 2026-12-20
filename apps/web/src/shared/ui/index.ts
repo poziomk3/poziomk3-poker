@@ -1,6 +1,7 @@
 export { Avatar } from './Avatar/Avatar';
 export { Button, LinkButton } from './Button/Button';
 export { Drawer } from './Drawer/Drawer';
+export { FrequencyGrid } from './FrequencyGrid/FrequencyGrid';
 export { IconButton } from './IconButton/IconButton';
 export { InputRow } from './InputRow/InputRow';
 export { Page } from './Page/Page';

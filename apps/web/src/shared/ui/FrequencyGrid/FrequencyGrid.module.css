@@ -1,0 +1,35 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 2px;
+  width: 100%;
+  max-width: 560px;
+}
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  /* The gold rises from the bottom of the cell by the share of the time the hand is played. */
+  background: linear-gradient(to top, var(--gold) var(--fill), #ffffff10 var(--fill));
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: clamp(8px, 1.9vw, 12px);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.dark {
+  color: #1a1203;
+}
+.cell:hover,
+.picked {
+  border-color: var(--text);
+}
+.cell:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  z-index: 1;
+}
