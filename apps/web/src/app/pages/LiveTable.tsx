@@ -4,7 +4,18 @@ import type { User } from '@/shared/api';
 import { armAudioUnlock, getVolume, isMuted, setMuted, setVolume, sounds } from '@/shared/audio';
 import { cx } from '@/shared/lib';
 import { navigate } from '@/shared/router';
-import { Controls, Felt, Lobby, useGameSounds, useNow, usePacedView, useTable, useTurnTicks } from '@/features/table';
+import {
+  Controls,
+  Felt,
+  Lobby,
+  useEmoteSender,
+  useEmoteSounds,
+  useGameSounds,
+  useNow,
+  usePacedView,
+  useTable,
+  useTurnTicks,
+} from '@/features/table';
 import { History } from '@/features/history';
 import { HostPanel } from '@/features/host';
 import { ReviewPanel, ReviewToast, useReview, useReviewPreference } from '@/features/review';
@@ -15,7 +26,9 @@ type Drawer = 'host' | 'history' | null;
 
 /** A table you are connected to: header, lobby or felt + controls, and the side drawers. */
 export function LiveTable({ id, user }: { id: string; user: User }) {
-  const { view: liveView, error, connected, send, history, review } = useTable(id, true);
+  const { view: liveView, error, connected, send, history, review, emotes } = useTable(id, true);
+  const { sendEmote, cooling } = useEmoteSender(send);
+  useEmoteSounds(emotes);
   // Other players' actions are shown a beat apart, so a run of instant folds and calls can be followed.
   const view = usePacedView(liveView);
   const [reviewOn, setReviewOn] = useReviewPreference();
@@ -81,6 +94,8 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
           onClick: onReviewClick,
         }}
         onLeave={() => (send({ t: 'leave' }), navigate('/'))}
+        onEmote={sendEmote}
+        emoteCooling={cooling}
       />
 
       <div className={s.tableBody}>
@@ -88,7 +103,7 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
           <Lobby view={view} userName={user.name} isHost={isHost} send={send} link={link} />
         ) : (
           <>
-            <Felt view={view} onSit={(seat) => send({ t: 'join', name: user.name, seat })} />
+            <Felt view={view} emotes={emotes} onSit={(seat) => send({ t: 'join', name: user.name, seat })} />
             <Controls
               view={view}
               onAction={(action: Action) => send({ t: 'action', action })}

@@ -8,7 +8,8 @@ import { useDismiss } from './useDismiss';
 interface Props {
   icon: LucideIcon;
   label: string;
-  children: ReactNode;
+  /** The content, or a function of `close` for content that closes the panel itself (after a choice). */
+  children: ReactNode | ((close: () => void) => ReactNode);
 }
 
 /** An icon button that opens a small panel under it; a click outside or Escape closes it. */
@@ -22,7 +23,7 @@ export function Popover({ icon, label, children }: Props) {
       <IconButton icon={icon} label={label} active={open} aria-expanded={open} onClick={() => setOpen((v) => !v)} />
       {open && (
         <div className={cx('u-slide-in', s.panel)} role="dialog" aria-label={label}>
-          {children}
+          {typeof children === 'function' ? children(close) : children}
         </div>
       )}
     </div>

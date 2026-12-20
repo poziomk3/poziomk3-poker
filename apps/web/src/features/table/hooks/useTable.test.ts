@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWebSocket } from '@/test/fakeWebSocket';
 import { makeView } from '@/test/fixtures';
+import { EMOTE_SHOW_MS } from '../lib/emotes';
 import { useNow, useTable } from './useTable';
 
 beforeEach(() => {
@@ -39,6 +40,33 @@ describe('useTable', () => {
     const left = result.current.view!.deadline! - Date.now();
     expect(left).toBeGreaterThan(29_000);
     expect(left).toBeLessThanOrEqual(30_000);
+  });
+
+  it('shows an emote over its seat for a few seconds, then removes it', () => {
+    const { result } = renderHook(() => useTable('ABCDEF', true));
+    act(() => FakeWebSocket.last.open());
+    act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 2, id: 'clap' }));
+    expect(result.current.emotes[2]?.id).toBe('clap');
+    act(() => void vi.advanceTimersByTime(EMOTE_SHOW_MS - 1));
+    expect(result.current.emotes[2]?.id).toBe('clap');
+    act(() => void vi.advanceTimersByTime(2));
+    expect(result.current.emotes).toEqual({});
+  });
+
+  it('replaces an emote with the next one from the same seat, which then lasts its full time', () => {
+    const { result } = renderHook(() => useTable('ABCDEF', true));
+    act(() => FakeWebSocket.last.open());
+    act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 1, id: 'laugh' }));
+    const first = result.current.emotes[1]!.key;
+    act(() => void vi.advanceTimersByTime(EMOTE_SHOW_MS - 500));
+    act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 1, id: 'freeze' }));
+    expect(result.current.emotes[1]).toMatchObject({ id: 'freeze' });
+    expect(result.current.emotes[1]!.key).not.toBe(first);
+    // The first one's timer must not remove the second early.
+    act(() => void vi.advanceTimersByTime(600));
+    expect(result.current.emotes[1]?.id).toBe('freeze');
+    act(() => void vi.advanceTimersByTime(EMOTE_SHOW_MS));
+    expect(result.current.emotes).toEqual({});
   });
 
   it('keeps the latest view, history and review from the server', () => {

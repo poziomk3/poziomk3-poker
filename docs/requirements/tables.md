@@ -30,6 +30,8 @@ Goal: create a table in seconds and play No-Limit Hold'em with friends, with opt
 - Chat, emotes, hand log, sounds, animations. [Proposed, P1]
 - Seat/lobby: ready check, host starts game; late join between hands. [Proposed]
 
+- **Emotes** [Decided]: seated players can send short animated reactions that appear beside their avatar for a few seconds. There are 20, in three groups: everyday reactions, poker ones (fire, shark, fish, bluff...) and freezing ones (freeze, ice cold, ice cube, snowman) that also frost over the sender's seat with falling snow. They are a fixed list, no free text, so there is nothing to moderate. The server throttles them per player (at least 1.5 s apart, at most 5 in 20 s) and the client mirrors the rule so the buttons wait instead of erroring. Emotes are relayed to everyone and are not saved with the table. [Proposed: whether the host can switch them off for the table.]
+
 ## 3. Tournament mode - P1/P2
 - Fixed starting stacks, blind levels on a timer, eliminations, payouts/placement, late registration optional. [Owner: "cash or tournament style"; details Proposed]
 

@@ -44,4 +44,15 @@ describe('Popover', () => {
     await userEvent.click(screen.getByRole('button', { name: 'elsewhere' }));
     expect(screen.queryByText('the rules')).not.toBeInTheDocument();
   });
+
+  it('lets its content close it, for choices that are done once picked', async () => {
+    render(
+      <Popover icon={Info} label="Pick">
+        {(close) => <button onClick={close}>choose</button>}
+      </Popover>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Pick' }));
+    await userEvent.click(screen.getByRole('button', { name: 'choose' }));
+    expect(screen.queryByRole('button', { name: 'choose' })).not.toBeInTheDocument();
+  });
 });

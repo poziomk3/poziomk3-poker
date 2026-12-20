@@ -153,6 +153,27 @@ describe('LiveTable', () => {
     expect(localStorage.getItem('poker.review')).toBe('off');
   });
 
+  it('sends an emote from the picker, which closes itself, and then makes you wait', async () => {
+    const ws = open();
+    await userEvent.click(screen.getByRole('button', { name: 'Emotes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Ice cold' }));
+    expect(sent(ws)).toContainEqual({ t: 'emote', id: 'cold' });
+    expect(screen.queryByRole('button', { name: 'Ice cold' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Emotes' }));
+    expect(screen.getByRole('button', { name: 'Ice cold' })).toBeDisabled();
+  });
+
+  it('shows an emote from the server over the right seat', () => {
+    open();
+    act(() => FakeWebSocket.last.receive({ t: 'emote', seat: 1, id: 'shark' }));
+    expect(screen.getByRole('img', { name: 'Shark' })).toBeInTheDocument();
+  });
+
+  it('offers no emotes to someone who is only watching', () => {
+    open(makeView({ you: null }), bob);
+    expect(screen.queryByRole('button', { name: 'Emotes' })).not.toBeInTheDocument();
+  });
+
   it('leaves the table', async () => {
     const ws = open();
     await userEvent.click(screen.getByRole('button', { name: 'Leave table' }));

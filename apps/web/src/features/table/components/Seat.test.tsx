@@ -140,4 +140,28 @@ describe('Seat', () => {
       expect(fill(container)?.style.transform).toBe('scaleX(0.3)');
     });
   });
+
+  describe('emotes', () => {
+    it('shows a reaction beside the avatar', () => {
+      render(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'clap', key: 1 }} />);
+      expect(screen.getByRole('img', { name: 'Well played' })).toHaveTextContent('👏');
+    });
+
+    it('shows nothing without one', () => {
+      render(<Seat {...base} seat={makeSeat(1)} />);
+      expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    });
+
+    it('freezes the seat and lets it snow for an ice emote', () => {
+      const { container } = render(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'freeze', key: 1 }} />);
+      expect(container.querySelector('[class*="seat"][class*="frozen"]')).not.toBeNull();
+      expect(container.querySelectorAll('[class*="flake"]').length).toBeGreaterThan(3);
+    });
+
+    it('leaves an ordinary emote unfrozen, without snow', () => {
+      const { container } = render(<Seat {...base} seat={makeSeat(1)} emote={{ id: 'laugh', key: 1 }} />);
+      expect(container.querySelector('[class*="frozen"]')).toBeNull();
+      expect(container.querySelector('[class*="flake"]')).toBeNull();
+    });
+  });
 });

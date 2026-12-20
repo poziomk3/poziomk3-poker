@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { TableView } from '@poker/table';
+import type { ActiveEmote } from '../lib/emotes';
 import { cx } from '@/shared/lib';
 import { PlayingCard } from '@/shared/ui';
 import { POT_POS, betPos, cardsBelow, dealerPos, seatPos } from '../lib/layout';
@@ -12,10 +13,12 @@ import s from './Felt.module.css';
 interface Props {
   view: TableView;
   onSit: (seat: number) => void;
+  /** Reactions being shown, by seat. */
+  emotes?: Record<number, ActiveEmote>;
 }
 
 /** The oval table: pot, board, dealer button, bets and every seat. */
-export function Felt({ view, onSit }: Props) {
+export function Felt({ view, onSit, emotes }: Props) {
   const n = view.seats.length;
   const anchor = view.you ?? 0;
   useNow(view.deadline !== null);
@@ -142,6 +145,8 @@ export function Felt({ view, onSit }: Props) {
                     board={view.board}
                     showBadge={!showResult}
                     below={cardsBelow(p)}
+                    emote={emotes?.[i]}
+                    emoteSide={p.x <= 50 ? 'right' : 'left'}
                     timer={
                       view.toAct === i && view.deadline
                         ? { deadline: view.deadline, totalMs: view.settings.turnSeconds * 1000 }

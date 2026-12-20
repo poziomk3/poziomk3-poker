@@ -89,7 +89,7 @@ test/               shared test helpers (a fake TABLES namespace)
 
 | ID | Rule | Enforced by |
 |---|---|---|
-| K1 | No game rules in the Worker. Routes validate input and call `@poker/table`. The Durable Object parses, dispatches, persists, broadcasts. | review |
+| K1 | No game rules in the Worker. Routes validate input and call `@poker/table`. The Durable Object parses, dispatches, persists, broadcasts. Transient messages that change nothing (emotes) are relayed to every socket without being saved. | review |
 | K2 | Only `table-do/TableDO.ts` imports `cloudflare:workers`. Everything else runs in plain Node so it can be unit-tested. | lint |
 | K3 | Every external input (HTTP body, query, WebSocket message, OAuth response) is validated once at the boundary and then trusted inside. | review, tests |
 | K4 | Secrets come from `env`, never from code, and are never logged. `DEV_LOGIN` is read in exactly one place. | review |

@@ -1,0 +1,182 @@
+/* A round glass bubble next to the avatar, on the side facing the middle of the table. */
+.bubble {
+  position: absolute;
+  top: 0.2em;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%), #0d1824e6;
+  border: 0.12em solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation:
+    emote-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards,
+    emote-out 0.4s ease-in 2.8s forwards;
+}
+.right {
+  left: calc(100% - 0.2em);
+}
+.left {
+  right: calc(100% - 0.2em);
+}
+.glyph {
+  display: block;
+  font-size: 1.9em;
+  line-height: 1;
+}
+.bounce {
+  animation: emote-bounce 0.7s ease-in-out 0.3s 3;
+}
+.shake {
+  animation: emote-shake 0.18s linear 0.3s 8;
+}
+.spin {
+  animation: emote-spin 1.1s ease-in-out 0.3s 2;
+}
+.pulse {
+  animation: emote-pulse 0.5s ease-in-out 0.3s 5 alternate;
+}
+.wobble {
+  animation: emote-wobble 0.9s ease-in-out 0.3s 3;
+}
+.float {
+  animation: emote-float 1s ease-in-out 0.3s 2;
+}
+@keyframes emote-in {
+  from {
+    transform: scale(0.2) rotate(-25deg);
+    opacity: 0;
+  }
+}
+@keyframes emote-out {
+  to {
+    transform: translateY(-0.8em) scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes emote-bounce {
+  50% {
+    transform: translateY(-0.28em) scale(1.12);
+  }
+}
+@keyframes emote-shake {
+  25% {
+    transform: translateX(-0.07em) rotate(-8deg);
+  }
+  75% {
+    transform: translateX(0.07em) rotate(8deg);
+  }
+}
+@keyframes emote-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes emote-pulse {
+  to {
+    transform: scale(1.25);
+  }
+}
+@keyframes emote-wobble {
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes emote-float {
+  50% {
+    transform: translateY(-0.22em);
+    opacity: 0.8;
+  }
+}
+
+/* Snow over a frozen seat. It falls from above the avatar to the name plate. */
+.snow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.6em;
+  height: 6em;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.flake {
+  position: absolute;
+  top: 0;
+  color: #d9f1ff;
+  font-style: normal;
+  text-shadow: 0 0 0.4em #8fd3ff;
+  opacity: 0;
+  animation: flake-fall 1.9s linear infinite;
+}
+@keyframes flake-fall {
+  0% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(5.4em) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+/* The picker */
+.picker {
+  display: grid;
+  gap: 10px;
+  width: 270px;
+}
+.group-title {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.pick {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  font-size: 24px;
+  line-height: 1;
+  background: #ffffff0d;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition:
+    transform 0.1s,
+    background 0.12s;
+}
+.pick:hover:not(:disabled) {
+  background: #ffffff20;
+  transform: translateY(-2px) scale(1.06);
+}
+.pick:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.ice .pick {
+  background: #8fd3ff14;
+  border-color: #8fd3ff40;
+}
+.ice .pick:hover:not(:disabled) {
+  background: #8fd3ff2e;
+}
+.cooling {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}

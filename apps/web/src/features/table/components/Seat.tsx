@@ -3,8 +3,10 @@ import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
+import { type ActiveEmote, isIce } from '../lib/emotes';
 import { handInfo } from '../lib/handInfo';
 import { barScale } from '../lib/turnBar';
+import { EmoteBubble, Snowfall } from './EmoteBubble';
 import s from './Seat.module.css';
 
 interface Props {
@@ -22,6 +24,9 @@ interface Props {
   timer: { deadline: number; totalMs: number } | null;
   /** Hold the cards below the name instead of above it (seats in the top half of the table). */
   below?: boolean;
+  /** A reaction being shown, and which side of the avatar it appears on (towards the middle of the table). */
+  emote?: ActiveEmote;
+  emoteSide?: 'left' | 'right';
 }
 
 const LABEL: Record<string, string> = { fold: 'Fold', check: 'Check', call: 'Call', raise: 'Raise' };
@@ -54,7 +59,19 @@ function TurnBar({ timer }: { timer: Props['timer'] }) {
   );
 }
 
-export function Seat({ seat, handNumber, active, mine, winner, board, showBadge, timer, below }: Props) {
+export function Seat({
+  seat,
+  handNumber,
+  active,
+  mine,
+  winner,
+  board,
+  showBadge,
+  timer,
+  below,
+  emote,
+  emoteSide = 'right',
+}: Props) {
   const la = seat.lastAction;
   const actionText = la ? actionLabel(la) : null;
   const size = mine ? 'lg' : 'md';
@@ -75,6 +92,7 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
         seat.folded && s.folded,
         mine && s.mine,
         winner > 0 && s.winner,
+        emote && isIce(emote.id) && s.frozen,
         !(seat.inHand || seat.cards) && s.idle,
       )}
     >
@@ -100,6 +118,8 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
         })}
       </div>
       <div className={s.id}>
+        {emote && isIce(emote.id) && <Snowfall key={`snow-${emote.key}`} />}
+        {emote && <EmoteBubble key={emote.key} emote={emote} side={emoteSide} />}
         <Avatar name={seat.name} size="lg" className={s.avatar}>
           {!seat.connected && (
             <span className={s.offline} title="Disconnected">

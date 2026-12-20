@@ -127,6 +127,13 @@ const guard = (fn: () => void) => () => {
 };
 
 export const sounds = {
+  /** A soft pop when someone sends an emote. */
+  emote: guard(() => tone(520, 0, 0.09, { type: 'triangle', vol: 0.07, to: 780 })),
+  /** A few glassy notes for the freezing emotes. */
+  freeze: guard(() => {
+    [2093, 2637, 3136].forEach((f, i) => tone(f, i * 0.07, 0.35, { vol: 0.045 }));
+    noise(0, 0.25, 7000, 0.04, 2);
+  }),
   /** Card slid across felt. */
   deal: guard(() => noise(0, 0.08, 2600, 0.11, 0.9)),
   /** Board card turned over. */
