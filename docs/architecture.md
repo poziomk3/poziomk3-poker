@@ -75,6 +75,20 @@ features/<name>/
 | C6 | Conditional classes use `cx(...)` from `@/shared/lib`; template-string class names are a lint error. | lint |
 | C7 | Keyframes live in the module of the component that uses them. Motion shared by several components is a global `u-*` utility class (`u-slide-in`, tuned with the `--sx` and `--slide-ms` custom properties), because a module cannot reference a global keyframe by name. | review |
 
+### Text and languages
+
+Only English exists today, but no sentence is written inside a component, so adding a language is translating catalogs rather than hunting through the code. The small typed layer is in `shared/i18n`; it uses the ICU message syntax, so the catalogs can move to a library or a translation service later without being rewritten.
+
+| ID | Rule | Enforced by |
+|---|---|---|
+| I1 | Words on screen live in a `messages.ts` beside the feature (also `app/`, `shared/ui`, `shared/api`), made with `createMessages({ en: {...} })`. A component calls `const t = useText()` and writes `t('hero.title')`. No literal text in JSX, and none in `aria-label`, `title`, `placeholder`, `alt` or `label` (the brand name `p3poker` is the one exception). | lint `no-restricted-syntax` |
+| I2 | Keys are `area.part` (`lobby.start`, `info.refills.off`) and the English catalog is the source of truth: it types the keys. Another language goes beside `en` in the same call and may be partial; a missing message falls back to English. | types, `catalogs.test.ts` |
+| I3 | Never build a sentence by joining pieces or by choosing between words in code. Use placeholders and the ICU forms: `{name}`, `{n, plural, one {# card} other {# cards}}`, `{kind, select, a {..} other {..}}`, `{chips, number}`. Translators may reorder words but not code. | review, `catalogs.test.ts` parses every message |
+| I4 | Code never compares or branches on translated text. A value that is shown carries an id (`presets` have `id: 'allin'`, a hand has `id: 'flush'`) and the screen turns it into words. | review |
+| I5 | Pure `lib/` code does not call a hook: it receives the translator as an argument (`actionText(a, kind, t)`, typed with the feature's `Text`). | review |
+
+To add a language: add its code to `LOCALES` in `shared/i18n/locale.ts`, then add the translations beside each `en` catalog. `catalogs.test.ts` fails if a translation uses different placeholders from the English text or names a message that does not exist. `pickLocale(navigator.languages)` chooses the language; there is no switcher in the UI yet.
+
 ## 4. Worker (`apps/worker/src`)
 
 ```
@@ -142,6 +156,8 @@ npm run audit:prod     known vulnerabilities in shipped dependencies
 ## 9. Known gaps (be honest)
 
 - Component stylesheets still contain one-off hex colours (C3). Move them to tokens when you touch a file.
+- Some English still comes from outside the web app, so it is not translatable yet: the review's headlines, takeaways, stat labels and assumed ranges (`packages/review`), error text from the table and the Worker, the hand names the table sends with a result, and the emote `label` in `@poker/table` (the web app ignores it). The way to fix each is to send an id plus values and let the web app word it, as already done for presets and hand names under a player's name.
+- Numbers shown with `toLocaleString()` follow the browser's language, not the app's; new code should use `{n, number}`. The keyboard shortcuts (F, C, R, X) are fixed letters, not translated.
 - There is no browser end-to-end test in CI. Component and integration tests run in jsdom against a fake `WebSocket`; the local `npm run dev` (plus `npm run smoke -w @poker/worker`) is the real end-to-end check.
 - `TableDO` itself is not unit-tested (it needs the Workers runtime). Its logic lives in `dispatch.ts` and `alarms.ts`, which are.
 - Coverage numbers are not collected.
