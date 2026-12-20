@@ -1,0 +1,104 @@
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 16px 0;
+}
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(26px, 4vw, 34px);
+}
+.card {
+  display: grid;
+  gap: 22px;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.preview {
+  font-size: 20px;
+}
+.name {
+  margin: 0 0 6px;
+  font: 700 22px var(--font-display);
+}
+.nameForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 240px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.field small {
+  font-weight: 400;
+}
+.chooser {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.chooser legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0b121980;
+  cursor: pointer;
+}
+.option:has(input:checked) {
+  border-color: var(--gold);
+  background: #f0b4290f;
+}
+.option[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.option input {
+  margin-top: 3px;
+  accent-color: var(--gold);
+}
+.option span {
+  display: grid;
+  gap: 2px;
+}
+.upload {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.note {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff08;
+  color: var(--muted);
+  font-size: 14px;
+}
+.note p {
+  margin: 0 0 12px;
+}
+.ok {
+  margin: 0;
+  color: #6fe3a0;
+}

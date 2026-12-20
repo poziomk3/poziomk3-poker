@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   getMe: vi.fn(),
   logout: vi.fn(),
   guestLogin: vi.fn(),
+  getProfile: vi.fn(),
   createTable: vi.fn(),
   tableExists: vi.fn(),
   googleLoginUrl: (next: string) => `/api/auth/google?next=${encodeURIComponent(next)}`,
@@ -101,6 +102,35 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Back to p3poker' }));
     expect(window.location.pathname).toBe('/');
     expect(await screen.findByText('Poker night, no setup.')).toBeInTheDocument();
+  });
+
+  it('shows the account page at /account: a sign-in prompt to visitors, the profile to a signed-in player', async () => {
+    goTo('/account');
+    api.getMe.mockResolvedValue(null);
+    const { unmount } = render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Your account' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Sign in with Google' })[0]).toHaveAttribute(
+      'href',
+      '/api/auth/google?next=%2Faccount',
+    );
+    unmount();
+
+    api.getMe.mockResolvedValue(google);
+    api.getProfile.mockResolvedValue({
+      enabled: true,
+      profile: { name: 'Alice', avatarMode: 'generated', hasGooglePhoto: false, hasUpload: false, updatedAt: 1 },
+    });
+    render(<App />);
+    expect(await screen.findByLabelText(/Display name/)).toHaveValue('Alice');
+  });
+
+  it('reaches the account page from the top bar without reloading', async () => {
+    api.getMe.mockResolvedValue(google);
+    api.getProfile.mockResolvedValue({ enabled: false, profile: null });
+    render(<App />);
+    await userEvent.click(within(await screen.findByRole('banner')).getByRole('link', { name: 'Your account' }));
+    expect(window.location.pathname).toBe('/account');
+    expect(await screen.findByLabelText(/Display name/)).toBeInTheDocument();
   });
 
   it('has a footer on the home page but not at a table', async () => {
