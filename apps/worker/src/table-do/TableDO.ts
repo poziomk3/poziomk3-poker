@@ -1,14 +1,8 @@
 import { DurableObject } from 'cloudflare:workers';
-import { Table, TableError, type ClientMessage, type ServerMessage, type TableSettings, type TableState } from '@poker/table';
-import type { Env } from './env';
-
-interface Attachment {
-  playerId: string;
-  name: string;
-}
-
-/** Idle tables (no sockets, nothing scheduled) are deleted after this long. */
-const EXPIRE_MS = 6 * 60 * 60 * 1000;
+import { Table, TableError, type ServerMessage, type TableSettings, type TableState } from '@poker/table';
+import type { Env } from '../env';
+import { type Presence, isHandActive, nextAlarmAt, shouldExpire, shouldTick } from './alarms';
+import { type Attachment, dispatch } from './dispatch';
 
 /**
  * One Durable Object per table. Holds the authoritative game state, so hidden cards
@@ -68,53 +62,15 @@ export class TableDO extends DurableObject<Env> {
   }
 
   async webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
-    const table = this.table;
     const who = ws.deserializeAttachment() as Attachment | null;
-    if (!table || !who) return;
-    try {
-      if (typeof data !== 'string' || data.length > 2000) throw new TableError('bad message');
-      const msg = JSON.parse(data) as ClientMessage;
-      const now = Date.now();
-      switch (msg.t) {
-        case 'join':
-          table.join(who.playerId, typeof msg.name === 'string' && msg.name ? msg.name : who.name, now, msg.seat);
-          break;
-        case 'start':
-          table.startGame(who.playerId, now);
-          break;
-        case 'action':
-          table.act(who.playerId, msg.action, now);
-          break;
-        case 'rebuy':
-          table.rebuy(who.playerId, now);
-          break;
-        case 'leave':
-          table.leave(who.playerId, now);
-          break;
-        case 'settings':
-          table.updateSettings(who.playerId, msg.settings, now);
-          break;
-        case 'kick':
-          table.kick(who.playerId, msg.seat, now);
-          break;
-        case 'show':
-          table.showCards(who.playerId, Array.isArray(msg.cards) ? msg.cards.filter((n) => Number.isInteger(n)) : []);
-          break;
-        case 'review':
-          ws.send(JSON.stringify({ t: 'review', data: table.reviewDataFor(who.playerId) } satisfies ServerMessage));
-          return;
-        case 'history':
-          ws.send(JSON.stringify({ t: 'history', hands: table.historyFor(who.playerId) } satisfies ServerMessage));
-          return;
-        default:
-          throw new TableError('unknown message');
-      }
-      await this.persist();
-      this.broadcast();
-    } catch (e) {
-      const message = e instanceof TableError ? e.message : 'invalid request';
-      ws.send(JSON.stringify({ t: 'error', message } satisfies ServerMessage));
+    if (!this.table || !who) return;
+    const outcome = dispatch(this.table, who, data, Date.now());
+    if (outcome.kind === 'reply') {
+      ws.send(JSON.stringify(outcome.message));
+      return;
     }
+    await this.persist();
+    this.broadcast();
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
@@ -138,23 +94,26 @@ export class TableDO extends DurableObject<Env> {
     const table = this.table;
     if (!table) return;
     const now = Date.now();
-    const anyone = this.ctx.getWebSockets().length > 0;
-    const handActive = table.state.hand !== null && table.state.hand.street !== 'complete';
-    // With nobody connected, let a running hand finish but do not start new ones.
-    if (anyone || handActive) {
-      if (table.tick(now)) {
-        await this.persist();
-        this.broadcast();
-        return;
-      }
+    const presence = this.presence();
+    if (shouldTick(presence) && table.tick(now)) {
+      await this.persist();
+      this.broadcast();
+      return;
     }
     const last = (await this.ctx.storage.get<number>('lastActivity')) ?? now;
-    if (!anyone && !handActive && now - last >= EXPIRE_MS) {
+    if (shouldExpire(presence, last, now)) {
       await this.ctx.storage.deleteAll();
       this.table = null;
       return;
     }
     await this.schedule();
+  }
+
+  private presence(): Presence {
+    return {
+      anyone: this.ctx.getWebSockets().length > 0,
+      handActive: !!this.table && isHandActive(this.table.state),
+    };
   }
 
   private async persist(): Promise<void> {
@@ -164,12 +123,7 @@ export class TableDO extends DurableObject<Env> {
   }
 
   private async schedule(): Promise<void> {
-    const wake = this.table?.nextWakeup() ?? null;
-    const anyone = this.ctx.getWebSockets().length > 0;
-    const handActive = !!this.table?.state.hand && this.table.state.hand.street !== 'complete';
-    // Paused tables (nobody connected) only need an expiry check, not a game tick.
-    const t = wake !== null && (anyone || handActive) ? wake : Date.now() + EXPIRE_MS;
-    await this.ctx.storage.setAlarm(Math.max(t, Date.now() + 50));
+    await this.ctx.storage.setAlarm(nextAlarmAt(this.table?.nextWakeup() ?? null, this.presence(), Date.now()));
   }
 
   private broadcast(): void {

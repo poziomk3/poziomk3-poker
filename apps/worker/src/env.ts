@@ -1,4 +1,5 @@
-import type { TableDO } from './table-do';
+import type { TableDO } from './table-do/TableDO';
+import type { Session } from './auth/session';
 
 export interface Env {
   TABLES: DurableObjectNamespace<TableDO>;
@@ -9,3 +10,6 @@ export interface Env {
   /** Local development only. */
   DEV_LOGIN?: string;
 }
+
+/** The Hono environment: bindings plus the session the middleware attaches to each request. */
+export type AppEnv = { Bindings: Env; Variables: { session: Session | null } };
