@@ -66,7 +66,7 @@
 }
 .plate {
   position: relative;
-  margin-top: -0.75em;
+  margin-top: -1.7em;
   min-width: 7.6em;
   max-width: 10.6em;
   padding: 0.4em 1.1em 1.15em;
@@ -144,17 +144,26 @@
     0 0 0 0.12em rgba(0, 0, 0, 0.35),
     inset 0 0 0 0.14em rgba(255, 255, 255, 0.45);
 }
+/* Top right of the avatar: the bottom of it is tucked under the name plate. */
 .offline {
   position: absolute;
-  right: -0.2em;
-  bottom: -0.2em;
+  right: -0.15em;
+  top: -0.15em;
+  z-index: 3;
   background: var(--red);
+  color: #fff;
+  border: 0.12em solid #0d1824;
   border-radius: 50%;
-  width: 1.2em;
-  height: 1.2em;
+  width: 1.55em;
+  height: 1.55em;
   font-size: 0.8em;
   display: grid;
   place-items: center;
+  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.6);
+}
+.offline svg {
+  width: 0.95em;
+  height: 0.95em;
 }
 .badge {
   position: absolute;

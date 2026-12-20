@@ -3,6 +3,7 @@ import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
 import { cx } from '@/shared/lib';
 import { Avatar, PlayingCard } from '@/shared/ui';
+import { WifiOff } from 'lucide-react';
 import type { EmoteId } from '@poker/table';
 import { type ActiveEmote, frostsSeat } from '../lib/emotes';
 import { handInfo } from '../lib/handInfo';
@@ -131,7 +132,7 @@ export function Seat({
         <Avatar name={seat.name} size="lg" className={s.avatar}>
           {!seat.connected && (
             <span className={s.offline} title="Disconnected">
-              !
+              <WifiOff aria-hidden="true" />
             </span>
           )}
         </Avatar>
