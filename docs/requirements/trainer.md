@@ -3,9 +3,14 @@
 Goal: offer the tools existing GTO study sites offer, in one place, with progress tracking. [Owner]
 The owner will benchmark against existing sites and list the must-have tools (see open questions).
 
+## Status
+- Built: the trainer hub at `/trainer` and the bet-sizing maths page at `/trainer/math` (calculator for pot odds, equity needed, minimum defence, bluff break-even, bluffs in a balanced range and SPR, a table for the usual bet sizes, and the formulas written out). It needs no account, so guests can use it.
+- Next: equity calculator and the 13x13 grid (neither needs solver data), then hand-history parser and replay, then our own preflop solver and the tools on top of it.
+- Benchmark: GTO Wizard. Its Study, Practice (Trainer), Range Builder and Analyzer are the tools to match; its library of millions of solved spots is not. Where we have no data the app says so.
+
 ## 1. Theory (static content) - P0
 - Pure theory pages with explanations and the math: pot odds, equity, EV, minimum defense frequency, alpha, fold equity, break-even bluff percentage, SPR, blockers, MDF vs bet size, combinatorics. [Owner]
-- Interactive formula widgets (enter pot/bet, see required equity). [Proposed]
+- Interactive formula widgets (enter pot/bet, see required equity). [Built: `/trainer/math`]
 - Glossary. [Proposed]
 
 ## 2. Range study - P0 (preflop), P1 (postflop)

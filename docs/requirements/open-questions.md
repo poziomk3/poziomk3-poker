@@ -1,7 +1,7 @@
 # Open Questions
 
 1. ~~Build order~~ Decided: tables -> review -> trainer.
-2. Trainer must-have tools: owner to list the competitor sites/features to match.
+2. Trainer must-have tools: benchmark is GTO Wizard (Study, Practice, Range Builder, Analyzer / hand import). Open: which come first after the maths tools, and which can wait.
 3. ~~Solver data source~~ Decided: ship a licence-clean "math check" review first (equity vs pot odds), then generate our own preflop strategies with a self-written CFR solver (6-max, 100bb); postflop later from offline-solved spots. Open: stack depths and formats beyond that, and a licence for any third-party data if we ever want it. (postflop-solver / WASM Postflop and TexasSolver are AGPL-3.0: running them offline and shipping only the output is the safe way to use them; embedding them would force publishing the app's source.)
 4. Hand-history import: confirm GGPoker export format and its terms of service; any other sites?
 5. Post-hand review: postflop scope and how to estimate opponent ranges; should "hide reviews" also be a table-level host option?
