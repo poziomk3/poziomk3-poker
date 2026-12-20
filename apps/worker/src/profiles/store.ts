@@ -17,6 +17,11 @@ export interface StoredAvatar {
   bytes: Uint8Array;
 }
 
+/** What to show for a player right now, and the version of it: a picture changes exactly when its version does. */
+export type ServedAvatar = { version: number } & (
+  ({ kind: 'upload' } & StoredAvatar) | { kind: 'google'; url: string }
+);
+
 /** Where profiles are kept. D1 in production, an in-memory SQLite in tests. */
 export interface ProfileStore {
   get(playerId: string): Promise<Profile | null>;
@@ -26,9 +31,8 @@ export interface ProfileStore {
   setMode(playerId: string, mode: AvatarMode, now: number): Promise<Profile | null>;
   saveUpload(playerId: string, avatar: StoredAvatar, now: number): Promise<Profile | null>;
   removeUpload(playerId: string, now: number): Promise<Profile | null>;
-  upload(playerId: string): Promise<StoredAvatar | null>;
-  /** The Google photo to show for this player, when their profile says to use it. */
-  googlePhoto(playerId: string): Promise<string | null>;
+  /** The picture to serve for this player (their upload or Google photo, whichever the profile says), or null. */
+  avatar(playerId: string): Promise<ServedAvatar | null>;
 }
 
 interface Row {
@@ -69,7 +73,20 @@ export class D1ProfileStore implements ProfileStore {
       .prepare(
         `INSERT INTO profiles (player_id, name, google_picture, avatar_mode, updated_at)
          VALUES (?1, ?2, ?3, CASE WHEN ?3 IS NULL THEN 'generated' ELSE 'google' END, ?4)
-         ON CONFLICT (player_id) DO UPDATE SET google_picture = excluded.google_picture`,
+         ON CONFLICT (player_id) DO UPDATE SET
+           -- A photo seen for the first time becomes the picture, unless one was already chosen. Accounts older than
+           -- profiles were created without a photo and would otherwise stay generated for good.
+           avatar_mode = CASE
+             WHEN profiles.google_picture IS NULL AND excluded.google_picture IS NOT NULL
+               AND profiles.avatar_mode = 'generated' THEN 'google'
+             ELSE profiles.avatar_mode
+           END,
+           -- A different photo is a different picture: bump the version so nobody keeps showing the old one.
+           updated_at = CASE
+             WHEN profiles.google_picture IS NOT excluded.google_picture THEN excluded.updated_at
+             ELSE profiles.updated_at
+           END,
+           google_picture = excluded.google_picture`,
       )
       .bind(playerId, googleName, googlePicture, now)
       .run();
@@ -109,14 +126,13 @@ export class D1ProfileStore implements ProfileStore {
     );
   }
 
-  async upload(playerId: string): Promise<StoredAvatar | null> {
+  async avatar(playerId: string): Promise<ServedAvatar | null> {
     const r = await this.row(playerId);
-    if (!r || r.avatar_mode !== 'upload' || !r.avatar_b64 || !r.avatar_type) return null;
-    return { type: r.avatar_type, bytes: fromBase64(r.avatar_b64) };
-  }
-
-  async googlePhoto(playerId: string): Promise<string | null> {
-    const r = await this.row(playerId);
-    return r && r.avatar_mode === 'google' ? r.google_picture : null;
+    if (!r) return null;
+    if (r.avatar_mode === 'upload' && r.avatar_b64 && r.avatar_type)
+      return { kind: 'upload', version: r.updated_at, type: r.avatar_type, bytes: fromBase64(r.avatar_b64) };
+    if (r.avatar_mode === 'google' && r.google_picture)
+      return { kind: 'google', version: r.updated_at, url: r.google_picture };
+    return null;
   }
 }

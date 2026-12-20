@@ -96,7 +96,7 @@ migrations/         numbered D1 schema files, applied by wrangler; shipped files
 | K3 | Every external input (HTTP body, query, WebSocket message, OAuth response) is validated once at the boundary and then trusted inside. | review, tests |
 | K4 | Secrets come from `env`, never from code, and are never logged. `DEV_LOGIN` is read in exactly one place. | review |
 | K5 | Time-based work uses Durable Object alarms, never `setTimeout`. | review |
-| K6 | The D1 `DB` binding is optional. Code reaches it only through `profilesOf(env)`, which returns null without it, and a database error must never block sign-in or table play. Uploaded files are identified by their first bytes, never by name or declared type, and are served with `nosniff` and a sandboxing content policy. | review, tests |
+| K6 | The D1 `DB` binding is optional. Code reaches it only through `profilesOf(env)`, which returns null without it, and a database error must never block sign-in or table play. Uploaded files are identified by their first bytes, never by name or declared type, and are served with `nosniff` and a sandboxing content policy. Pictures are never cached blindly: `/api/avatar/:id` answers `private, no-cache` with an `ETag` made from the profile's version (a repeat visit costs a 304), and "no picture" is `no-store`. A long `max-age` here once made players' own and friends' pictures show stale ones for minutes. | review, tests |
 
 ## 5. Tests
 

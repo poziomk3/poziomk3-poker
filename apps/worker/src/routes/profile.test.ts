@@ -112,7 +112,7 @@ describe('uploading a picture', () => {
     expect(shown.headers.get('content-type')).toBe('image/png');
     expect(shown.headers.get('x-content-type-options')).toBe('nosniff');
     expect(shown.headers.get('content-security-policy')).toContain("default-src 'none'");
-    expect(shown.headers.get('cache-control')).toContain('max-age');
+    expect(shown.headers.get('cache-control')).toBe('private, no-cache');
     expect(new Uint8Array(await shown.arrayBuffer())).toEqual(PNG);
   });
 
@@ -244,5 +244,86 @@ describe('the Google photo', () => {
       const me = (await (await call('/api/me', as(cookiesFrom(res)), bare)).json()) as { user: { name: string } };
       expect(me.user.name).toBe('Alice G');
     });
+  });
+});
+
+describe('picture caching: a change must show up the next time anyone looks', () => {
+  const url = () => `/api/avatar/${idOf('Alice')}`;
+  const seen = (etag: string | null): RequestInit => ({ headers: { 'if-none-match': etag ?? '' } });
+
+  beforeEach(() => vi.useFakeTimers({ toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
+  it('is checked with the server every time, answering "unchanged" without resending the picture', async () => {
+    vi.setSystemTime(1000);
+    const cookie = await googleCookie('Alice');
+    await call('/api/profile/avatar', putPicture(cookie, PNG));
+    const first = await call(url());
+    expect(first.headers.get('cache-control')).toBe('private, no-cache');
+    const etag = first.headers.get('etag');
+    expect(etag).toBeTruthy();
+    const again = await call(url(), seen(etag));
+    expect(again.status).toBe(304);
+    expect(await again.text()).toBe('');
+    expect(again.headers.get('cache-control')).toBe('private, no-cache');
+  });
+
+  it('gets a new version tag whenever the picture or the choice changes, so nobody keeps the old one', async () => {
+    const cookie = await googleCookie('Alice');
+    vi.setSystemTime(1000);
+    await call('/api/profile/avatar', putPicture(cookie, PNG));
+    const first = (await call(url())).headers.get('etag');
+
+    vi.setSystemTime(2000);
+    await call(
+      '/api/profile/avatar',
+      putPicture(cookie, Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 9, 9, 9])),
+    );
+    const replaced = await call(url(), seen(first));
+    expect(replaced.status).toBe(200); // not 304: the old tag no longer matches
+    expect(replaced.headers.get('etag')).not.toBe(first);
+  });
+
+  it('never caches "no picture", so one chosen a moment later appears at once', async () => {
+    const cookie = await googleCookie('Alice');
+    vi.setSystemTime(1000);
+    await call('/api/profile', putJson(cookie, { name: 'Alice' })); // profile exists, picture is generated
+    const none = await call(url());
+    expect(none.status).toBe(404);
+    expect(none.headers.get('cache-control')).toBe('no-store');
+
+    vi.setSystemTime(2000);
+    await call('/api/profile/avatar', putPicture(cookie, PNG));
+    expect((await call(url())).status).toBe(200);
+  });
+
+  it('covers a stranger, a guest and a server without a database the same way', async () => {
+    for (const id of ['guest:abc', 'google:nobody']) {
+      const res = await call(`/api/avatar/${encodeURIComponent(id)}`);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('cache-control')).toBe('no-store');
+    }
+    const bare = makeEnv({ DEV_LOGIN: '1' });
+    expect((await call(url(), {}, bare)).headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('applies to the Google photo redirect too, so switching back to it is seen', async () => {
+    vi.setSystemTime(1000);
+    await new D1ProfileStore(env.DB!).signIn('google:99', 'Pat', PHOTO, 1000);
+    const id = encodeURIComponent('google:99');
+    const redirect = await call(`/api/avatar/${id}`);
+    expect(redirect.status).toBe(302);
+    expect(redirect.headers.get('cache-control')).toBe('private, no-cache');
+    const etag = redirect.headers.get('etag');
+    expect(etag).toBeTruthy();
+    expect((await call(`/api/avatar/${id}`, seen(etag))).status).toBe(304);
+
+    vi.setSystemTime(2000);
+    const store = new D1ProfileStore(env.DB!);
+    await store.setMode('google:99', 'generated', 2000);
+    await store.setMode('google:99', 'google', 3000);
+    const after = await call(`/api/avatar/${id}`, seen(etag));
+    expect(after.status).toBe(302); // a different version, so it is sent again
+    expect(after.headers.get('etag')).not.toBe(etag);
   });
 });

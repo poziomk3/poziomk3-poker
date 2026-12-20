@@ -89,21 +89,26 @@ profile.delete('/profile/avatar', async (c) => {
 profile.get('/avatar/:id', async (c) => {
   const id = c.req.param('id');
   const store = profilesOf(c.env);
-  const brief = { 'cache-control': 'public, max-age=300' };
-  if (!store || !id.startsWith('google:')) return new Response(null, { status: 404, headers: brief });
-  const upload = await store.upload(id);
-  if (upload) {
-    return new Response(upload.bytes, {
-      headers: {
-        ...brief,
-        'content-type': upload.type,
-        // Served from our own address, so make sure a browser can never treat it as anything but a picture.
-        'x-content-type-options': 'nosniff',
-        'content-security-policy': "default-src 'none'; sandbox",
-      },
-    });
-  }
-  const photo = await store.googlePhoto(id);
-  if (photo) return new Response(null, { status: 302, headers: { ...brief, location: photo } });
-  return new Response(null, { status: 404, headers: brief });
+  // "No picture" is never cached: the player may pick one a moment later, and a stale "none" would hide it.
+  const none = () => new Response(null, { status: 404, headers: { 'cache-control': 'no-store' } });
+  if (!store || !id.startsWith('google:')) return none();
+  const avatar = await store.avatar(id);
+  if (!avatar) return none();
+
+  // A picture is looked up again every time, but costs nothing to confirm: the version changes exactly when the picture
+  // or the choice does, so a browser (or a friend's) never keeps showing an old one.
+  const etag = `"${avatar.version}-${avatar.kind}"`;
+  const headers = { 'cache-control': 'private, no-cache', etag };
+  if (c.req.header('if-none-match') === etag) return new Response(null, { status: 304, headers });
+  if (avatar.kind === 'google')
+    return new Response(null, { status: 302, headers: { ...headers, location: avatar.url } });
+  return new Response(avatar.bytes, {
+    headers: {
+      ...headers,
+      'content-type': avatar.type,
+      // Served from our own address, so make sure a browser can never treat it as anything but a picture.
+      'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'none'; sandbox",
+    },
+  });
 });
