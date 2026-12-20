@@ -35,8 +35,8 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
 
 /* ---- top bar / pages ---- */
 .topbar { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #0b1016cc; backdrop-filter: blur(6px); }
-.brand { text-decoration: none; font-weight: 700; letter-spacing: .3px; }
-.brand .suit { color: var(--gold); }
+.brand { display: inline-flex; align-items: center; text-decoration: none; }
+.brand img { display: block; height: 32px; width: auto; }
 .who { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .home { padding-bottom: 40px; }
 .hero { text-align: center; padding: 40px 16px 8px; }
@@ -80,7 +80,8 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
   box-shadow: 0 0 0 .18em #7a5530, 0 2.2em 4em rgba(0,0,0,.65), inset 0 0 6em rgba(0,0,0,.5);
 }
 .rail { position: absolute; inset: 4%; border: .14em solid rgba(255,255,255,.09); border-radius: 50% / 50%; pointer-events: none; }
-.logo { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-weight: 800; letter-spacing: .12em; font-size: 2.8em; color: rgba(255,255,255,.07); pointer-events: none; white-space: nowrap; }
+.logo { position: absolute; left: 50%; top: 21%; transform: translateX(-50%); width: 19em; aspect-ratio: 243 / 67; pointer-events: none;
+  background: rgba(255,255,255,.08); -webkit-mask: url(/brand/p3poker-logo.svg) center / contain no-repeat; mask: url(/brand/p3poker-logo.svg) center / contain no-repeat; }
 .board { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); display: flex; gap: .55em; }
 .pot-area { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .3em; z-index: 3; }
 .pot-label { font-weight: 700; background: rgba(0,0,0,.45); border-radius: 1em; padding: .1em .8em; font-size: 1.1em; }
@@ -142,7 +143,7 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
 .card.face .r { font-size: 1.35em; line-height: 1; }
 .card.face .s { font-size: 1.5em; line-height: 1; }
 .card.lg.face .s { font-size: 2em; }
-.card.back { background: repeating-linear-gradient(45deg, #2a4a8a 0 .35em, #1d3a72 .35em .7em); border: .18em solid #e8ecf5; }
+.card.back { background: url(/brand/p3poker-card-back.svg) center / 100% 100% no-repeat; border: 0; border-radius: 5.6% / 4%; box-shadow: 0 .15em .5em rgba(0,0,0,.5), 0 0 0 1px rgba(217,183,123,.4); }
 .card.empty { background: rgba(255,255,255,.05); border: .12em dashed rgba(255,255,255,.18); box-shadow: none; }
 .card.deal { animation: dealin .45s cubic-bezier(.2, .8, .3, 1) backwards; }
 .card.flip { animation: flipin .5s ease-out backwards; }

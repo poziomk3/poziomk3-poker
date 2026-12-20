@@ -23,7 +23,7 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <a href="/" onClick={(e) => (e.preventDefault(), navigate('/'))} className="brand">
-          <span className="suit">♠</span> p3poker
+          <img src="/brand/p3poker-logo.svg" alt="p3poker" width={116} height={32} />
         </a>
         <span className="spacer" />
         {user && (

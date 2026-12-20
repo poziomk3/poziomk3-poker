@@ -40,7 +40,7 @@ export function Felt({ view, onSit }: Props) {
     <div className="felt-wrap">
       <div className="felt">
         <div className="rail" />
-        <div className="logo">♠ p3poker</div>
+        <div className="logo" role="img" aria-label="p3poker" />
 
         <div className="pot-area" style={{ left: `${POT_POS.x}%`, top: `${POT_POS.y}%` }}>
           {showResult && potValue > 0 ? (
