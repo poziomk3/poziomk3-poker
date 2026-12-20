@@ -80,7 +80,7 @@ input:focus, select:focus { outline: 2px solid #3d6ea8; outline-offset: 0; }
   box-shadow: 0 0 0 .18em #7a5530, 0 2.2em 4em rgba(0,0,0,.65), inset 0 0 6em rgba(0,0,0,.5);
 }
 .rail { position: absolute; inset: 4%; border: .14em solid rgba(255,255,255,.09); border-radius: 50% / 50%; pointer-events: none; }
-.logo { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-weight: 800; letter-spacing: .5em; font-size: 2.4em; color: rgba(255,255,255,.07); pointer-events: none; white-space: nowrap; }
+.logo { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-weight: 800; letter-spacing: .12em; font-size: 2.8em; color: rgba(255,255,255,.07); pointer-events: none; white-space: nowrap; }
 .board { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); display: flex; gap: .55em; }
 .pot-area { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .3em; z-index: 3; }
 .pot-label { font-weight: 700; background: rgba(0,0,0,.45); border-radius: 1em; padding: .1em .8em; font-size: 1.1em; }

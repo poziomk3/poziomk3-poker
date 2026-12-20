@@ -23,7 +23,7 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <a href="/" onClick={(e) => (e.preventDefault(), navigate('/'))} className="brand">
-          <span className="suit">♠</span> Poker with friends
+          <span className="suit">♠</span> p3poker
         </a>
         <span className="spacer" />
         {user && (
