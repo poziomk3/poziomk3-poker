@@ -1,9 +1,6 @@
-import { cx } from '@/shared/lib';
+import { Segmented } from '@/shared/ui';
 import type { AmountMode } from './format';
 import { useText } from './messages';
-import s from './AmountModeControl.module.css';
-
-const MODES: AmountMode[] = ['chips', 'bb'];
 
 interface Props {
   mode: AmountMode;
@@ -13,20 +10,9 @@ interface Props {
 /** Two buttons side by side: show amounts as chips or as big blinds. */
 export function AmountModeControl({ mode, onChange }: Props) {
   const t = useText();
-  return (
-    <div className={s.group} role="radiogroup" aria-label={t('mode.label')}>
-      {MODES.map((m) => (
-        <button
-          key={m}
-          type="button"
-          role="radio"
-          aria-checked={mode === m}
-          className={cx(s.option, mode === m && s.on)}
-          onClick={() => onChange(m)}
-        >
-          {t(`mode.${m}`)}
-        </button>
-      ))}
-    </div>
-  );
+  const options = [
+    { value: 'chips', label: t('mode.chips') },
+    { value: 'bb', label: t('mode.bb') },
+  ] as const;
+  return <Segmented label={t('mode.label')} value={mode} options={options} onChange={onChange} />;
 }

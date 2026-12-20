@@ -1,0 +1,43 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 2px;
+  width: 100%;
+  max-width: 480px;
+  touch-action: none;
+  user-select: none;
+}
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #ffffff0d;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: clamp(8px, 1.9vw, 12px);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.suited {
+  background: #ffffff14;
+}
+.pair {
+  background: #ffffff1a;
+}
+.cell:hover {
+  border-color: var(--muted);
+}
+.cell:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.on {
+  color: #1a1203;
+  background: var(--gold);
+  border-color: var(--gold);
+}

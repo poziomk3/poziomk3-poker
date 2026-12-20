@@ -7,6 +7,8 @@ export { Page } from './Page/Page';
 export { Panel } from './Panel/Panel';
 export { CardText, PlayingCard } from './PlayingCard/PlayingCard';
 export { Popover } from './Popover/Popover';
+export { RangeGrid } from './RangeGrid/RangeGrid';
+export { Segmented } from './Segmented/Segmented';
 export { SettingsForm } from './SettingsForm/SettingsForm';
 export { DEFAULT_FORM, fromSettings, toSettings, type SettingsFormValue } from './SettingsForm/form';
 export { Tag } from './Tag/Tag';

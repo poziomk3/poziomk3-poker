@@ -1,6 +1,6 @@
 .group {
   display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(var(--n, 2), 1fr);
   gap: 2px;
   padding: 2px;
   background: #ffffff0f;

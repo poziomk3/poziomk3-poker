@@ -1,5 +1,5 @@
+import { rangeGrid } from '@/shared/lib';
 import { LinkButton } from '@/shared/ui';
-import { rangeGrid } from '../lib/rangeGrid';
 import { useText } from '../messages';
 import { Section } from './Section';
 import s from './TrainerTeaser.module.css';
