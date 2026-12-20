@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { Card } from '@poker/engine';
 import type { SeatView } from '@poker/table';
 import { cx } from '@/shared/lib';
@@ -36,7 +37,9 @@ const ARC = ringArc();
 
 /** The turn timer: an arc around the avatar that shrinks clockwise and is gone exactly when the time is. */
 function TurnRing({ timer }: { timer: NonNullable<Props['timer']> }) {
-  const remaining = Math.max(0, timer.deadline - Date.now());
+  // Worked out once per deadline. The seat re-renders twice a second for the countdown, and a different
+  // duration on a running animation changes its progress, so the ring would finish long before the time is up.
+  const remaining = useMemo(() => Math.max(0, timer.deadline - Date.now()), [timer.deadline]);
   return (
     <svg className={s.ring} viewBox="0 0 40 40">
       <path className={s.track} d={ARC.d} pathLength={100} />

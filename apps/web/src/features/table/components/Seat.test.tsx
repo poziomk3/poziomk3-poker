@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeSeat } from '@/test/fixtures';
 import { Seat } from './Seat';
 
@@ -85,5 +85,45 @@ describe('Seat', () => {
   it('shows the initial of a player without a picture', () => {
     render(<Seat {...base} seat={makeSeat(1)} />);
     expect(screen.getByText('B')).toBeInTheDocument();
+  });
+
+  describe('turn timer', () => {
+    afterEach(() => vi.useRealTimers());
+    const progress = (c: HTMLElement) => c.querySelector('path[class*="progress"]') as SVGPathElement | null;
+
+    it('runs the ring for exactly the time left, once, however often the seat re-renders', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(1_000_000);
+      const timer = { deadline: 1_000_000 + 10_000, totalMs: 10_000 };
+      const { container, rerender } = render(<Seat {...base} active seat={makeSeat(1)} timer={timer} />);
+      expect(progress(container)?.style.animationDuration).toBe('10000ms');
+
+      // Four seconds later the table re-renders (the countdown ticks twice a second). The animation is
+      // already running with its original length, so changing it would make the ring finish too early.
+      vi.setSystemTime(1_004_000);
+      rerender(<Seat {...base} active seat={makeSeat(1)} timer={{ ...timer }} />);
+      expect(progress(container)?.style.animationDuration).toBe('10000ms');
+    });
+
+    it('starts a new ring, with the time left, for a new deadline', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(1_000_000);
+      const { container, rerender } = render(
+        <Seat {...base} active seat={makeSeat(1)} timer={{ deadline: 1_010_000, totalMs: 10_000 }} />,
+      );
+      vi.setSystemTime(1_020_000);
+      rerender(<Seat {...base} active seat={makeSeat(1)} timer={{ deadline: 1_030_000, totalMs: 10_000 }} />);
+      expect(progress(container)?.style.animationDuration).toBe('10000ms');
+    });
+
+    it('joins a turn already under way with only the time that is left', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(1_000_000);
+      const { container } = render(
+        <Seat {...base} active seat={makeSeat(1)} timer={{ deadline: 1_003_000, totalMs: 10_000 }} />,
+      );
+      expect(progress(container)?.style.animationDuration).toBe('3000ms');
+      expect(progress(container)?.style.strokeDashoffset).toBe('-70');
+    });
   });
 });

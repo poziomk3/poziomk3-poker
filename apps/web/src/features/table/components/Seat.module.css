@@ -130,9 +130,10 @@
   width: calc(100% + 0.7em);
   height: calc(100% + 0.7em);
 }
+/* Thick enough to read at a glance; it stays inside the svg (radius 18 + half of 4.6 is under 20). */
 .ring path {
   fill: none;
-  stroke-width: 3;
+  stroke-width: 4.6;
 }
 .ring .track {
   stroke: rgba(255, 255, 255, 0.12);
