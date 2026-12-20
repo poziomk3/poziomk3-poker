@@ -7,7 +7,7 @@ import { navigate } from '@/shared/router';
 import { Controls, Felt, Lobby, useGameSounds, useNow, usePacedView, useTable, useTurnTicks } from '@/features/table';
 import { History } from '@/features/history';
 import { HostPanel } from '@/features/host';
-import { ReviewPanel, useReview, useReviewPreference } from '@/features/review';
+import { ReviewPanel, ReviewToast, useReview, useReviewPreference } from '@/features/review';
 import { TableHeader } from './TableHeader';
 import s from './TablePage.module.css';
 
@@ -108,6 +108,17 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
           />
         )}
       </div>
+      {reviewOn && rv.toast && rv.result && !rv.open && (
+        <ReviewToast
+          number={rv.result.number}
+          review={rv.result.review}
+          onOpen={() => {
+            setDrawer(null);
+            rv.setOpen(true);
+          }}
+          onClose={rv.dismissToast}
+        />
+      )}
       {error && <div className={cx('u-slide-in', s.toast)}>{error}</div>}
     </main>
   );

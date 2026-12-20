@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReviewData, TableView } from '@poker/table';
 import { type HandReview, reviewHand } from '@poker/review';
 import type { Send } from '@/shared/lib';
+
+/** How long the review popup stays before it goes away on its own. */
+export const TOAST_MS = 20_000;
 
 /**
  * Asks the server for this player's review data once their hand is over, then computes the review
@@ -16,7 +19,8 @@ export function useReview(
   enabled: boolean,
 ) {
   const [result, setResult] = useState<{ number: number; review: HandReview } | null>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const [toast, setToast] = useState(false);
   const requested = useRef<number | null>(null);
 
   const handNumber = view?.handNumber ?? 0;
@@ -38,7 +42,7 @@ export function useReview(
           { seed: data.number },
         );
         setResult({ number: data.number, review });
-        setOpen(true);
+        setToast(true); // a small popup with the grade; the full panel opens only on request
       } catch {
         /* an incomplete log (e.g. joined mid-hand) just has no review */
       }
@@ -46,14 +50,37 @@ export function useReview(
     return () => window.clearTimeout(t);
   }, [data, enabled, result?.number]);
 
+  // Opening the panel takes the popup's place.
+  const setOpen = useCallback((value: boolean) => {
+    setOpenState(value);
+    if (value) setToast(false);
+  }, []);
+
   useEffect(() => {
-    if (!enabled) setOpen(false);
+    if (!enabled) {
+      setOpenState(false);
+      setToast(false);
+    }
   }, [enabled]);
 
-  // A new hand needs the action buttons: tuck the old review away (the header link reopens it).
+  // A new hand needs the action buttons: tuck the side panel away (the header button reopens it).
   useEffect(() => {
-    setOpen(false);
+    setOpenState(false);
   }, [handNumber]);
 
-  return { result, open, setOpen, pending: enabled && ready && (!result || result.number !== handNumber) };
+  // The popup goes by itself after a while; it does not get in the way, so it may stay into the next hand.
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(false), TOAST_MS);
+    return () => window.clearTimeout(t);
+  }, [toast, result?.number]);
+
+  return {
+    result,
+    open,
+    setOpen,
+    toast,
+    dismissToast: () => setToast(false),
+    pending: enabled && ready && (!result || result.number !== handNumber),
+  };
 }

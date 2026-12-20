@@ -53,7 +53,7 @@ Personal, per-player feedback on the player's own decisions.
   - Bets and checks with nothing to call, and raises: informational notes only (value / bluff / free card), not rated.
   - At showdown: the opponents' shown hands and the player's equity against them street by street.
   - Later: a pluggable strategy provider so our own preflop solver (then offline-solved postflop spots) can replace the heuristics without changing the screen.
-- **Display** [Decided]: a private side panel that opens by itself when the player's hand is over, with a header switch to turn reviews off (kept in the browser).
+- **Display** [Decided]: when the player's hand is over, a small popup appears with a grade for the hand (the share of rated decisions that were right, a close call counting half, with a one-word label) and its most important decision. It goes away by itself, and clicking it opens the full review in a private side panel. A header switch turns reviews off (kept in the browser).
 - **Implementation**: the server sends only the player's filtered event log (cut at their fold) and the review is computed in the browser, which keeps the Worker's CPU budget free and the information boundary enforced in one place (`Table.reviewDataFor`).
 - Reuses trainer data and the range viewer. [Proposed]
 
