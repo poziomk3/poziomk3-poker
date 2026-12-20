@@ -47,4 +47,20 @@ Budget sanity check: a poker action is a few tiny WebSocket messages, so 100k DO
 - Render/Railway/Koyeb free tiers: sleeping, credit-based or card-hold terms; unreliable for live tables.
 - Next.js via OpenNext on Workers: possible, but pre-1.0 adapter and a tight 3 MiB free-plan bundle ([OpenNext docs](https://opennext.js.org/cloudflare/troubleshooting)).
 
-**CI/CD**: `.github/workflows/ci.yml` runs typecheck and tests on every push and pull request. A deploy job (`wrangler deploy` with a `CLOUDFLARE_API_TOKEN` repository secret) is added once `apps/worker` exists.
+**CI/CD**: `.github/workflows/ci.yml` runs format, lint, typecheck, tests and a build on every push and pull request, plus a weekly dependency audit. On `master`, when the repository variable `DEPLOY_ENABLED` is `true`, a deploy job applies D1 migrations (once a database is bound) and runs `wrangler deploy`, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+
+## Database (D1) setup
+
+Saved profiles need one D1 database. Until it is bound the app works as before; the account page just says profiles are not switched on. One-time steps, run from `apps/worker`:
+
+1. `npx wrangler d1 create p3poker` prints a `database_id`.
+2. Add to `apps/worker/wrangler.jsonc`:
+   ```jsonc
+   "d1_databases": [{ "binding": "DB", "database_name": "p3poker", "database_id": "<the id>", "migrations_dir": "migrations" }]
+   ```
+3. Give the `CLOUDFLARE_API_TOKEN` used by CI the permission **Account > D1 > Edit** (Cloudflare dashboard > My Profile > API Tokens). Without it the migration step fails and the deploy stops there.
+4. Push. The deploy job applies `migrations/*.sql` to the remote database (`wrangler d1 migrations apply DB --remote`) before it deploys the Worker. The step is skipped while no database is bound.
+
+Locally, `npm run dev` applies the migrations to a SQLite file in `apps/worker/.wrangler` whenever the binding is present. Add a migration as the next numbered file in `apps/worker/migrations/` and never edit one that has shipped.
+
+Signing in keeps working if the database is down or not migrated: the profile is skipped for that sign-in.

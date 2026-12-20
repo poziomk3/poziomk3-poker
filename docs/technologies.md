@@ -10,7 +10,7 @@
 | Hosting | All Cloudflare (single vendor, free tier) | Decided |
 | Live tables | One Durable Object per table (authoritative state, WebSockets, Hibernation API) | Decided |
 | Poker engine | Pure TypeScript package `packages/engine` shared by tables, review, trainer, tests | Decided (implemented: cards, evaluator, pots, hand state machine) |
-| Database | Cloudflare D1 (SQLite) for accounts; trainer progress later. Table play needs none. | Proposed |
+| Database | Cloudflare D1 (SQLite): saved profiles for Google accounts (name, chosen picture, an uploaded picture of at most 64 KB). Trainer progress later. Table play needs none. The binding is optional: without it the app runs and only offers no profiles. | Decided |
 | CI/CD | GitHub Actions: typecheck + tests on every push/PR (done); `wrangler deploy` job on main once the Worker exists | In progress |
 | Styling | Tailwind CSS | Open |
 | Monorepo | npm workspaces (`packages/*`, `apps/*`) | Decided |

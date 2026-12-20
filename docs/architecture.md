@@ -82,9 +82,11 @@ index.ts            wires the app and re-exports the Durable Object. No logic.
 app.ts              createApp(): Hono instance, middleware, mounts the routes
 env.ts              Env bindings and the Hono environment type
 auth/               session.ts (sign/verify), cookies.ts, middleware.ts, google.ts (OAuth, safeNext), names.ts
-routes/             one Hono sub-app per resource: me.ts, auth.ts, tables.ts, dev.ts
+routes/             one Hono sub-app per resource: me.ts, auth.ts, tables.ts, profile.ts (profile and pictures), dev.ts
+profiles/           saved profiles: store.ts (D1 queries behind a ProfileStore interface), image.ts (sniff and size-check uploads)
 table-do/           TableDO.ts (plumbing), dispatch.ts (message -> Table call), alarms.ts (when to wake / expire)
-test/               shared test helpers (a fake TABLES namespace)
+test/               shared test helpers (a fake TABLES namespace, a D1 stand-in on node:sqlite)
+migrations/         numbered D1 schema files, applied by wrangler; shipped files are never edited
 ```
 
 | ID | Rule | Enforced by |
@@ -94,6 +96,7 @@ test/               shared test helpers (a fake TABLES namespace)
 | K3 | Every external input (HTTP body, query, WebSocket message, OAuth response) is validated once at the boundary and then trusted inside. | review, tests |
 | K4 | Secrets come from `env`, never from code, and are never logged. `DEV_LOGIN` is read in exactly one place. | review |
 | K5 | Time-based work uses Durable Object alarms, never `setTimeout`. | review |
+| K6 | The D1 `DB` binding is optional. Code reaches it only through `profilesOf(env)`, which returns null without it, and a database error must never block sign-in or table play. Uploaded files are identified by their first bytes, never by name or declared type, and are served with `nosniff` and a sandboxing content policy. | review, tests |
 
 ## 5. Tests
 
