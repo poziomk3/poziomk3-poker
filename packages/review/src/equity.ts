@@ -8,23 +8,33 @@ export const mulberry32 = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
+/** The running sums of a Monte Carlo equity run, so runs can be added together and the error margin worked out. */
+export interface EquityTally {
+  /** Sum of the hero's share of the pot (0-1 per sample) over all valid samples. */
+  sum: number;
+  /** Sum of the squares of those shares. */
+  sumSq: number;
+  valid: number;
+}
+
 /**
  * Monte Carlo equity of `hero` against opponents whose hands are drawn from the given ranges
  * (`null` = any hand). Remaining board cards are dealt at random. Ties share the pot.
- * Returns the hero's expected share of the pot, 0-1.
+ * Samples where the opponents' ranges cannot be dealt (every hand clashes with a dead card) are skipped.
  */
-export function equity(
+export function equityTally(
   hero: Combo,
   board: readonly number[],
   opponents: (readonly Combo[] | null)[],
   samples: number,
   rng: () => number,
-): number {
+): EquityTally {
   const used = new Uint8Array(52);
   const pool = new Int8Array(52);
   const hbuf = new Int8Array(7);
   const obuf = new Int8Array(7);
   let total = 0;
+  let sumSq = 0;
   let valid = 0;
   const need = 5 - board.length;
   const picks: Combo[] = [];
@@ -79,8 +89,22 @@ export function equity(
       }
       if (os === hs) ties++;
     }
-    total += best ? 1 / (1 + ties) : 0;
+    const share = best ? 1 / (1 + ties) : 0;
+    total += share;
+    sumSq += share * share;
     valid++;
   }
-  return valid ? total / valid : 0;
+  return { sum: total, sumSq, valid };
+}
+
+/** The hero's expected share of the pot, 0-1 (0 if no sample could be dealt). */
+export function equity(
+  hero: Combo,
+  board: readonly number[],
+  opponents: (readonly Combo[] | null)[],
+  samples: number,
+  rng: () => number,
+): number {
+  const t = equityTally(hero, board, opponents, samples, rng);
+  return t.valid ? t.sum / t.valid : 0;
 }
