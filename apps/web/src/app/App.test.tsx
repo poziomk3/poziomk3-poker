@@ -16,6 +16,8 @@ vi.mock('@/shared/api', () => api);
 vi.mock('@/shared/audio', () => ({
   isMuted: () => false,
   setMuted: vi.fn(),
+  getVolume: () => 1,
+  setVolume: vi.fn(),
   unlockAudio: vi.fn(),
   sounds: new Proxy({}, { get: () => vi.fn() }),
 }));

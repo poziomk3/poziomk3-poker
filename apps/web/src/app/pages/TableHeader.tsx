@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { TableView } from '@poker/table';
-import { Button } from '@/shared/ui';
+import { Button, VolumeControl } from '@/shared/ui';
 import s from './TablePage.module.css';
 
 interface Props {
@@ -10,7 +10,10 @@ interface Props {
   link: string;
   isHost: boolean;
   muted: boolean;
+  volume: number;
   onToggleMute: () => void;
+  onVolume: (volume: number) => void;
+  onVolumeCommit: () => void;
   onHost: () => void;
   onHistory: () => void;
   review: { label: string; onClick: () => void };
@@ -29,9 +32,13 @@ export function TableHeader(p: Props) {
       </span>
       <span className="u-spacer" />
       {!p.connected && <span className="u-error">Reconnecting…</span>}
-      <Button variant="icon" title={p.muted ? 'Unmute' : 'Mute'} onClick={p.onToggleMute}>
-        {p.muted ? '🔇' : '🔊'}
-      </Button>
+      <VolumeControl
+        volume={p.volume}
+        muted={p.muted}
+        onVolume={p.onVolume}
+        onCommit={p.onVolumeCommit}
+        onToggleMute={p.onToggleMute}
+      />
       {p.isHost && (
         <Button variant="link" onClick={p.onHost}>
           Host controls

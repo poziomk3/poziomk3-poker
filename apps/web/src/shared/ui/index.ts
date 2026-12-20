@@ -8,3 +8,4 @@ export { CardText, PlayingCard } from './PlayingCard/PlayingCard';
 export { SettingsForm } from './SettingsForm/SettingsForm';
 export { DEFAULT_FORM, fromSettings, toSettings, type SettingsFormValue } from './SettingsForm/form';
 export { Tag } from './Tag/Tag';
+export { VolumeControl } from './VolumeControl/VolumeControl';

@@ -1,0 +1,43 @@
+import { cx } from '@/shared/lib';
+import s from './VolumeControl.module.css';
+
+interface Props {
+  /** Slider position from 0 to 1. */
+  volume: number;
+  muted: boolean;
+  onVolume: (volume: number) => void;
+  /** The slider was released: a good moment to play a sample sound. */
+  onCommit?: () => void;
+  onToggleMute: () => void;
+}
+
+/** A speaker button that mutes, with a volume slider beside it. */
+export function VolumeControl({ volume, muted, onVolume, onCommit, onToggleMute }: Props) {
+  const silent = muted || volume === 0;
+  return (
+    <div className={s.volume}>
+      <button
+        className={s.speaker}
+        onClick={onToggleMute}
+        title={muted ? 'Unmute' : 'Mute'}
+        aria-label={muted ? 'Unmute' : 'Mute'}
+        aria-pressed={muted}
+      >
+        {silent ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}
+      </button>
+      <input
+        className={cx(s.slider, silent && s.off)}
+        type="range"
+        min={0}
+        max={100}
+        step={1}
+        value={Math.round(volume * 100)}
+        style={{ ['--pct' as string]: `${silent ? 0 : Math.round(volume * 100)}%` }}
+        aria-label="Volume"
+        onChange={(e) => onVolume(Number(e.target.value) / 100)}
+        onPointerUp={onCommit}
+        onKeyUp={onCommit}
+      />
+    </div>
+  );
+}

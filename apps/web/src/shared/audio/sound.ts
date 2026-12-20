@@ -2,12 +2,36 @@
 
 let ctx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
+let master: GainNode | null = null;
 let muted = localStorage.getItem('muted') === '1';
+
+const clamp01 = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1);
+const stored = localStorage.getItem('poker.volume');
+let volume = stored === null ? 1 : clamp01(Number(stored));
 
 export const isMuted = () => muted;
 export function setMuted(m: boolean): void {
   muted = m;
   localStorage.setItem('muted', m ? '1' : '0');
+}
+
+/** Master volume from 0 to 1 (the slider position). It is remembered between visits. */
+export const getVolume = () => volume;
+export function setVolume(v: number): void {
+  volume = clamp01(v);
+  localStorage.setItem('poker.volume', String(volume));
+  // Loudness is perceived roughly logarithmically, so square the slider position.
+  if (master) master.gain.value = volume * volume;
+}
+
+/** Every cue goes through one gain node, so the volume applies to all of them at once. */
+function output(c: AudioContext): AudioNode {
+  if (!master) {
+    master = c.createGain();
+    master.gain.value = volume * volume;
+    master.connect(c.destination);
+  }
+  return master;
 }
 
 function audio(): AudioContext | null {
@@ -42,7 +66,7 @@ function tone(freq: number, at: number, dur: number, { type = 'sine', vol = 0.15
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(g).connect(c.destination);
+  osc.connect(g).connect(output(c));
   osc.start(t0);
   osc.stop(t0 + dur + 0.02);
 }
@@ -65,7 +89,7 @@ function noise(at: number, dur: number, freq: number, vol = 0.25, q = 1.2): void
   const g = c.createGain();
   g.gain.setValueAtTime(vol, t0);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(f).connect(g).connect(c.destination);
+  src.connect(f).connect(g).connect(output(c));
   src.start(t0);
   src.stop(t0 + dur + 0.02);
 }

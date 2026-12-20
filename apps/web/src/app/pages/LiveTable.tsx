@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Action } from '@poker/engine';
 import type { User } from '@/shared/api';
-import { isMuted, setMuted, sounds, unlockAudio } from '@/shared/audio';
+import { getVolume, isMuted, setMuted, setVolume, sounds, unlockAudio } from '@/shared/audio';
 import { cx } from '@/shared/lib';
 import { navigate } from '@/shared/router';
 import { Controls, Felt, Lobby, useGameSounds, useNow, useTable, useTurnTicks } from '@/features/table';
@@ -20,6 +20,7 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
   const rv = useReview(view, connected, send, review, reviewOn);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [muted, setMutedState] = useState(isMuted());
+  const [volume, setVolumeState] = useState(getVolume());
   const now = useNow(!!view?.deadline);
   useGameSounds(view);
   useTurnTicks(view, now);
@@ -58,11 +59,22 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
         link={link}
         isHost={isHost}
         muted={muted}
+        volume={volume}
         onToggleMute={() => {
           setMuted(!muted);
           setMutedState(!muted);
           if (muted) sounds.chips();
         }}
+        onVolume={(v) => {
+          setVolume(v);
+          setVolumeState(v);
+          // Dragging the slider up is a clear wish to hear things again.
+          if (v > 0 && muted) {
+            setMuted(false);
+            setMutedState(false);
+          }
+        }}
+        onVolumeCommit={() => sounds.chips()}
         onHost={() => toggleDrawer('host')}
         onHistory={() => toggleDrawer('history')}
         review={{ label: !reviewOn ? 'Review: off' : rv.pending ? 'Review…' : 'Review', onClick: onReviewClick }}

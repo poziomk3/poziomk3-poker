@@ -1,1 +1,1 @@
-export { isMuted, setMuted, sounds, unlockAudio } from './sound';
+export { getVolume, isMuted, setMuted, setVolume, sounds, unlockAudio } from './sound';
