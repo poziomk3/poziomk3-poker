@@ -1,0 +1,145 @@
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 16px 0;
+  display: grid;
+  gap: 18px;
+}
+.back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 14px;
+}
+.back:hover {
+  color: var(--text);
+}
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+}
+.lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  max-width: 66ch;
+}
+.settings {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.depth {
+  display: grid;
+  gap: 6px;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+}
+.spot {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  text-align: center;
+}
+.situation {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+}
+.hole {
+  display: flex;
+  gap: 10px;
+}
+.choices {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+}
+.choices > button {
+  flex: 1;
+}
+.choices kbd,
+.verdict kbd {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.7;
+}
+/* The verdict takes the same room whether or not it is showing, so the buttons above never move. */
+.verdict {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  min-height: 210px;
+  align-content: start;
+}
+.verdict h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.verdict p {
+  margin: 0;
+  max-width: 46ch;
+}
+.right {
+  color: var(--green, #4ade80);
+}
+.mixed {
+  color: var(--gold);
+}
+.wrong {
+  color: var(--red, #f87171);
+}
+.evs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 18px;
+  color: var(--muted);
+}
+.bestEv {
+  color: var(--text);
+  font-weight: 600;
+}
+.stats {
+  display: grid;
+  gap: 12px;
+}
+.stats h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.stats dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.stats dl > div {
+  display: flex;
+  justify-content: space-between;
+}
+.stats dt {
+  color: var(--muted);
+}
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+.note {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+}

@@ -6,6 +6,7 @@ describe('isOpenTool', () => {
     expect(isOpenTool('math')).toBe(true);
     expect(isOpenTool('equity')).toBe(true);
     expect(isOpenTool('pushfold')).toBe(true);
+    expect(isOpenTool('drills')).toBe(true);
     expect(isOpenTool('ranges')).toBe(false);
     expect(isOpenTool('nope')).toBe(false);
   });

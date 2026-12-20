@@ -4,7 +4,7 @@ export const TOOLS = [
   { id: 'equity', state: 'open' },
   { id: 'pushfold', state: 'open' },
   { id: 'ranges', state: 'soon' },
-  { id: 'drills', state: 'soon' },
+  { id: 'drills', state: 'open' },
   { id: 'import', state: 'soon' },
 ] as const;
 

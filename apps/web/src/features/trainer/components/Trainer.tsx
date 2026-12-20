@@ -1,4 +1,5 @@
 import type { ToolId } from '../lib/tools';
+import { Drills } from './Drills';
 import { EquityCalculator } from './EquityCalculator';
 import { MathTools } from './MathTools';
 import { PushFoldCharts } from './PushFoldCharts';
@@ -9,5 +10,6 @@ export function Trainer({ tool }: { tool: ToolId | null }) {
   if (tool === 'math') return <MathTools />;
   if (tool === 'equity') return <EquityCalculator />;
   if (tool === 'pushfold') return <PushFoldCharts />;
+  if (tool === 'drills') return <Drills />;
   return <TrainerHub />;
 }
