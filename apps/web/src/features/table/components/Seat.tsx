@@ -33,11 +33,16 @@ function actionLabel(la: NonNullable<SeatView['lastAction']>): string {
   return LABEL[la.action] ?? la.action;
 }
 
-/** The turn timer: a bar along the bottom of the name plate that empties exactly when the time is up. */
-function TurnBar({ timer }: { timer: NonNullable<Props['timer']> }) {
+/**
+ * The bottom edge of the name plate. On your turn it is the turn timer: a bar that empties exactly when the time is up.
+ * The empty track is always drawn, so the plate keeps its size whether or not it is the seat's turn.
+ */
+function TurnBar({ timer }: { timer: Props['timer'] }) {
   // Worked out once per deadline. The seat re-renders twice a second for the countdown, and a different
   // duration on a running animation changes its progress, so the bar would empty long before the time is up.
-  const remaining = useMemo(() => Math.max(0, timer.deadline - Date.now()), [timer.deadline]);
+  const deadline = timer?.deadline ?? null;
+  const remaining = useMemo(() => (deadline === null ? 0 : Math.max(0, deadline - Date.now())), [deadline]);
+  if (!timer) return <div className={s.timer} aria-hidden="true" />;
   return (
     <div className={s.timer} role="timer" aria-label="Time left to act">
       <div
@@ -107,7 +112,7 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
             {seat.name}
           </div>
           <div className={s.stack}>{seat.allIn ? 'ALL-IN' : seat.stack.toLocaleString()}</div>
-          {timer && <TurnBar timer={timer} />}
+          <TurnBar timer={timer} />
           {have && (
             <div className={cx(s.have, s[`tier${have.tier}`])} key={have.text} title="Your current hand">
               {have.text}

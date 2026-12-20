@@ -69,7 +69,7 @@
   margin-top: -0.75em;
   min-width: 7.6em;
   max-width: 10.6em;
-  padding: 0.4em 1.1em 0.6em;
+  padding: 0.4em 1.1em 1.15em;
   text-align: center;
   background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%), linear-gradient(#27364a, #121c29);
   border: 0.1em solid rgba(160, 190, 225, 0.35);
@@ -81,21 +81,20 @@
     border-color 0.2s,
     box-shadow 0.2s;
 }
-/* The turn timer: a thin bar inside the bottom edge of the plate. */
+/* The turn timer is the bottom edge of the plate itself: full width, no padding, following its rounded corners. */
 .timer {
   position: absolute;
-  left: 0.5em;
-  right: 0.5em;
-  bottom: 0.3em;
-  height: 0.3em;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.55em;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 0.2em;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 0 0 0.5em 0.5em;
 }
 .timer-fill {
   height: 100%;
   background: #4cd37a;
-  border-radius: inherit;
   transform-origin: left center;
   animation:
     timerdown linear forwards,
