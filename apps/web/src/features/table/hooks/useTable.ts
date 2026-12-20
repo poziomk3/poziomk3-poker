@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientMessage, HandRecordView, ReviewData, ServerMessage, TableView } from '@poker/table';
+import { withLocalClock } from '../lib/clock';
 
 export function useTable(id: string, enabled: boolean) {
   const [view, setView] = useState<TableView | null>(null);
@@ -24,7 +25,7 @@ export function useTable(id: string, enabled: boolean) {
       };
       ws.onmessage = (e) => {
         const msg = JSON.parse(String(e.data)) as ServerMessage;
-        if (msg.t === 'state') setView(msg.view);
+        if (msg.t === 'state') setView(withLocalClock(msg.view, msg.now));
         else if (msg.t === 'history') setHistory(msg.hands);
         else if (msg.t === 'review') setReview(msg.data);
         else setError(msg.message);

@@ -30,7 +30,8 @@ export type ClientMessage =
   | { t: 'review' };
 
 export type ServerMessage =
-  | { t: 'state'; view: TableView }
+  /** `now` is the server's clock when it sent this, so the client can correct its countdowns for clock skew. */
+  | { t: 'state'; view: TableView; now?: number }
   | { t: 'history'; hands: HandRecordView[] }
   | { t: 'review'; data: ReviewData | null }
   | { t: 'error'; message: string };

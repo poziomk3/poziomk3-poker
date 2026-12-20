@@ -138,7 +138,7 @@ export class TableDO extends DurableObject<Env> {
     for (const ws of this.ctx.getWebSockets()) {
       const who = ws.deserializeAttachment() as Attachment | null;
       if (!who) continue;
-      const msg: ServerMessage = { t: 'state', view: table.viewFor(who.playerId) };
+      const msg: ServerMessage = { t: 'state', view: table.viewFor(who.playerId), now: Date.now() };
       try {
         ws.send(JSON.stringify(msg));
       } catch {

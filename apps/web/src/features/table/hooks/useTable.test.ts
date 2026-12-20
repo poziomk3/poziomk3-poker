@@ -27,6 +27,20 @@ describe('useTable', () => {
     expect(FakeWebSocket.instances).toHaveLength(0);
   });
 
+  it("puts the turn deadline on this browser's clock, whatever its skew", () => {
+    const { result } = renderHook(() => useTable('ABCDEF', true));
+    act(() => FakeWebSocket.last.open());
+    const clientNow = Date.now();
+    // The server's clock is an hour ahead of this browser's, and the turn ends 30s after the message.
+    const serverNow = clientNow + 3_600_000;
+    act(() =>
+      FakeWebSocket.last.receive({ t: 'state', view: makeView({ deadline: serverNow + 30_000 }), now: serverNow }),
+    );
+    const left = result.current.view!.deadline! - Date.now();
+    expect(left).toBeGreaterThan(29_000);
+    expect(left).toBeLessThanOrEqual(30_000);
+  });
+
   it('keeps the latest view, history and review from the server', () => {
     const { result } = renderHook(() => useTable('ABCDEF', true));
     act(() => FakeWebSocket.last.open());
