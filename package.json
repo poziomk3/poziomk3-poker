@@ -8,7 +8,14 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "test": "npm test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:prod": "npm audit --omit=dev --audit-level=low",
+    "audit:all": "npm audit --audit-level=high",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run audit:all"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -16,6 +23,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
   }
 }
