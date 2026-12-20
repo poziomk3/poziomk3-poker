@@ -5,7 +5,8 @@ The owner will benchmark against existing sites and list the must-have tools (se
 
 ## Status
 - Built: the trainer hub at `/trainer` and the bet-sizing maths page at `/trainer/math` (calculator for pot odds, equity needed, minimum defence, bluff break-even, bluffs in a balanced range and SPR, a table for the usual bet sizes, and the formulas written out). It needs no account, so guests can use it.
-- Next: equity calculator and the 13x13 grid (neither needs solver data), then hand-history parser and replay, then our own preflop solver and the tools on top of it.
+- Built: the equity calculator at `/trainer/equity`: an exact hand or a range for each player (a 13x13 grid you can click or drag across, a text box that reads and writes notation such as `QQ+, ATs+, A5s-A2s`, and Top 10/25/50% and Any hand presets), an optional board of 0, 3, 4 or 5 cards, and the answer as a split bar with its error margin (40,000 random deals, worked out in small pieces in the browser). The 13x13 grid and the range notation are the base for range study and drills.
+- Next: hand-history parser and replay (needs GGPoker sample files from the owner), then our own preflop solver and the tools on top of it (range study, drills).
 - Benchmark: GTO Wizard. Its Study, Practice (Trainer), Range Builder and Analyzer are the tools to match; its library of millions of solved spots is not. Where we have no data the app says so.
 
 ## 1. Theory (static content) - P0
@@ -24,7 +25,7 @@ The owner will benchmark against existing sites and list the must-have tools (se
 - Drill mode: given position, stack, action history and hand, user picks action; compare to GTO frequencies and score it. [Owner]
 - Configurable drills: pick positions, stack depths, spot types. [Proposed]
 - Spaced repetition: resurface spots the user got wrong. [Proposed]
-- Equity calculator (hand vs hand/range vs range, board) and a hand-range builder. [Proposed - standard tool on competing sites]
+- Equity calculator (hand vs hand/range vs range, board) and a hand-range builder. [Built: `/trainer/equity`; it does not show win and tie shares separately, only the split of the pot]
 - Quizzes on theory/math. [Proposed]
 
 ## 4. Progress tracking - P1

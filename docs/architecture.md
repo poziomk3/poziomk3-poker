@@ -9,7 +9,7 @@ If a rule is wrong or in the way, change the rule here in the same commit as the
 ```
 packages/engine   pure poker rules                     (no dependencies on other code of ours)
 packages/table    table lifecycle + client protocol    -> engine
-packages/review   post-hand math review                -> engine
+packages/review   post-hand math review, range notation and range equity (shared with the trainer) -> engine
 apps/worker       Cloudflare Worker + Durable Object   -> table
 apps/web          React SPA                            -> table, review, engine (display helpers only)
 ```
