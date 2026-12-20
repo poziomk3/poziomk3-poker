@@ -4,9 +4,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Room for the seats that sit half outside the table. */
+  /* The top leaves room for the cards of the seats along the top edge, which stand above their avatars and grow with
+     the table. */
   /* The bottom leaves room for your seat and for the action panel in the corner, so the panel never covers the felt. */
-  padding: 46px 3vw 198px;
+  padding: max(46px, 11.5vh) 3vw 198px;
   container-type: size;
   background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(47, 170, 95, 0.1), transparent 70%);
 }

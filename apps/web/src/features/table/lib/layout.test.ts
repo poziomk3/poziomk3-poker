@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POT_POS, betPos, cardsBelow, dealerPos, seatPos } from './layout';
+import { POT_POS, betPos, dealerPos, seatPos } from './layout';
 
 describe('table layout', () => {
   it('puts the anchor seat at the bottom centre', () => {
@@ -16,13 +16,6 @@ describe('table layout', () => {
       expect(edge).toBeGreaterThan(0.9);
       expect(edge).toBeLessThanOrEqual(1);
     }
-  });
-
-  it('keeps the cards of top-half seats below their name', () => {
-    expect(cardsBelow(seatPos(3, 0, 6))).toBe(true); // straight across from you
-    expect(cardsBelow(seatPos(0, 0, 6))).toBe(false); // you, at the bottom
-    expect(cardsBelow(seatPos(1, 0, 6))).toBe(false); // lower left
-    expect(cardsBelow(seatPos(2, 0, 6))).toBe(true); // upper left
   });
 
   it('spreads six seats to six distinct places', () => {

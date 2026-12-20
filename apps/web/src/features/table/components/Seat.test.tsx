@@ -76,13 +76,6 @@ describe('Seat', () => {
     expect(screen.getByText('Flush')).toBeInTheDocument();
   });
 
-  it('holds the cards below the name for seats in the top half of the table', () => {
-    const { container, rerender } = render(<Seat {...base} seat={makeSeat(1)} />);
-    expect(container.firstElementChild).not.toHaveClass('below');
-    rerender(<Seat {...base} below seat={makeSeat(1)} />);
-    expect(container.firstElementChild).toHaveClass('below');
-  });
-
   it('shows the initial of a player without a picture', () => {
     render(<Seat {...base} seat={makeSeat(1)} />);
     expect(screen.getByText('B')).toBeInTheDocument();

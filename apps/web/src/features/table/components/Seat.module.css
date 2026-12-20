@@ -1,5 +1,5 @@
 /* A seat sits on the rail: a large avatar, the name and stack on a plate tucked under it, and the cards on the
-   table side of the avatar (above it, or below it for seats in the top half). */
+   table side of the avatar (above it). */
 .seat {
   position: relative;
   display: flex;
@@ -17,7 +17,7 @@
   opacity: 0.75;
 }
 /* The cards are out of the flow, so the seat is exactly the avatar and its plate and can be placed by the avatar.
-   They tuck behind the avatar, above it (below it for seats in the top half). */
+   They tuck behind the avatar, a little above it, the same way for every seat. */
 .hole {
   position: absolute;
   left: 50%;
@@ -27,11 +27,6 @@
   gap: 0.15em;
   align-items: flex-end;
   z-index: 1;
-}
-.seat.below .hole {
-  bottom: auto;
-  top: calc(100% - 1.7em);
-  align-items: flex-start;
 }
 .hole > :first-child {
   rotate: -6deg;
@@ -312,16 +307,6 @@
   .plate {
     min-width: 7.6em;
   }
-}
-/* Seats in the top half have their cards below, so the labels go below the cards. */
-.seat.below .badge,
-.seat.below .handname {
-  bottom: auto;
-  top: calc(100% + 3.9em);
-}
-.seat.below .badge ~ .handname {
-  bottom: auto;
-  top: calc(100% + 5.5em);
 }
 
 /* Frozen by an ice emote: a cold tint on the avatar and a frosted edge on the plate, which thaws when it ends. */

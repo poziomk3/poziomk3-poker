@@ -25,8 +25,6 @@ interface Props {
   showBadge: boolean;
   /** Deadline and total length of the turn timer; null when it is not this seat's turn. */
   timer: { deadline: number; totalMs: number } | null;
-  /** Hold the cards below the name instead of above it (seats in the top half of the table). */
-  below?: boolean;
   /** A reaction being shown, and which side of the avatar it appears on (towards the middle of the table). */
   emote?: ActiveEmote;
   emoteSide?: 'left' | 'right';
@@ -74,7 +72,6 @@ export function Seat({
   board,
   showBadge,
   timer,
-  below,
   emote,
   emoteSide = 'right',
   onEmote,
@@ -96,7 +93,6 @@ export function Seat({
     <div
       className={cx(
         s.seat,
-        below && s.below,
         active && s.active,
         seat.folded && s.folded,
         mine && s.mine,

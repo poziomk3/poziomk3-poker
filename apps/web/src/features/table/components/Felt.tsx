@@ -3,7 +3,7 @@ import type { EmoteId, TableView } from '@poker/table';
 import type { ActiveEmote } from '../lib/emotes';
 import { cx } from '@/shared/lib';
 import { PlayingCard } from '@/shared/ui';
-import { POT_POS, betPos, cardsBelow, dealerPos, seatPos } from '../lib/layout';
+import { POT_POS, betPos, dealerPos, seatPos } from '../lib/layout';
 import { useNow } from '../hooks/useTable';
 import { boardCardDelay } from '../lib/pacing';
 import { ChipStack } from './Chips';
@@ -151,7 +151,6 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
                     winner={wins.get(i) ?? 0}
                     board={view.board}
                     showBadge={!showResult}
-                    below={cardsBelow(p)}
                     emote={emotes?.[i]}
                     emoteSide={p.x <= 50 ? 'right' : 'left'}
                     onEmote={onEmote}
