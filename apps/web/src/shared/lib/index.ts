@@ -1,3 +1,4 @@
+export { type ActionKind, actionGradient } from './actionGradient';
 export { avatarColor } from './avatarColor';
 export { avatarUrl } from './avatarUrl';
 export { cx } from './cx';

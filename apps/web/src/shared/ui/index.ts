@@ -1,3 +1,4 @@
+export { ActionGrid } from './ActionGrid/ActionGrid';
 export { Avatar } from './Avatar/Avatar';
 export { Button, LinkButton } from './Button/Button';
 export { Drawer } from './Drawer/Drawer';
