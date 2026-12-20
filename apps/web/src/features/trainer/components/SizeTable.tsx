@@ -1,7 +1,7 @@
 import { cx } from '@/shared/lib';
+import { percent } from '../lib/format';
 import { sizeTable } from '../lib/formulas';
 import { useText } from '../messages';
-import { percent } from './BetCalculator';
 import s from './Math.module.css';
 
 /** The same numbers for the usual bet sizes; the row matching the typed bet is highlighted. */

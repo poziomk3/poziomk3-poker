@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import { Panel } from '@/shared/ui';
 import { betMath, parseAmount, spr } from '../lib/formulas';
-import { type Text, useText } from '../messages';
+import { percent, round2 } from '../lib/format';
+import { useText } from '../messages';
 import { SizeTable } from './SizeTable';
 import s from './Math.module.css';
-
-/** A share from 0 to 1 as a percentage with at most one decimal. */
-export const percent = (t: Text, share: number) => t('fmt.percent', { n: Math.round(share * 1000) / 10 });
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 type StatId = 'equity' | 'odds' | 'mdf' | 'alpha' | 'bluffs' | 'spr';
 interface Stat {

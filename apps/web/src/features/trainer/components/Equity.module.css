@@ -1,0 +1,191 @@
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 16px 0;
+  display: grid;
+  gap: 18px;
+}
+.back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 14px;
+}
+.back:hover {
+  color: var(--text);
+}
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+}
+.lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  max-width: 66ch;
+}
+.players {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+.player {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.player h2,
+.board h2,
+.result h2 {
+  margin: 0;
+}
+.slots {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.slotWrap {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.slotWrap small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.slot {
+  display: grid;
+  place-items: center;
+  min-width: 58px;
+  height: 82px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+}
+.slot:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.empty {
+  border: 2px dashed var(--line);
+  color: var(--muted);
+  font-size: 22px;
+  background: #ffffff08;
+}
+.empty:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+.next {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.rangeEditor {
+  display: grid;
+  gap: 12px;
+}
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.rangeText {
+  width: 100%;
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+}
+.stats {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.board {
+  display: grid;
+  gap: 12px;
+}
+.boardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+}
+.pickerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.pickerRow {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 4px;
+}
+.pickCard {
+  min-width: 0;
+  padding: 7px 0;
+  font-size: clamp(11px, 2.2vw, 15px);
+  background: #ffffff14;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pickCard:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+.pickCard:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+.result p {
+  margin: 0;
+  /* Room for two lines, so a long message does not push the page down. */
+  min-height: 3em;
+}
+.result {
+  display: grid;
+  gap: 10px;
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  padding-block: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.bar {
+  display: flex;
+  height: 44px;
+  border-radius: 10px;
+  background: #ffffff12;
+  overflow: hidden;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bar span {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.25s ease;
+}
+.you {
+  background: var(--green);
+  color: #06210f;
+}
+.opp {
+  background: var(--red);
+  justify-content: flex-end;
+}
+/* The result is pinned to the top. A control that is scrolled to or focused must land below it, not under it. */
+.page button,
+.page input {
+  scroll-margin-top: 130px;
+}

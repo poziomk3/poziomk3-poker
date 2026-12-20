@@ -1,7 +1,7 @@
 /** The tools of the trainer. `open` ones can be used now; the rest are listed so players know what is coming. */
 export const TOOLS = [
   { id: 'math', state: 'open' },
-  { id: 'equity', state: 'soon' },
+  { id: 'equity', state: 'open' },
   { id: 'ranges', state: 'soon' },
   { id: 'drills', state: 'soon' },
   { id: 'import', state: 'soon' },

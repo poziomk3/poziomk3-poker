@@ -4,15 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { Trainer } from './Trainer';
 
 describe('the trainer hub', () => {
-  it('links the tool that is open and marks the rest as soon', () => {
+  it('links the tools that are open and marks the rest as soon', () => {
     render(<Trainer tool={null} />);
     expect(screen.getByRole('heading', { name: 'GTO trainer' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Bet-sizing maths/ })).toHaveAttribute('href', '/trainer/math');
-    for (const name of ['Equity calculator', 'Range study', 'Drills', 'Hand import']) {
+    expect(screen.getByRole('link', { name: /Equity calculator/ })).toHaveAttribute('href', '/trainer/equity');
+    for (const name of ['Range study', 'Drills', 'Hand import']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: new RegExp(name) })).not.toBeInTheDocument();
     }
-    expect(screen.getAllByText('Soon')).toHaveLength(4);
+    expect(screen.getAllByText('Soon')).toHaveLength(3);
   });
 });
 
