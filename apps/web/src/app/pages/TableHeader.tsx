@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Check, ClipboardCheck, History, Info, Link2, LogOut, Settings } from 'lucide-react';
 import type { TableView } from '@poker/table';
-import { Button, VolumeControl } from '@/shared/ui';
+import { IconButton, Popover, VolumeControl } from '@/shared/ui';
+import { infoRows } from './tableInfo';
 import s from './TablePage.module.css';
 
 interface Props {
@@ -16,22 +18,51 @@ interface Props {
   onVolumeCommit: () => void;
   onHost: () => void;
   onHistory: () => void;
-  review: { label: string; onClick: () => void };
+  review: { label: string; on: boolean; onClick: () => void };
   onLeave: () => void;
 }
 
-/** The strip above the table: code, rules summary and the table-level buttons. */
+/** The strip above the table: code and review on the left, the table's tools as icons on the right. */
 export function TableHeader(p: Props) {
   const [copied, setCopied] = useState(false);
-  const { blinds, turnSeconds, startingStack } = p.view.settings;
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(p.link);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
   return (
     <div className={s.tableHead}>
-      <span className="u-code">{p.id}</span>
-      <span>
-        Blinds {blinds.small}/{blinds.big} · {turnSeconds}s · {startingStack.toLocaleString()} chips
+      <span className="u-code" title="Table code">
+        {p.id}
       </span>
-      <span className="u-spacer" />
+      <IconButton
+        icon={ClipboardCheck}
+        label="Private post-hand review: your decisions checked against pot odds"
+        text={p.review.label}
+        muted={!p.review.on}
+        onClick={p.review.onClick}
+      />
       {!p.connected && <span className="u-error">Reconnecting…</span>}
+      <span className="u-spacer" />
+
+      <Popover icon={Info} label="Table info">
+        <dl className={s.info}>
+          {infoRows(p.view.settings, p.view.handNumber).map((row) => (
+            <div key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Popover>
+      <IconButton
+        icon={copied ? Check : Link2}
+        label={copied ? 'Copied!' : 'Copy invite link'}
+        active={copied}
+        onClick={copyLink}
+      />
+      <IconButton icon={History} label="History" onClick={p.onHistory} />
+      {p.isHost && <IconButton icon={Settings} label="Host controls" onClick={p.onHost} />}
       <VolumeControl
         volume={p.volume}
         muted={p.muted}
@@ -39,36 +70,7 @@ export function TableHeader(p: Props) {
         onCommit={p.onVolumeCommit}
         onToggleMute={p.onToggleMute}
       />
-      {p.isHost && (
-        <Button variant="link" onClick={p.onHost}>
-          Host controls
-        </Button>
-      )}
-      <Button variant="link" onClick={p.onHistory}>
-        History
-      </Button>
-      <Button
-        variant="link"
-        title="Private post-hand review: your decisions checked against pot odds"
-        onClick={p.review.onClick}
-      >
-        {p.review.label}
-      </Button>
-      <Button
-        variant="link"
-        onClick={() => {
-          void navigator.clipboard?.writeText(p.link);
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 1500);
-        }}
-      >
-        {copied ? 'Copied!' : 'Copy invite link'}
-      </Button>
-      {p.view.you !== null && (
-        <Button variant="link" onClick={p.onLeave}>
-          Leave table
-        </Button>
-      )}
+      {p.view.you !== null && <IconButton icon={LogOut} label="Leave table" danger onClick={p.onLeave} />}
     </div>
   );
 }

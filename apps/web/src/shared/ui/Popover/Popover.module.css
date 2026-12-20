@@ -1,0 +1,17 @@
+.wrap {
+  position: relative;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 45;
+  min-width: 240px;
+  padding: 12px 14px;
+  background: #0f1823;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  --slide-ms: 0.15s;
+  --sx: 0;
+}

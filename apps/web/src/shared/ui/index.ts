@@ -1,10 +1,12 @@
 export { Avatar } from './Avatar/Avatar';
 export { Button, LinkButton } from './Button/Button';
 export { Drawer } from './Drawer/Drawer';
+export { IconButton } from './IconButton/IconButton';
 export { InputRow } from './InputRow/InputRow';
 export { Page } from './Page/Page';
 export { Panel } from './Panel/Panel';
 export { CardText, PlayingCard } from './PlayingCard/PlayingCard';
+export { Popover } from './Popover/Popover';
 export { SettingsForm } from './SettingsForm/SettingsForm';
 export { DEFAULT_FORM, fromSettings, toSettings, type SettingsFormValue } from './SettingsForm/form';
 export { Tag } from './Tag/Tag';

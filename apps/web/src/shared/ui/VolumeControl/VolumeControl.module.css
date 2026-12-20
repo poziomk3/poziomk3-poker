@@ -4,14 +4,17 @@
   gap: 6px;
   background: #ffffff0f;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px 12px 2px 4px;
+  border-radius: 10px;
+  height: 34px;
+  padding: 0 12px 0 4px;
 }
 .speaker {
+  display: grid;
+  place-items: center;
   background: none;
   border: 0;
-  padding: 2px 6px;
-  font-size: 15px;
+  color: var(--text);
+  padding: 5px 6px;
   line-height: 1;
   border-radius: 50%;
 }

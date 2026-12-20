@@ -70,7 +70,8 @@ features/<name>/
 | C2 | Global CSS exists only in `shared/styles/`: `tokens.css` (CSS variables), `base.css` (reset and element defaults), `utilities.css` (a few `u-*` helpers). Nothing else is global. | review |
 | C3 | Colours, radii and shadows come from tokens (`var(--gold)`). A hex colour in a component stylesheet is a smell: add or reuse a token unless it is a one-off effect. | review |
 | C4 | A component styles itself only. A parent positions a child through a wrapper element or a prop, never by reaching into the child's class names. | review |
-| C5 | Reusable look = reusable component (`Button`, `Drawer`, `Panel`, `Avatar`, `PlayingCard`), not copy-pasted CSS. | review |
+| C5 | Reusable look = reusable component (`Button`, `IconButton`, `Popover`, `Drawer`, `Panel`, `Avatar`, `PlayingCard`), not copy-pasted CSS. | review |
+| C8 | Icons come from `lucide-react` (import the icon you use, never the whole set), always `aria-hidden`; an icon-only control gets its name from `IconButton`'s `label`. | review |
 | C6 | Conditional classes use `cx(...)` from `@/shared/lib`; template-string class names are a lint error. | lint |
 | C7 | Keyframes live in the module of the component that uses them. Motion shared by several components is a global `u-*` utility class (`u-slide-in`, tuned with the `--sx` and `--slide-ms` custom properties), because a module cannot reference a global keyframe by name. | review |
 

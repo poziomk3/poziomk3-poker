@@ -1,3 +1,4 @@
+import { Volume1, Volume2, VolumeX } from 'lucide-react';
 import { cx } from '@/shared/lib';
 import s from './VolumeControl.module.css';
 
@@ -23,7 +24,13 @@ export function VolumeControl({ volume, muted, onVolume, onCommit, onToggleMute 
         aria-label={muted ? 'Unmute' : 'Mute'}
         aria-pressed={muted}
       >
-        {silent ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}
+        {silent ? (
+          <VolumeX size={17} aria-hidden="true" />
+        ) : volume < 0.5 ? (
+          <Volume1 size={17} aria-hidden="true" />
+        ) : (
+          <Volume2 size={17} aria-hidden="true" />
+        )}
       </button>
       <input
         className={cx(s.slider, silent && s.off)}
