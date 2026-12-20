@@ -1,4 +1,4 @@
-# poziomk3-poker
+# p3poker
 
 Poker web app with two goals:
 

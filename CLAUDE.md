@@ -26,6 +26,8 @@ Keep logic in layers 1-2 (testable in plain Node); the Durable Object should sta
 
 Commits follow Conventional Commits (`feat(table): ...`, `fix(engine): ...`, `docs:`, `ci:`, `chore:`; scope = package name).
 
+The product is called **p3poker** (always lowercase). Brand brief: `docs/branding.md`. The repo, Worker (`poziomk3-poker`, renaming it would create a new deployment), `@poker/*` package scope and localStorage keys intentionally keep their old names.
+
 Owner: poziomk3 (software engineer, implements this together with Claude). Requirements will be specified incrementally; ask before inventing scope.
 
 ## Product goals
