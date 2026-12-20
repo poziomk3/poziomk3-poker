@@ -18,6 +18,7 @@ import {
 } from '@/features/table';
 import { History } from '@/features/history';
 import { HostPanel } from '@/features/host';
+import { useRememberTable } from '@/features/mytables';
 import { ReviewPanel, ReviewToast, useReview, useReviewPreference } from '@/features/review';
 import { TableHeader } from './TableHeader';
 import s from './TablePage.module.css';
@@ -31,6 +32,7 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
   useEmoteSounds(emotes);
   // Other players' actions are shown a beat apart, so a run of instant folds and calls can be followed.
   const view = usePacedView(liveView);
+  useRememberTable(liveView, user.id);
   const [reviewOn, setReviewOn] = useReviewPreference();
   const rv = useReview(view, connected, send, review, reviewOn);
   const [drawer, setDrawer] = useState<Drawer>(null);

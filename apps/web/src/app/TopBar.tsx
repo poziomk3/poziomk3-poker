@@ -8,11 +8,13 @@ interface Props {
   user: User | null;
   /** Where Google sends you back to after signing in. */
   returnTo: string;
+  /** How many tables you can go back to. The link to them shows only when there is at least one. */
+  tableCount: number;
   onSignOut: () => void;
 }
 
 /** The bar along the top of every page: the logo, the way to your account, and signing in or out. */
-export function TopBar({ user, returnTo, onSignOut }: Props) {
+export function TopBar({ user, returnTo, tableCount, onSignOut }: Props) {
   return (
     <header className={s.topbar}>
       <Link href="/" className={s.brand} aria-label="p3poker home">
@@ -22,6 +24,11 @@ export function TopBar({ user, returnTo, onSignOut }: Props) {
         <Link href="/" className={s.link}>
           Play
         </Link>
+        {tableCount > 0 && (
+          <Link href="/#your-tables" className={s.link}>
+            Your tables <span className={s.count}>{tableCount}</span>
+          </Link>
+        )}
         <Link href="/#trainer" className={s.link}>
           GTO trainer <span className={s.soon}>soon</span>
         </Link>

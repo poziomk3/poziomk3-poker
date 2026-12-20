@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWebSocket } from '@/test/fakeWebSocket';
@@ -28,6 +28,7 @@ const google = { id: 'u1', name: 'Alice', kind: 'google' as const };
 const goTo = (path: string) => window.history.pushState(null, '', path);
 
 beforeEach(() => {
+  localStorage.clear();
   vi.clearAllMocks();
   api.tableExists.mockResolvedValue(false); // pages that navigate to /t/... look the code up
   FakeWebSocket.install();
@@ -131,6 +132,33 @@ describe('App', () => {
     await userEvent.click(within(await screen.findByRole('banner')).getByRole('link', { name: 'Your account' }));
     expect(window.location.pathname).toBe('/account');
     expect(await screen.findByLabelText(/Display name/)).toBeInTheDocument();
+  });
+
+  it('lets you find a table again after leaving it: on the home page and from the top bar', async () => {
+    localStorage.setItem(
+      'poker.tables',
+      JSON.stringify([{ id: 'ABC123', host: true, blinds: { small: 10, big: 20 }, visitedAt: Date.now() }]),
+    );
+    api.tableExists.mockResolvedValue(true);
+    api.getMe.mockResolvedValue(google);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Your tables' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to table' })).toHaveAttribute('href', '/t/ABC123');
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: /Your tables/ })).toHaveTextContent('1');
+  });
+
+  it('does not offer a table that no longer exists', async () => {
+    localStorage.setItem(
+      'poker.tables',
+      JSON.stringify([{ id: 'GONE11', host: false, blinds: { small: 10, big: 20 }, visitedAt: Date.now() }]),
+    );
+    api.tableExists.mockResolvedValue(false);
+    api.getMe.mockResolvedValue(null);
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Poker night, no setup.' });
+    await waitFor(() => expect(api.tableExists).toHaveBeenCalledWith('GONE11'));
+    expect(screen.queryByRole('heading', { name: 'Your tables' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('banner')).queryByRole('link', { name: /Your tables/ })).not.toBeInTheDocument();
   });
 
   it('has a footer on the home page but not at a table', async () => {

@@ -3,6 +3,7 @@ import { type User, getMe, logout } from '@/shared/api';
 import { useLocation } from '@/shared/router';
 import { Account } from '@/features/account';
 import { Home } from '@/features/home';
+import { YourTables, useYourTables } from '@/features/mytables';
 import { Footer } from './Footer';
 import { NotFound } from './pages/NotFound';
 import { TablePage } from './pages/TablePage';
@@ -15,6 +16,7 @@ export function App() {
   const where = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const { tables, forgetTable } = useYourTables(where.path);
 
   useEffect(() => {
     getMe()
@@ -37,7 +39,7 @@ export function App() {
     route.page === 'table' ? (
       <TablePage id={route.id} user={user} onUser={setUser} />
     ) : route.page === 'home' ? (
-      <Home user={user} />
+      <Home user={user} yourTables={<YourTables tables={tables} onForget={forgetTable} />} />
     ) : route.page === 'account' ? (
       <Account user={user} onUser={setUser} />
     ) : (
@@ -45,7 +47,12 @@ export function App() {
     );
   return (
     <div className={s.app}>
-      <TopBar user={user} returnTo={where.path} onSignOut={() => logout().then(() => setUser(null))} />
+      <TopBar
+        user={user}
+        returnTo={where.path}
+        tableCount={tables.length}
+        onSignOut={() => logout().then(() => setUser(null))}
+      />
       {hasFooter(route) ? (
         <div className={s.scroll}>
           <div className={s.content}>{page}</div>

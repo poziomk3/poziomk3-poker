@@ -1,0 +1,36 @@
+.section {
+  max-width: 1004px;
+  margin: 0 auto;
+  padding: 28px 18px 0;
+  scroll-margin-top: 72px;
+}
+.title {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.code {
+  font: 700 18px var(--font-display);
+  letter-spacing: 0.08em;
+}

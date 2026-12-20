@@ -5,6 +5,7 @@ Goal: create a table in seconds and play No-Limit Hold'em with friends, with opt
 ## 1. Table creation - P0
 - **No currency or bankroll system.** The host sets the starting stack when creating the table and everyone is dealt in with that amount; chips exist only inside the table. [Owner]
 - Create a table and get a shareable link/code. Guests join without an account. [Owner]
+- Finding a table again: the browser remembers the tables you opened (up to 8, for 3 days), host or guest, and the home page lists them above everything else, with a count in the top bar on every page. Dead tables are checked and dropped, and each can be forgotten. [Done] Limit: it is per browser, so another device does not see them. [Proposed: for signed-in players, keep the list in D1 so it follows the account.]
 - Configurable rules [Owner]:
   - Starting stack depth (in big blinds)
   - Time to act (decision timer)
