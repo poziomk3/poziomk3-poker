@@ -28,7 +28,11 @@ for (const [name, cmd] of [
   ['web   ', 'npm run dev -w @poker/web'],
 ]) {
   const p = spawn(cmd, { shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  const print = (d) => String(d).split(/\r?\n/).filter((l) => l.trim()).forEach((l) => console.log(`[${name}] ${l}`));
+  const print = (d) =>
+    String(d)
+      .split(/\r?\n/)
+      .filter((l) => l.trim())
+      .forEach((l) => console.log(`[${name}] ${l}`));
   p.stdout.on('data', print);
   p.stderr.on('data', print);
   p.on('exit', (code) => {

@@ -16,7 +16,11 @@ me.post('/guest', async (c) => {
   const existing = c.get('session');
   if (existing?.kind === 'google') return c.json({ user: existing });
   // Keep the same guest id if one already exists, so seats survive a rename or reload.
-  const session: Session = { id: existing?.kind === 'guest' ? existing.id : `guest:${randomId()}`, name, kind: 'guest' };
+  const session: Session = {
+    id: existing?.kind === 'guest' ? existing.id : `guest:${randomId()}`,
+    name,
+    kind: 'guest',
+  };
   await startSession(c, session);
   return c.json({ user: session });
 });

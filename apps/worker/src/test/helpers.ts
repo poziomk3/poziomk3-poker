@@ -16,7 +16,13 @@ export function fakeTables(respond: (call: TableCall) => Response | Promise<Resp
     get: (id: string) => ({
       fetch: async (input: string | Request, init?: RequestInit) => {
         const req = typeof input === 'string' ? new Request(input, init) : input;
-        const call: TableCall = { id, url: req.url, method: req.method, body: req.body ? await req.text() : null, headers: req.headers };
+        const call: TableCall = {
+          id,
+          url: req.url,
+          method: req.method,
+          body: req.body ? await req.text() : null,
+          headers: req.headers,
+        };
         calls.push(call);
         return respond(call);
       },
@@ -28,7 +34,14 @@ export function fakeTables(respond: (call: TableCall) => Response | Promise<Resp
 export const SECRET = 'test-secret';
 
 export function makeEnv(over: Partial<Env> = {}): Env {
-  return { TABLES: fakeTables().binding, ASSETS: {} as Fetcher, SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', ...over };
+  return {
+    TABLES: fakeTables().binding,
+    ASSETS: {} as Fetcher,
+    SESSION_SECRET: SECRET,
+    GOOGLE_CLIENT_ID: '',
+    GOOGLE_CLIENT_SECRET: '',
+    ...over,
+  };
 }
 
 /** `name=value` pairs from a response's Set-Cookie headers, ready to send back as a Cookie header. */

@@ -18,7 +18,13 @@ export function Identify({ id, onUser }: { id: string; onUser: (u: User) => void
             guestLogin(name).then(onUser, (err: Error) => setError(err.message));
           }}
         >
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your nickname" maxLength={20} autoFocus />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your nickname"
+            maxLength={20}
+            autoFocus
+          />
           <Button variant="call" disabled={!name.trim()}>
             Play as guest
           </Button>

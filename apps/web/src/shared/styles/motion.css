@@ -1,2 +1,7 @@
 /* Shared keyframes, referenced from modules as :global(name). */
-@keyframes slidein { from { transform: translate(var(--sx, 0), 8px); opacity: 0; } }
+@keyframes slidein {
+  from {
+    transform: translate(var(--sx, 0), 8px);
+    opacity: 0;
+  }
+}

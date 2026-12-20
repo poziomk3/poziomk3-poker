@@ -38,7 +38,9 @@ export function equity(
     for (const range of opponents) {
       let pick: Combo | null = null;
       for (let tries = 0; tries < 40 && !pick; tries++) {
-        const cand: Combo = range ? range[Math.floor(rng() * range.length)]! : [Math.floor(rng() * 52), Math.floor(rng() * 52)];
+        const cand: Combo = range
+          ? range[Math.floor(rng() * range.length)]!
+          : [Math.floor(rng() * 52), Math.floor(rng() * 52)];
         if (cand[0] !== cand[1] && !used[cand[0]] && !used[cand[1]]) pick = cand;
       }
       if (!pick) {

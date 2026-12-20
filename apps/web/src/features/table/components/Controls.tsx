@@ -28,7 +28,9 @@ export function Controls({ view, onAction, onRebuy, onShow }: Props) {
     if (!legal?.canRaise) return;
     const fresh = lastCtx.current !== ctx;
     lastCtx.current = ctx;
-    setRaiseTo((r) => Math.min(Math.max(fresh ? legal.minRaiseTo : r || legal.minRaiseTo, legal.minRaiseTo), legal.maxRaiseTo));
+    setRaiseTo((r) =>
+      Math.min(Math.max(fresh ? legal.minRaiseTo : r || legal.minRaiseTo, legal.minRaiseTo), legal.maxRaiseTo),
+    );
   }, [legal?.minRaiseTo, legal?.maxRaiseTo, legal?.canRaise, ctx]);
 
   // Pre-action: armed while waiting; fires the moment it becomes our turn (check if free, else fold).

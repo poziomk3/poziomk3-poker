@@ -13,7 +13,13 @@ describe('Seat', () => {
   });
 
   it('labels the last action', () => {
-    const last = (action: 'fold' | 'check' | 'call' | 'raise', extra = {}) => ({ action, amount: 20, to: 60, allIn: false, ...extra });
+    const last = (action: 'fold' | 'check' | 'call' | 'raise', extra = {}) => ({
+      action,
+      amount: 20,
+      to: 60,
+      allIn: false,
+      ...extra,
+    });
     const { rerender } = render(<Seat {...base} seat={makeSeat(1, { lastAction: last('raise') })} />);
     expect(screen.getByText('Raise 60')).toBeInTheDocument();
     rerender(<Seat {...base} seat={makeSeat(1, { lastAction: last('call') })} />);
@@ -25,9 +31,21 @@ describe('Seat', () => {
   });
 
   it('hides action badges after the hand but keeps a fold', () => {
-    const { rerender } = render(<Seat {...base} showBadge={false} seat={makeSeat(1, { lastAction: { action: 'call', amount: 20, to: 20, allIn: false } })} />);
+    const { rerender } = render(
+      <Seat
+        {...base}
+        showBadge={false}
+        seat={makeSeat(1, { lastAction: { action: 'call', amount: 20, to: 20, allIn: false } })}
+      />,
+    );
     expect(screen.queryByText('Call 20')).not.toBeInTheDocument();
-    rerender(<Seat {...base} showBadge={false} seat={makeSeat(1, { lastAction: { action: 'fold', amount: 0, to: 0, allIn: false } })} />);
+    rerender(
+      <Seat
+        {...base}
+        showBadge={false}
+        seat={makeSeat(1, { lastAction: { action: 'fold', amount: 0, to: 0, allIn: false } })}
+      />,
+    );
     expect(screen.getByText('Fold')).toBeInTheDocument();
   });
 

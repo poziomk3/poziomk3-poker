@@ -16,7 +16,10 @@ describe('settings form model', () => {
   it('only keeps the refill limit when refills are limited', () => {
     expect(toSettings({ ...DEFAULT_FORM, rebuyMode: 'off' }).rebuys).toEqual({ mode: 'off' });
     expect(toSettings({ ...DEFAULT_FORM, rebuyMode: 'unlimited' }).rebuys).toEqual({ mode: 'unlimited' });
-    expect(toSettings({ ...DEFAULT_FORM, rebuyMode: 'limited', rebuyMax: 5 }).rebuys).toEqual({ mode: 'limited', max: 5 });
+    expect(toSettings({ ...DEFAULT_FORM, rebuyMode: 'limited', rebuyMax: 5 }).rebuys).toEqual({
+      mode: 'limited',
+      max: 5,
+    });
   });
 
   it('round-trips settings through the form', () => {

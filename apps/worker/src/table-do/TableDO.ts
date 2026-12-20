@@ -26,7 +26,11 @@ export class TableDO extends DurableObject<Env> {
 
     if (url.pathname === '/init' && req.method === 'POST') {
       if (this.table) return new Response('exists', { status: 409 });
-      const { settings, hostId, hostName } = (await req.json()) as { settings: TableSettings; hostId: string; hostName: string };
+      const { settings, hostId, hostName } = (await req.json()) as {
+        settings: TableSettings;
+        hostId: string;
+        hostName: string;
+      };
       try {
         this.table = Table.create({ id: url.searchParams.get('id') ?? 'table', hostId, hostName, settings });
       } catch (e) {
@@ -84,7 +88,9 @@ export class TableDO extends DurableObject<Env> {
   private async onDisconnect(ws: WebSocket): Promise<void> {
     const who = ws.deserializeAttachment() as Attachment | null;
     if (!this.table || !who) return;
-    const stillOpen = this.ctx.getWebSockets().some((s) => s !== ws && (s.deserializeAttachment() as Attachment | null)?.playerId === who.playerId);
+    const stillOpen = this.ctx
+      .getWebSockets()
+      .some((s) => s !== ws && (s.deserializeAttachment() as Attachment | null)?.playerId === who.playerId);
     if (!stillOpen) this.table.setConnected(who.playerId, false);
     await this.persist();
     this.broadcast();

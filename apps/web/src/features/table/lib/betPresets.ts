@@ -31,7 +31,13 @@ export function betPresets(i: PresetInput): Preset[] {
     list = [2, 2.5, 3, 4].map((m) => ({ label: `${m}x`, to: clamp(m * i.bigBlind) }));
     list.push({ label: 'Pot', to: pot(1) });
   } else if (i.maxBet === 0) {
-    const fractions: [string, number][] = [['⅓ Pot', 1 / 3], ['½ Pot', 0.5], ['⅔ Pot', 2 / 3], ['¾ Pot', 0.75], ['Pot', 1]];
+    const fractions: [string, number][] = [
+      ['⅓ Pot', 1 / 3],
+      ['½ Pot', 0.5],
+      ['⅔ Pot', 2 / 3],
+      ['¾ Pot', 0.75],
+      ['Pot', 1],
+    ];
     list = fractions.map(([label, f]) => ({ label, to: pot(f) }));
   } else {
     list = [

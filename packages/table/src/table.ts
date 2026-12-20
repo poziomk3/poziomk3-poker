@@ -1,13 +1,34 @@
 import {
-  type Action, type HandEvent, type RandomInt,
-  applyAction, categoryOf, createHand, getLegalActions,
+  type Action,
+  type HandEvent,
+  type RandomInt,
+  applyAction,
+  categoryOf,
+  createHand,
+  getLegalActions,
 } from '@poker/engine';
 import {
-  HAND_NAMES, HISTORY_LIMIT, NEXT_HAND_DELAY_MS, RUNOUT_FIRST_DELAY_MS, RUNOUT_STEP_DELAY_MS,
-  type HandRecord, TableError, type TableState, boardAtLastAction, validateSettings,
+  HAND_NAMES,
+  HISTORY_LIMIT,
+  NEXT_HAND_DELAY_MS,
+  RUNOUT_FIRST_DELAY_MS,
+  RUNOUT_STEP_DELAY_MS,
+  type HandRecord,
+  TableError,
+  type TableState,
+  boardAtLastAction,
+  validateSettings,
 } from './state';
 import type { HandRecordView, HistoryAction, ReviewData, TableSettings, TableView } from './types';
-import { buildHistory, buildReviewData, buildView, isHandActive, isReviewReady, seatIndex, visibleEventsFor } from './views';
+import {
+  buildHistory,
+  buildReviewData,
+  buildView,
+  isHandActive,
+  isReviewReady,
+  seatIndex,
+  visibleEventsFor,
+} from './views';
 
 export * from './state';
 
@@ -17,7 +38,13 @@ export class Table {
     private readonly randomInt?: RandomInt,
   ) {}
 
-  static create(opts: { id: string; hostId: string; hostName: string; settings: TableSettings; randomInt?: RandomInt }): Table {
+  static create(opts: {
+    id: string;
+    hostId: string;
+    hostName: string;
+    settings: TableSettings;
+    randomInt?: RandomInt;
+  }): Table {
     validateSettings(opts.settings);
     const t = new Table(
       {
@@ -67,10 +94,16 @@ export class Table {
     const name = rawName.trim().slice(0, 20);
     if (!name) throw new TableError('name required');
     let idx = preferredSeat ?? -1;
-    if (idx < 0 || idx >= this.state.seats.length || this.state.seats[idx]) idx = this.state.seats.findIndex((s) => s === null);
+    if (idx < 0 || idx >= this.state.seats.length || this.state.seats[idx])
+      idx = this.state.seats.findIndex((s) => s === null);
     if (idx === -1) throw new TableError('table is full');
     this.state.seats[idx] = {
-      playerId, name, stack: this.state.settings.startingStack, connected: true, rebuysUsed: 0, leaving: false,
+      playerId,
+      name,
+      stack: this.state.settings.startingStack,
+      connected: true,
+      rebuysUsed: 0,
+      leaving: false,
     };
     this.scheduleIfIdle(now);
   }
@@ -117,7 +150,10 @@ export class Table {
     const seats = this.state.seats;
     if (next.maxSeats < seats.length) {
       const taken = seats.map((x, i) => (x ? i + 1 : 0)).filter((n) => n > next.maxSeats);
-      if (taken.length) throw new TableError(`seat ${taken[0]} is occupied: remove that player or keep at least ${Math.max(...taken)} seats`);
+      if (taken.length)
+        throw new TableError(
+          `seat ${taken[0]} is occupied: remove that player or keep at least ${Math.max(...taken)} seats`,
+        );
       seats.length = next.maxSeats;
     } else {
       while (seats.length < next.maxSeats) seats.push(null);
@@ -198,7 +234,8 @@ export class Table {
   showCards(playerId: string, cards: number[]): void {
     const s = this.state;
     const hand = s.hand;
-    if (!hand || hand.street !== 'complete' || s.runout) throw new TableError('cards can only be shown after the hand ends');
+    if (!hand || hand.street !== 'complete' || s.runout)
+      throw new TableError('cards can only be shown after the hand ends');
     const h = s.handSeats.findIndex((x) => x.playerId === playerId);
     if (h === -1) throw new TableError('you were not in this hand');
     if (hand.result?.showdown && !hand.seats[h]!.folded) throw new TableError('your cards are already shown');
@@ -217,8 +254,15 @@ export class Table {
     let street: HistoryAction['street'] = 'preflop';
     let start: { id: string; stack: number }[] = [];
     const rec: HandRecord = {
-      number: s.handNumber, blinds: s.settings.blinds, players: [], blindsPosted: [], actions: [], board: [],
-      showdown: hand.result?.showdown ?? false, results: [], shown: {},
+      number: s.handNumber,
+      blinds: s.settings.blinds,
+      players: [],
+      blindsPosted: [],
+      actions: [],
+      board: [],
+      showdown: hand.result?.showdown ?? false,
+      results: [],
+      shown: {},
     };
     const scores = new Map<number, number>();
     const won = new Map<number, number>();
@@ -226,19 +270,34 @@ export class Table {
       if (e.type === 'hand-start') {
         start = e.seats;
         rec.blinds = e.blinds; // the settings may have changed since this hand began
-      }
-      else if (e.type === 'post-blind') rec.blindsPosted.push({ player: names[e.seat]!, kind: e.blind, amount: e.amount });
+      } else if (e.type === 'post-blind')
+        rec.blindsPosted.push({ player: names[e.seat]!, kind: e.blind, amount: e.amount });
       else if (e.type === 'board') {
         street = e.street;
         rec.board.push(...e.cards);
       } else if (e.type === 'action')
-        rec.actions.push({ street, player: names[e.seat]!, action: e.action, amount: e.amount, to: e.to, allIn: e.allIn });
+        rec.actions.push({
+          street,
+          player: names[e.seat]!,
+          action: e.action,
+          amount: e.amount,
+          to: e.to,
+          allIn: e.allIn,
+        });
       else if (e.type === 'showdown') scores.set(e.seat, e.score);
       else if (e.type === 'award') won.set(e.seat, (won.get(e.seat) ?? 0) + e.amount);
     }
-    rec.players = hand.seats.map((hs, i) => ({ id: hs.id, name: names[i]!, stack: start[i]?.stack ?? 0, hole: hs.hole, folded: hs.folded }));
+    rec.players = hand.seats.map((hs, i) => ({
+      id: hs.id,
+      name: names[i]!,
+      stack: start[i]?.stack ?? 0,
+      hole: hs.hole,
+      folded: hs.folded,
+    }));
     rec.results = [...won].map(([seat, amount]) => ({
-      id: hand.seats[seat]!.id, name: names[seat]!, amount,
+      id: hand.seats[seat]!.id,
+      name: names[seat]!,
+      amount,
       handName: scores.has(seat) ? HAND_NAMES[categoryOf(scores.get(seat)!)]! : null,
     }));
     s.history = [...(s.history ?? []), rec].slice(-HISTORY_LIMIT);
@@ -256,7 +315,8 @@ export class Table {
 
   private scheduleIfIdle(now: number): void {
     const s = this.state;
-    if (s.started && !this.handActive && !s.runout && s.nextHandAt === null && this.funded().length >= 2) s.nextHandAt = now + 1000;
+    if (s.started && !this.handActive && !s.runout && s.nextHandAt === null && this.funded().length >= 2)
+      s.nextHandAt = now + 1000;
   }
 
   private startHand(now: number): void {

@@ -2,14 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { Table, type TableSettings } from '@poker/table';
 import { type Attachment, dispatch } from './dispatch';
 
-const settings: TableSettings = { maxSeats: 6, startingStack: 1000, blinds: { small: 10, big: 20 }, turnSeconds: 30, rebuys: { mode: 'off' } };
+const settings: TableSettings = {
+  maxSeats: 6,
+  startingStack: 1000,
+  blinds: { small: 10, big: 20 },
+  turnSeconds: 30,
+  rebuys: { mode: 'off' },
+};
 const alice: Attachment = { playerId: 'p-alice', name: 'Alice' };
 const bob: Attachment = { playerId: 'p-bob', name: 'Bob' };
 const NOW = 1_000_000;
 
 const newTable = () => Table.create({ id: 'ABCDEF', hostId: alice.playerId, hostName: 'Alice', settings });
 const send = (table: Table, who: Attachment, msg: unknown, now = NOW) => dispatch(table, who, JSON.stringify(msg), now);
-const errorOf = (o: ReturnType<typeof dispatch>) => (o.kind === 'reply' && o.message.t === 'error' ? o.message.message : null);
+const errorOf = (o: ReturnType<typeof dispatch>) =>
+  o.kind === 'reply' && o.message.t === 'error' ? o.message.message : null;
 
 describe('dispatch', () => {
   it('applies a valid message and reports that the table changed', () => {
@@ -59,7 +66,12 @@ describe('dispatch', () => {
     const table = newTable();
     send(table, bob, { t: 'join', name: 'Bob' });
     send(table, alice, { t: 'start' });
-    for (const bad of [{ t: 'action' }, { t: 'action', action: null }, { t: 'action', action: { type: 'raise', to: 'lots' } }, { t: 'kick', seat: 'x' }]) {
+    for (const bad of [
+      { t: 'action' },
+      { t: 'action', action: null },
+      { t: 'action', action: { type: 'raise', to: 'lots' } },
+      { t: 'kick', seat: 'x' },
+    ]) {
       expect(send(table, alice, bad).kind).toBe('reply');
     }
   });

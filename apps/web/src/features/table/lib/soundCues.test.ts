@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { makeSeat, makeView } from '@/test/fixtures';
 import { soundCues, tickSecond } from './soundCues';
 
-const cues = (prev: Parameters<typeof soundCues>[0], next: Parameters<typeof soundCues>[1]) => soundCues(prev, next).map((c) => c.cue);
+const cues = (prev: Parameters<typeof soundCues>[0], next: Parameters<typeof soundCues>[1]) =>
+  soundCues(prev, next).map((c) => c.cue);
 
 describe('soundCues', () => {
   it('is silent without an earlier view of the same table', () => {
@@ -32,7 +33,17 @@ describe('soundCues', () => {
   });
 
   it('does not repeat a cue for an action it already saw', () => {
-    const same = () => makeView({ seats: [makeSeat(0), makeSeat(1, { lastAction: { action: 'call', amount: 20, to: 20, allIn: false } }), null, null, null, null] });
+    const same = () =>
+      makeView({
+        seats: [
+          makeSeat(0),
+          makeSeat(1, { lastAction: { action: 'call', amount: 20, to: 20, allIn: false } }),
+          null,
+          null,
+          null,
+          null,
+        ],
+      });
     expect(cues(same(), same())).toEqual([]);
   });
 

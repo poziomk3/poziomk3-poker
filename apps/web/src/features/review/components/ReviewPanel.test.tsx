@@ -83,7 +83,10 @@ describe('ReviewPanel', () => {
       review({
         showdown: {
           opponents: [{ name: 'Bob', cards: ['Qs', 'Qd'], handName: 'Pair', startingHand: 'QQ', topPercent: 3 }],
-          equityByStreet: [{ street: 'preflop', equity: 0.64 }, { street: 'river', equity: 0 }],
+          equityByStreet: [
+            { street: 'preflop', equity: 0.64 },
+            { street: 'river', equity: 0 },
+          ],
         },
       }),
     );

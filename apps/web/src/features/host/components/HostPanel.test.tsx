@@ -59,7 +59,11 @@ describe('HostPanel players', () => {
   });
 
   it('shows who is leaving or offline and hides Remove for leavers', () => {
-    setup(makeView({ seats: [makeSeat(0), makeSeat(1, { leaving: true }), makeSeat(2, { connected: false }), null, null, null] }));
+    setup(
+      makeView({
+        seats: [makeSeat(0), makeSeat(1, { leaving: true }), makeSeat(2, { connected: false }), null, null, null],
+      }),
+    );
     expect(screen.getByText('leaving after this hand')).toBeInTheDocument();
     expect(screen.getByText('offline')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Remove' })).toHaveLength(1); // only the offline one

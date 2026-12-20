@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { type Card, newDeck, shuffle, evaluate5, evaluateBest, categoryOf, HandCategory, cardId, idToCard, scoreIds } from '../src';
+import {
+  type Card,
+  newDeck,
+  shuffle,
+  evaluate5,
+  evaluateBest,
+  categoryOf,
+  HandCategory,
+  cardId,
+  idToCard,
+  scoreIds,
+} from '../src';
 
 const h = (s: string) => s.split(' ') as Card[];
 

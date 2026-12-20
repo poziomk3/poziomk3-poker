@@ -60,7 +60,11 @@ export function scoreIds(ids: ArrayLike<number>, n: number): number {
     if (sf) return pack(8, sf);
   }
 
-  let quad = 0, trip = 0, trip2 = 0, pair = 0, pair2 = 0;
+  let quad = 0,
+    trip = 0,
+    trip2 = 0,
+    pair = 0,
+    pair2 = 0;
   for (let r = 14; r >= 2; r--) {
     const c = rc[r]!;
     if (c === 4) quad = quad || r;

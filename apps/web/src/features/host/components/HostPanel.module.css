@@ -1,9 +1,51 @@
-.host .hsec { padding: 12px 14px; border-bottom: 1px solid var(--line); }
-.host h4 { margin: 0 0 8px; }
-.host .note { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: #ffffff0d; color: var(--muted); font-size: 12px; }
-.plist-host { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.plist-host li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: #ffffff08; }
-.plist-host .nm { flex: 1; display: flex; gap: 6px; align-items: center; overflow: hidden; }
-.plist-host .stk { color: var(--muted); font-variant-numeric: tabular-nums; }
-.plist-host .off { color: #f4908b; font-size: 11px; }
-.plist-host .sure { display: flex; align-items: center; gap: 6px; }
+.host .hsec {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.host h4 {
+  margin: 0 0 8px;
+}
+.host .note {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #ffffff0d;
+  color: var(--muted);
+  font-size: 12px;
+}
+.plist-host {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.plist-host li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #ffffff08;
+}
+.plist-host .nm {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow: hidden;
+}
+.plist-host .stk {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.plist-host .off {
+  color: #f4908b;
+  font-size: 11px;
+}
+.plist-host .sure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

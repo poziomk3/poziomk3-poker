@@ -1,6 +1,15 @@
 /* Design tokens. Colours, felt and chip colours come from here (rule C3). */
 :root {
   color-scheme: dark;
-  --bg: #0b1016; --bg2: #121a24; --panel: #172230; --line: #2a394b; --text: #eaf0f6; --muted: #8a9bb0;
-  --green: #2faa5f; --red: #d24b46; --blue: #2f7fd1; --gold: #f0b429; --felt: #12603f;
+  --bg: #0b1016;
+  --bg2: #121a24;
+  --panel: #172230;
+  --line: #2a394b;
+  --text: #eaf0f6;
+  --muted: #8a9bb0;
+  --green: #2faa5f;
+  --red: #d24b46;
+  --blue: #2f7fd1;
+  --gold: #f0b429;
+  --felt: #12603f;
 }

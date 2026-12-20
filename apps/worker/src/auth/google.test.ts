@@ -24,12 +24,18 @@ describe('safeNext', () => {
     expect(safeNext('/t/ABC123?x=1')).toBe('/t/ABC123?x=1');
   });
 
-  it.each(['//evil.example', 'https://evil.example', 'http://evil.example/x', '/\\evil.example', 'javascript:alert(1)', '', undefined, null])(
-    'refuses %j and goes home instead',
-    (next) => {
-      expect(safeNext(next)).toBe('/');
-    },
-  );
+  it.each([
+    '//evil.example',
+    'https://evil.example',
+    'http://evil.example/x',
+    '/\\evil.example',
+    'javascript:alert(1)',
+    '',
+    undefined,
+    null,
+  ])('refuses %j and goes home instead', (next) => {
+    expect(safeNext(next)).toBe('/');
+  });
 });
 
 describe('fetchGoogleProfile', () => {
@@ -39,7 +45,10 @@ describe('fetchGoogleProfile', () => {
     const fetchFn = vi.fn(async (url: string | URL | Request) =>
       String(url).includes('token') ? json({ access_token: 'tok' }) : json({ sub: '123', name: 'Alice' }),
     );
-    expect(await fetchGoogleProfile('the-code', config, fetchFn as typeof fetch)).toEqual({ sub: '123', name: 'Alice' });
+    expect(await fetchGoogleProfile('the-code', config, fetchFn as typeof fetch)).toEqual({
+      sub: '123',
+      name: 'Alice',
+    });
 
     const [tokenUrl, tokenInit] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(tokenUrl).toBe('https://oauth2.googleapis.com/token');
@@ -62,9 +71,13 @@ describe('fetchGoogleProfile', () => {
   });
 
   it('gives up when the profile request fails or has no subject', async () => {
-    const failing = vi.fn(async (url: string | URL | Request) => (String(url).includes('token') ? json({ access_token: 't' }) : json({}, 401)));
+    const failing = vi.fn(async (url: string | URL | Request) =>
+      String(url).includes('token') ? json({ access_token: 't' }) : json({}, 401),
+    );
     expect(await fetchGoogleProfile('c', config, failing as typeof fetch)).toBeNull();
-    const noSub = vi.fn(async (url: string | URL | Request) => (String(url).includes('token') ? json({ access_token: 't' }) : json({ name: 'x' })));
+    const noSub = vi.fn(async (url: string | URL | Request) =>
+      String(url).includes('token') ? json({ access_token: 't' }) : json({ name: 'x' }),
+    );
     expect(await fetchGoogleProfile('c', config, noSub as typeof fetch)).toBeNull();
   });
 });

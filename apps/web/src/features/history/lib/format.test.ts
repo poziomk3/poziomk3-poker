@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { HistoryAction } from '@poker/table';
 import { actionKind, actionText, boardForStreet } from './format';
 
-const act = (over: Partial<HistoryAction>): HistoryAction => ({ street: 'flop', player: 'Bob', action: 'raise', amount: 40, to: 40, allIn: false, ...over });
+const act = (over: Partial<HistoryAction>): HistoryAction => ({
+  street: 'flop',
+  player: 'Bob',
+  action: 'raise',
+  amount: 40,
+  to: 40,
+  allIn: false,
+  ...over,
+});
 
 describe('hand history formatting', () => {
   it('slices the board by street', () => {

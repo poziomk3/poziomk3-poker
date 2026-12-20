@@ -56,7 +56,10 @@ export function Seat({ seat, handNumber, active, mine, winner, board, showBadge,
   const size = mine ? 'lg' : 'md';
   const have =
     mine && showBadge && seat.cards && !seat.folded
-      ? handInfo(seat.cards.filter((c): c is Card => !!c), board)
+      ? handInfo(
+          seat.cards.filter((c): c is Card => !!c),
+          board,
+        )
       : null;
 
   return (

@@ -2,7 +2,8 @@ import { categoryOf, getLegalActions, totalPot, visibleEvents, type HandEvent } 
 import { HAND_NAMES, type HandRecord, type TableState } from './state';
 import type { CardPair, HandRecordView, LastAction, ReviewData, SeatView, TableView } from './types';
 
-export const seatIndex = (state: TableState, playerId: string): number => state.seats.findIndex((x) => x?.playerId === playerId);
+export const seatIndex = (state: TableState, playerId: string): number =>
+  state.seats.findIndex((x) => x?.playerId === playerId);
 
 /** True while a hand is being played (not yet complete). */
 export const isHandActive = (state: TableState): boolean => state.hand !== null && state.hand.street !== 'complete';
@@ -40,7 +41,8 @@ export function buildView(state: TableState, playerId: string | null): TableView
     let cards: CardPair | null = null;
     if (hs) {
       if (mine) cards = [hs.hole[0], hs.hole[1]];
-      else if (publicIdx.length) cards = [publicIdx.includes(0) ? hs.hole[0] : null, publicIdx.includes(1) ? hs.hole[1] : null];
+      else if (publicIdx.length)
+        cards = [publicIdx.includes(0) ? hs.hole[0] : null, publicIdx.includes(1) ? hs.hole[1] : null];
     }
     return {
       index: t,
@@ -57,7 +59,10 @@ export function buildView(state: TableState, playerId: string | null): TableView
       cards,
       shown: publicIdx,
       lastAction: hs && h !== -1 ? (lastActions.get(h) ?? null) : null,
-      handName: !revealing && revealed && showdown && h !== -1 && handScores.has(h) ? HAND_NAMES[categoryOf(handScores.get(h)!)]! : null,
+      handName:
+        !revealing && revealed && showdown && h !== -1 && handScores.has(h)
+          ? HAND_NAMES[categoryOf(handScores.get(h)!)]!
+          : null,
       hasCards: hs !== null && !hs.folded,
     };
   });

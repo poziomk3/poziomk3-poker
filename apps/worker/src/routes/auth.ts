@@ -15,7 +15,12 @@ auth.get('/auth/google', async (c) => {
   if (!c.env.GOOGLE_CLIENT_ID) return c.text('Google login is not configured', 501);
   const state = randomId();
   const next = safeNext(c.req.query('next'));
-  setCookie(c, 'oauth', await sign({ state, next }, c.env.SESSION_SECRET, OAUTH_TTL), cookieOptions(c.req.url, OAUTH_TTL));
+  setCookie(
+    c,
+    'oauth',
+    await sign({ state, next }, c.env.SESSION_SECRET, OAUTH_TTL),
+    cookieOptions(c.req.url, OAUTH_TTL),
+  );
   return c.redirect(googleAuthUrl({ clientId: c.env.GOOGLE_CLIENT_ID, redirectUri: redirectUri(c.req.url) }, state));
 });
 

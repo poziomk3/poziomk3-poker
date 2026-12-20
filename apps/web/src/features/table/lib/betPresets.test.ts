@@ -44,7 +44,15 @@ describe('betPresets', () => {
   });
 
   it('never goes below the minimum or above the stack', () => {
-    const short: PresetInput = { ...base, street: 'flop', maxBet: 0, callAmount: 0, pot: 120, minRaiseTo: 20, maxRaiseTo: 50 };
+    const short: PresetInput = {
+      ...base,
+      street: 'flop',
+      maxBet: 0,
+      callAmount: 0,
+      pot: 120,
+      minRaiseTo: 20,
+      maxRaiseTo: 50,
+    };
     for (const p of betPresets(short)) {
       expect(p.to).toBeGreaterThanOrEqual(20);
       expect(p.to).toBeLessThanOrEqual(50);

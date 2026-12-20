@@ -63,7 +63,8 @@ export default tseslint.config(
         'error',
         {
           selector: "JSXAttribute[name.name='className'] > Literal:not([value=/^(u-[a-z-]+ ?)+$/])",
-          message: 'C1: styles are CSS Modules. Use className={s.name} or cx(s.a, s.b). Only u-* utilities may be string literals.',
+          message:
+            'C1: styles are CSS Modules. Use className={s.name} or cx(s.a, s.b). Only u-* utilities may be string literals.',
         },
         {
           selector: "JSXAttribute[name.name='className'] > JSXExpressionContainer > TemplateLiteral",

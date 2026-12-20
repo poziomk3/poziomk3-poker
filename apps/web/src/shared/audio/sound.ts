@@ -12,7 +12,8 @@ export function setMuted(m: boolean): void {
 
 function audio(): AudioContext | null {
   if (!ctx) {
-    const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const C =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!C) return null;
     ctx = new C();
   }
@@ -23,7 +24,11 @@ function audio(): AudioContext | null {
 /** Browsers block audio until a user gesture; call this from a click handler. */
 export const unlockAudio = () => void audio();
 
-interface ToneOpts { type?: OscillatorType; vol?: number; to?: number }
+interface ToneOpts {
+  type?: OscillatorType;
+  vol?: number;
+  to?: number;
+}
 
 function tone(freq: number, at: number, dur: number, { type = 'sine', vol = 0.15, to }: ToneOpts = {}): void {
   const c = audio();

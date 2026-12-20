@@ -36,7 +36,10 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByText('Poker night, no setup.')).toBeInTheDocument();
     expect(screen.getByText('Creating a table requires signing in with Google.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Sign in with Google' })).toHaveAttribute('href', '/api/auth/google?next=%2F');
+    expect(screen.getByRole('link', { name: 'Sign in with Google' })).toHaveAttribute(
+      'href',
+      '/api/auth/google?next=%2F',
+    );
   });
 
   it('lets a Google user create a table with their settings', async () => {

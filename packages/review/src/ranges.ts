@@ -27,7 +27,8 @@ export function preflopRange(percent: number, dead: ReadonlySet<number>): Combo[
   if (!all) {
     all = [];
     const limit = (key / 100) * TOTAL_COMBOS;
-    for (let i = 0; i < PREFLOP_ORDER.length && (i === 0 || CUMULATIVE[i - 1]! < limit); i++) all.push(...combosOfClass(PREFLOP_ORDER[i]!));
+    for (let i = 0; i < PREFLOP_ORDER.length && (i === 0 || CUMULATIVE[i - 1]! < limit); i++)
+      all.push(...combosOfClass(PREFLOP_ORDER[i]!));
     preflopCache.set(key, all);
   }
   return all.filter(([a, b]) => !dead.has(a) && !dead.has(b));

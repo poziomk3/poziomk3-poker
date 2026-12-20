@@ -17,7 +17,12 @@ export function JoinTable() {
           if (valid) navigate(`/t/${code.trim().toUpperCase()}`);
         }}
       >
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Table code, e.g. 9NKK3P" maxLength={CODE_LENGTH} />
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="Table code, e.g. 9NKK3P"
+          maxLength={CODE_LENGTH}
+        />
         <Button variant="call" disabled={!valid}>
           Join
         </Button>

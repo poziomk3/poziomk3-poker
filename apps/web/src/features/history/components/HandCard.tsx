@@ -28,7 +28,11 @@ function Players({ hand }: { hand: HandRecordView }) {
             {p.name}
             {p.you && <small> (you)</small>}
           </span>
-          <span className={s.hcards}>{p.cards?.map((c, i) => <PlayingCard key={i} card={c} size="xs" />)}</span>
+          <span className={s.hcards}>
+            {p.cards?.map((c, i) => (
+              <PlayingCard key={i} card={c} size="xs" />
+            ))}
+          </span>
           <span className={s.stk}>{p.stack.toLocaleString()}</span>
         </li>
       ))}

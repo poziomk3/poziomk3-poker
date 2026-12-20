@@ -22,18 +22,39 @@ export function handInfo(hole: readonly Card[], board: readonly Card[]): HandInf
   const score = evaluateBest(all);
   const cat = categoryOf(score);
   if (cat === 0) return null;
-  const r = [(score >> 16) & 15, (score >> 12) & 15, (score >> 8) & 15, (score >> 4) & 15, score & 15] as [number, number, number, number, number];
+  const r = [(score >> 16) & 15, (score >> 12) & 15, (score >> 8) & 15, (score >> 4) & 15, score & 15] as [
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
 
   let info: HandInfo;
   switch (cat) {
-    case 1: info = { text: `Pair of ${many(r[0])}`, tier: 1 }; break;
-    case 2: info = { text: `Two pair, ${many(r[0])} and ${many(r[1])}`, tier: 2 }; break;
-    case 3: info = { text: `Three ${many(r[0])}`, tier: 2 }; break;
-    case 4: info = { text: `Straight, ${high(r[0])}`, tier: 3 }; break;
-    case 5: info = { text: `Flush, ${high(r[0])}`, tier: 3 }; break;
-    case 6: info = { text: `Full house, ${many(r[0])} over ${many(r[1])}`, tier: 4 }; break;
-    case 7: info = { text: `Four ${many(r[0])}`, tier: 4 }; break;
-    default: info = { text: r[0] === 14 ? 'Royal flush' : `Straight flush, ${high(r[0])}`, tier: 4 };
+    case 1:
+      info = { text: `Pair of ${many(r[0])}`, tier: 1 };
+      break;
+    case 2:
+      info = { text: `Two pair, ${many(r[0])} and ${many(r[1])}`, tier: 2 };
+      break;
+    case 3:
+      info = { text: `Three ${many(r[0])}`, tier: 2 };
+      break;
+    case 4:
+      info = { text: `Straight, ${high(r[0])}`, tier: 3 };
+      break;
+    case 5:
+      info = { text: `Flush, ${high(r[0])}`, tier: 3 };
+      break;
+    case 6:
+      info = { text: `Full house, ${many(r[0])} over ${many(r[1])}`, tier: 4 };
+      break;
+    case 7:
+      info = { text: `Four ${many(r[0])}`, tier: 4 };
+      break;
+    default:
+      info = { text: r[0] === 14 ? 'Royal flush' : `Straight flush, ${high(r[0])}`, tier: 4 };
   }
   // On the river, a hand made only of board cards is shared by everyone still in.
   if (board.length === 5 && evaluateBest(board) === score) info = { ...info, text: `Board plays: ${info.text}` };

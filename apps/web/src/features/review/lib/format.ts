@@ -1,6 +1,11 @@
 import type { DecisionReview, Verdict } from '@poker/review';
 
-export const VERDICT_LABEL: Record<Verdict, string> = { good: 'Good', close: 'Close call', mistake: 'Mistake', info: 'Note' };
+export const VERDICT_LABEL: Record<Verdict, string> = {
+  good: 'Good',
+  close: 'Close call',
+  mistake: 'Mistake',
+  info: 'Note',
+};
 
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 

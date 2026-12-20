@@ -8,7 +8,13 @@ import type { Send } from '@/shared/lib';
  * here in the browser (the Worker's free CPU budget is tiny, and the data is already filtered
  * server-side to what this player may know).
  */
-export function useReview(view: TableView | null, connected: boolean, send: Send, data: ReviewData | null, enabled: boolean) {
+export function useReview(
+  view: TableView | null,
+  connected: boolean,
+  send: Send,
+  data: ReviewData | null,
+  enabled: boolean,
+) {
   const [result, setResult] = useState<{ number: number; review: HandReview } | null>(null);
   const [open, setOpen] = useState(false);
   const requested = useRef<number | null>(null);
@@ -27,7 +33,10 @@ export function useReview(view: TableView | null, connected: boolean, send: Send
     if (!enabled || !data || result?.number === data.number) return;
     const t = window.setTimeout(() => {
       try {
-        const review = reviewHand({ events: data.events, heroSeat: data.heroSeat, names: data.names }, { seed: data.number });
+        const review = reviewHand(
+          { events: data.events, heroSeat: data.heroSeat, names: data.names },
+          { seed: data.number },
+        );
         setResult({ number: data.number, review });
         setOpen(true);
       } catch {

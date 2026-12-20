@@ -43,7 +43,14 @@ export type Action =
   | { type: 'raise'; to: number };
 
 export type HandEvent =
-  | { type: 'hand-start'; button: number; smallBlindSeat: number; bigBlindSeat: number; seats: { id: string; stack: number }[]; blinds: Blinds }
+  | {
+      type: 'hand-start';
+      button: number;
+      smallBlindSeat: number;
+      bigBlindSeat: number;
+      seats: { id: string; stack: number }[];
+      blinds: Blinds;
+    }
   /** Private: only visible to `seat`. */
   | { type: 'deal-hole'; seat: number; cards: [Card, Card] }
   | { type: 'post-blind'; seat: number; blind: 'small' | 'big'; amount: number }
@@ -105,10 +112,16 @@ export function createHand(opts: CreateHandOptions): HandState {
   const n = players.length;
   if (n < 2 || n > 10) throw new RangeError('2-10 players required');
   if (!Number.isInteger(button) || button < 0 || button >= n) throw new RangeError('bad button');
-  if (!Number.isInteger(blinds.small) || !Number.isInteger(blinds.big) || blinds.small <= 0 || blinds.big < blinds.small)
+  if (
+    !Number.isInteger(blinds.small) ||
+    !Number.isInteger(blinds.big) ||
+    blinds.small <= 0 ||
+    blinds.big < blinds.small
+  )
     throw new RangeError('bad blinds');
   if (new Set(players.map((p) => p.id)).size !== n) throw new Error('duplicate player ids');
-  for (const p of players) if (!Number.isInteger(p.stack) || p.stack <= 0) throw new RangeError(`bad stack for ${p.id}`);
+  for (const p of players)
+    if (!Number.isInteger(p.stack) || p.stack <= 0) throw new RangeError(`bad stack for ${p.id}`);
 
   const deck = (opts.deck ?? shuffle(newDeck(), opts.randomInt ?? secureRandomInt)).slice();
   if (deck.length < n * 2 + 5) throw new Error('deck too small');
@@ -215,7 +228,14 @@ export function applyAction(state: HandState, action: Action): HandState {
       if (legal.callAmount === 0) throw new IllegalActionError('nothing to call');
       pay(seat, legal.callAmount);
       seat.hasActed = true;
-      s.events.push({ type: 'action', seat: i, action: 'call', amount: legal.callAmount, to: seat.bet, allIn: seat.allIn });
+      s.events.push({
+        type: 'action',
+        seat: i,
+        action: 'call',
+        amount: legal.callAmount,
+        to: seat.bet,
+        allIn: seat.allIn,
+      });
       break;
     }
     case 'raise': {

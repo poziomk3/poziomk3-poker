@@ -36,9 +36,12 @@ describe('signed tokens', () => {
     expect(await verify(token, SECRET)).not.toBeNull();
   });
 
-  it.each([undefined, '', 'nodot', '.', 'a.', '.b', 'not base64!.also not', 'a.b.c'])('rejects malformed token %j', async (token) => {
-    expect(await verify(token, SECRET)).toBeNull();
-  });
+  it.each([undefined, '', 'nodot', '.', 'a.', '.b', 'not base64!.also not', 'a.b.c'])(
+    'rejects malformed token %j',
+    async (token) => {
+      expect(await verify(token, SECRET)).toBeNull();
+    },
+  );
 });
 
 describe('ids', () => {

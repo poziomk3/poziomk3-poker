@@ -4,18 +4,32 @@ import { SECRET, type TableCall, cookiesFrom, fakeTables, makeEnv } from '../tes
 import { sign } from '../auth/session';
 
 const app = createApp();
-const SETTINGS = { maxSeats: 6, startingStack: 1000, blinds: { small: 10, big: 20 }, turnSeconds: 30, rebuys: { mode: 'off' } };
+const SETTINGS = {
+  maxSeats: 6,
+  startingStack: 1000,
+  blinds: { small: 10, big: 20 },
+  turnSeconds: 30,
+  rebuys: { mode: 'off' },
+};
 const BASE = 'https://p3.example';
 
 const call = (path: string, init: RequestInit = {}, env = makeEnv()) => app.request(BASE + path, init, env);
-const json = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-const withCookie = (cookie: string, init: RequestInit = {}): RequestInit => ({ ...init, headers: { ...(init.headers as object), cookie } });
+const json = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+});
+const withCookie = (cookie: string, init: RequestInit = {}): RequestInit => ({
+  ...init,
+  headers: { ...(init.headers as object), cookie },
+});
 
 async function guestCookie(name = 'Zed', env = makeEnv()) {
   const res = await call('/api/guest', json({ name }), env);
   return { cookie: cookiesFrom(res), res };
 }
-const googleCookie = async (env = makeEnv(), name = 'Alice') => cookiesFrom(await call(`/api/dev/login?name=${name}`, {}, { ...env, DEV_LOGIN: '1' }));
+const googleCookie = async (env = makeEnv(), name = 'Alice') =>
+  cookiesFrom(await call(`/api/dev/login?name=${name}`, {}, { ...env, DEV_LOGIN: '1' }));
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -44,7 +58,8 @@ describe('sessions', () => {
 
   it('keeps a guest id across a rename, so their seat survives', async () => {
     const first = await guestCookie('Zed');
-    const idOf = async (cookie: string) => ((await (await call('/api/me', withCookie(cookie))).json()) as { user: { id: string } }).user.id;
+    const idOf = async (cookie: string) =>
+      ((await (await call('/api/me', withCookie(cookie))).json()) as { user: { id: string } }).user.id;
     const renamed = cookiesFrom(await call('/api/guest', withCookie(first.cookie, json({ name: 'Zedd' }))));
     expect(await idOf(renamed)).toBe(await idOf(first.cookie));
   });
@@ -52,7 +67,10 @@ describe('sessions', () => {
   it('does not let a guest nickname replace a Google login', async () => {
     const cookie = await googleCookie();
     const res = await call('/api/guest', withCookie(cookie, json({ name: 'Mallory' })));
-    expect(((await res.json()) as { user: { kind: string; name: string } }).user).toMatchObject({ kind: 'google', name: 'Alice' });
+    expect(((await res.json()) as { user: { kind: string; name: string } }).user).toMatchObject({
+      kind: 'google',
+      name: 'Alice',
+    });
     expect(res.headers.get('set-cookie')).toBeNull();
   });
 
@@ -82,7 +100,11 @@ describe('dev login', () => {
 
   it('fakes a Google login locally', async () => {
     const res = await call('/api/dev/login?name=Alice', {}, makeEnv({ DEV_LOGIN: '1' }));
-    expect(((await res.json()) as { user: unknown }).user).toEqual({ id: 'google:dev-alice', name: 'Alice', kind: 'google' });
+    expect(((await res.json()) as { user: unknown }).user).toEqual({
+      id: 'google:dev-alice',
+      name: 'Alice',
+      kind: 'google',
+    });
   });
 });
 
@@ -106,13 +128,21 @@ describe('Google login', () => {
   async function callbackWith(opts: { state?: string; next?: string; code?: string | null; google?: Response | null }) {
     const start = await call(`/api/auth/google?next=${encodeURIComponent(opts.next ?? '/')}`, {}, configured);
     const state = new URL(start.headers.get('location')!).searchParams.get('state')!;
-    const profile = opts.google === undefined ? new Response(JSON.stringify({ sub: '42', name: 'Alice G' })) : opts.google;
+    const profile =
+      opts.google === undefined ? new Response(JSON.stringify({ sub: '42', name: 'Alice G' })) : opts.google;
     vi.stubGlobal('fetch', async (url: string | URL | Request) => {
-      if (String(url).includes('token')) return profile === null ? new Response('no', { status: 400 }) : new Response(JSON.stringify({ access_token: 'tok' }));
+      if (String(url).includes('token'))
+        return profile === null
+          ? new Response('no', { status: 400 })
+          : new Response(JSON.stringify({ access_token: 'tok' }));
       return profile ?? new Response('x', { status: 500 });
     });
     const code = opts.code === null ? '' : `code=${opts.code ?? 'abc'}&`;
-    return call(`/api/auth/google/callback?${code}state=${opts.state ?? state}`, withCookie(cookiesFrom(start)), configured);
+    return call(
+      `/api/auth/google/callback?${code}state=${opts.state ?? state}`,
+      withCookie(cookiesFrom(start)),
+      configured,
+    );
   }
 
   it('logs the user in and returns them to where they were going', async () => {
@@ -164,7 +194,11 @@ describe('creating tables', () => {
     expect(id).toMatch(/^[A-Z2-9]{6}$/);
     expect(tables.calls).toHaveLength(1);
     expect(tables.calls[0]!.id).toBe(id);
-    expect(JSON.parse(tables.calls[0]!.body!)).toEqual({ settings: SETTINGS, hostId: 'google:dev-alice', hostName: 'Alice' });
+    expect(JSON.parse(tables.calls[0]!.body!)).toEqual({
+      settings: SETTINGS,
+      hostId: 'google:dev-alice',
+      hostName: 'Alice',
+    });
   });
 
   it('rejects an unreadable body', async () => {
@@ -192,8 +226,10 @@ describe('creating tables', () => {
     expect(tables.calls).toHaveLength(5);
   });
 
-  it('passes on the table\'s complaint about bad settings', async () => {
-    const env = makeEnv({ TABLES: fakeTables(() => new Response('big blind must exceed small blind', { status: 400 })).binding });
+  it("passes on the table's complaint about bad settings", async () => {
+    const env = makeEnv({
+      TABLES: fakeTables(() => new Response('big blind must exceed small blind', { status: 400 })).binding,
+    });
     const cookie = await googleCookie(env);
     const res = await call('/api/tables', withCookie(cookie, json(SETTINGS)), env);
     expect(res.status).toBe(400);
@@ -234,7 +270,11 @@ describe('table WebSocket', () => {
     const tables = fakeTables();
     const env = makeEnv({ TABLES: tables.binding });
     const { cookie } = await guestCookie('Zed', env);
-    await call('/api/tables/abcdef/ws', withCookie(cookie, { headers: { upgrade: 'websocket', 'x-player-id': 'google:admin', 'x-player-name': 'Root' } }), env);
+    await call(
+      '/api/tables/abcdef/ws',
+      withCookie(cookie, { headers: { upgrade: 'websocket', 'x-player-id': 'google:admin', 'x-player-name': 'Root' } }),
+      env,
+    );
     const seen: TableCall | undefined = tables.calls[0];
     expect(seen?.id).toBe('ABCDEF');
     expect(seen?.url).toBe('https://table/ws');

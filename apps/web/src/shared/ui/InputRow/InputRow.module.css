@@ -1,2 +1,9 @@
-.row { display: flex; gap: 8px; }
-.row input { flex: 1; text-transform: uppercase; letter-spacing: 2px; }
+.row {
+  display: flex;
+  gap: 8px;
+}
+.row input {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}

@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { Table, TableError, type TableSettings } from '../src';
 
 const settings: TableSettings = {
-  maxSeats: 6, startingStack: 100, blinds: { small: 1, big: 2 }, turnSeconds: 20, rebuys: { mode: 'limited', max: 2 },
+  maxSeats: 6,
+  startingStack: 100,
+  blinds: { small: 1, big: 2 },
+  turnSeconds: 20,
+  rebuys: { mode: 'limited', max: 2 },
 };
 const make = (over: Partial<TableSettings> = {}) =>
   Table.create({ id: 't1', hostId: 'host', hostName: 'Host', settings: { ...settings, ...over } });
@@ -50,7 +54,9 @@ describe('hidden information', () => {
       expect(o!.hasCards).toBe(true);
     }
     for (const s of t.viewFor(null).seats) if (s) expect(s.cards).toBeNull();
-    expect(JSON.stringify(t.viewFor('g1'))).not.toContain(t.state.hand!.seats[t.state.handSeats.findIndex((h) => h.playerId === 'g2')]!.hole[0]);
+    expect(JSON.stringify(t.viewFor('g1'))).not.toContain(
+      t.state.hand!.seats[t.state.handSeats.findIndex((h) => h.playerId === 'g2')]!.hole[0],
+    );
   });
   it('only exposes legal actions to the player to act', () => {
     const t = make();
@@ -123,7 +129,10 @@ describe('presentation data', () => {
       const l = t.viewFor(who).legal!;
       t.act(who, l.canCheck ? { type: 'check' } : { type: 'call' }, 0);
     }
-    const names = t.viewFor(null).seats.filter(Boolean).map((s) => s!.handName);
+    const names = t
+      .viewFor(null)
+      .seats.filter(Boolean)
+      .map((s) => s!.handName);
     expect(names.every((n) => typeof n === 'string')).toBe(true);
   });
 });
@@ -171,7 +180,11 @@ describe('showing cards and history', () => {
     const rec = hist[0]!;
     expect(rec.players.find((p) => p.you)!.cards).not.toBeNull();
     for (const p of rec.players.filter((x) => !x.you)) expect(p.cards).toBeNull();
-    expect(rec.actions.every((a) => a.action === 'fold' || a.action === 'call' || a.action === 'raise' || a.action === 'check')).toBe(true);
+    expect(
+      rec.actions.every(
+        (a) => a.action === 'fold' || a.action === 'call' || a.action === 'raise' || a.action === 'check',
+      ),
+    ).toBe(true);
     expect(rec.results[0]!.amount).toBeGreaterThan(0);
   });
   it('history reveals showdown hands and withholds a hand until its runout ends', () => {
@@ -250,7 +263,10 @@ describe('host controls', () => {
       const who = t.state.handSeats[t.state.hand!.toAct!]!.playerId;
       t.act(who, t.viewFor(who).legal!.canCheck ? { type: 'check' } : { type: 'call' }, 0);
     }
-    expect(t.state.hand!.seats[t.state.handSeats.findIndex((h) => h.playerId === target)]!.folded || t.state.hand!.result!.showdown === false).toBe(true);
+    expect(
+      t.state.hand!.seats[t.state.handSeats.findIndex((h) => h.playerId === target)]!.folded ||
+        t.state.hand!.result!.showdown === false,
+    ).toBe(true);
     expect(t.seatOf(target)).toBe(-1);
     // The kicked player's chips leave with them; everyone else's still add up.
     expect(total(t)).toBeLessThanOrEqual(stacks);
@@ -331,7 +347,8 @@ describe('state saved by an older version', () => {
     const t = make();
     t.join('g1', 'G1', 0);
     t.startGame('host', 0);
-    while (t.state.hand!.street !== 'complete') t.act(t.state.handSeats[t.state.hand!.toAct!]!.playerId, { type: 'fold' }, 0);
+    while (t.state.hand!.street !== 'complete')
+      t.act(t.state.handSeats[t.state.hand!.toAct!]!.playerId, { type: 'fold' }, 0);
     const old = JSON.parse(JSON.stringify(t.state)) as Record<string, unknown>;
     delete old.history;
     delete old.runout;
@@ -423,9 +440,15 @@ describe('rebuys', () => {
 describe('long random session', () => {
   it('conserves chips with refills disabled', () => {
     let seed = 7;
-    const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const r = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
     const int = (m: number) => Math.floor(r() * m);
-    const t = Table.create({ id: 'x', hostId: 'p0', hostName: 'P0', settings: { ...settings, rebuys: { mode: 'off' } }, randomInt: int });
+    const t = Table.create({
+      id: 'x',
+      hostId: 'p0',
+      hostName: 'P0',
+      settings: { ...settings, rebuys: { mode: 'off' } },
+      randomInt: int,
+    });
     for (let i = 1; i < 5; i++) t.join(`p${i}`, `P${i}`, 0);
     t.startGame('p0', 0);
     let now = 0;
@@ -440,7 +463,8 @@ describe('long random session', () => {
       const who = t.state.handSeats[hand.toAct!]!.playerId;
       const l = t.viewFor(who).legal!;
       const roll = r();
-      if (l.canRaise && roll < 0.3) t.act(who, { type: 'raise', to: l.minRaiseTo + int(l.maxRaiseTo - l.minRaiseTo + 1) }, now);
+      if (l.canRaise && roll < 0.3)
+        t.act(who, { type: 'raise', to: l.minRaiseTo + int(l.maxRaiseTo - l.minRaiseTo + 1) }, now);
       else if (roll < 0.4) t.act(who, { type: 'fold' }, now);
       else t.act(who, l.canCheck ? { type: 'check' } : { type: 'call' }, now);
       const inPlay = t.state.hand!.street === 'complete' ? 0 : t.state.hand!.seats.reduce((s, x) => s + x.totalBet, 0);

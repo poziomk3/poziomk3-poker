@@ -53,5 +53,7 @@ export async function fetchGoogleProfile(
 
 /** Only same-site paths may be used as the post-login redirect (no open redirects). */
 export function safeNext(next: string | undefined | null): string {
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/';
+  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')
+    ? next
+    : '/';
 }

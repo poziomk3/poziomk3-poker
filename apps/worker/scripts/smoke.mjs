@@ -12,12 +12,22 @@ async function login(path, init) {
 }
 
 const hostCookie = await login('/api/dev/login?name=Alice');
-const guestCookie = await login('/api/guest', { method: 'POST', body: JSON.stringify({ name: 'Bob' }), headers: { 'content-type': 'application/json' } });
+const guestCookie = await login('/api/guest', {
+  method: 'POST',
+  body: JSON.stringify({ name: 'Bob' }),
+  headers: { 'content-type': 'application/json' },
+});
 
 const created = await fetch(base + '/api/tables', {
   method: 'POST',
   headers: { cookie: hostCookie, 'content-type': 'application/json' },
-  body: JSON.stringify({ maxSeats: 6, startingStack: 200, blinds: { small: 1, big: 2 }, turnSeconds: 30, rebuys: { mode: 'unlimited' } }),
+  body: JSON.stringify({
+    maxSeats: 6,
+    startingStack: 200,
+    blinds: { small: 1, big: 2 },
+    turnSeconds: 30,
+    rebuys: { mode: 'unlimited' },
+  }),
 }).then((r) => r.json());
 console.log('table', created);
 
@@ -45,10 +55,13 @@ await sleep(200);
 send(alice, { t: 'start' });
 await sleep(300);
 
-const a = alice.view, b = bob.view;
+const a = alice.view,
+  b = bob.view;
 console.log('phase', a.phase, 'street', a.street, 'toAct', a.toAct);
-const mineA = a.seats[a.you], oppA = a.seats.find((s) => s && s.index !== a.you);
-const mineB = b.seats[b.you], oppB = b.seats.find((s) => s && s.index !== b.you);
+const mineA = a.seats[a.you],
+  oppA = a.seats.find((s) => s && s.index !== a.you);
+const mineB = b.seats[b.you],
+  oppB = b.seats.find((s) => s && s.index !== b.you);
 console.log('alice sees own cards', mineA.cards, '| opponent cards', oppA.cards);
 console.log('bob sees own cards', mineB.cards, '| opponent cards', oppB.cards);
 if (oppA.cards !== null || oppB.cards !== null) throw new Error('LEAK: opponent cards visible');
@@ -62,7 +75,18 @@ for (let i = 0; i < 20; i++) {
   await sleep(120);
 }
 console.log('after play: phase', alice.view.phase, 'result', JSON.stringify(alice.view.result));
-console.log('stacks', alice.view.seats.filter(Boolean).map((s) => `${s.name}:${s.stack}`).join(' '));
-if (alice.view.result?.showdown) console.log('showdown reveals', alice.view.seats.filter(Boolean).map((s) => s.cards));
-alice.ws.close(); bob.ws.close();
+console.log(
+  'stacks',
+  alice.view.seats
+    .filter(Boolean)
+    .map((s) => `${s.name}:${s.stack}`)
+    .join(' '),
+);
+if (alice.view.result?.showdown)
+  console.log(
+    'showdown reveals',
+    alice.view.seats.filter(Boolean).map((s) => s.cards),
+  );
+alice.ws.close();
+bob.ws.close();
 console.log('SMOKE OK');

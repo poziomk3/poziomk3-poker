@@ -2,7 +2,17 @@ import type { HandState, Card } from '@poker/engine';
 import type { HistoryAction, TableSettings } from './types';
 
 /** Display names of the hand categories, indexed by the evaluator's category number. */
-export const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
+export const HAND_NAMES = [
+  'High card',
+  'Pair',
+  'Two pair',
+  'Three of a kind',
+  'Straight',
+  'Flush',
+  'Full house',
+  'Four of a kind',
+  'Straight flush',
+];
 
 export class TableError extends Error {}
 
@@ -85,7 +95,10 @@ export function validateSettings(s: TableSettings): void {
   if (!int(s.maxSeats) || s.maxSeats < 2 || s.maxSeats > 9) throw new TableError('maxSeats must be 2-9');
   if (!int(s.blinds.small) || !int(s.blinds.big) || s.blinds.small <= 0 || s.blinds.big < s.blinds.small)
     throw new TableError('invalid blinds');
-  if (!int(s.startingStack) || s.startingStack < s.blinds.big * 2) throw new TableError('starting stack must be at least 2 big blinds');
-  if (!int(s.turnSeconds) || s.turnSeconds < 5 || s.turnSeconds > 600) throw new TableError('turnSeconds must be 5-600');
-  if (s.rebuys.mode === 'limited' && (!int(s.rebuys.max) || s.rebuys.max < 1)) throw new TableError('invalid rebuy limit');
+  if (!int(s.startingStack) || s.startingStack < s.blinds.big * 2)
+    throw new TableError('starting stack must be at least 2 big blinds');
+  if (!int(s.turnSeconds) || s.turnSeconds < 5 || s.turnSeconds > 600)
+    throw new TableError('turnSeconds must be 5-600');
+  if (s.rebuys.mode === 'limited' && (!int(s.rebuys.max) || s.rebuys.max < 1))
+    throw new TableError('invalid rebuy limit');
 }

@@ -1,3 +1,28 @@
-.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(400px, 100vw); background: #0d151e; border-left: 1px solid var(--line); z-index: 40; overflow-y: auto; scrollbar-width: thin; box-shadow: -10px 0 30px rgba(0,0,0,.5); --slide-ms: .2s; --sx: 30px; }
-.drawer > header { position: sticky; top: 0; display: flex; justify-content: space-between; padding: 12px 14px; background: #0d151e; border-bottom: 1px solid var(--line); }
-.actions { display: flex; gap: 4px; }
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 100vw);
+  background: #0d151e;
+  border-left: 1px solid var(--line);
+  z-index: 40;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+  --slide-ms: 0.2s;
+  --sx: 30px;
+}
+.drawer > header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: #0d151e;
+  border-bottom: 1px solid var(--line);
+}
+.actions {
+  display: flex;
+  gap: 4px;
+}

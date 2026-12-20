@@ -9,7 +9,9 @@ describe('table layout', () => {
   });
 
   it('spreads six seats to six distinct places', () => {
-    const spots = new Set(Array.from({ length: 6 }, (_, i) => seatPos(i, 0, 6)).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`));
+    const spots = new Set(
+      Array.from({ length: 6 }, (_, i) => seatPos(i, 0, 6)).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`),
+    );
     expect(spots.size).toBe(6);
   });
 

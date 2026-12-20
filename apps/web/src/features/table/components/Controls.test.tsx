@@ -10,7 +10,11 @@ const setup = (view = makeView(), over: Partial<React.ComponentProps<typeof Cont
   return { ...props, ...utils, rerenderView: (v: typeof view) => utils.rerender(<Controls {...props} view={v} />) };
 };
 const myTurn = (legal = makeLegal(), bobBet = 20) =>
-  makeView({ toAct: 0, legal, seats: [makeSeat(0, { cards: ['As', 'Kd'] }), makeSeat(1, { bet: bobBet }), null, null, null, null] });
+  makeView({
+    toAct: 0,
+    legal,
+    seats: [makeSeat(0, { cards: ['As', 'Kd'] }), makeSeat(1, { bet: bobBet }), null, null, null, null],
+  });
 
 describe('Controls on your turn', () => {
   it('folds and calls with the buttons', async () => {
@@ -129,7 +133,11 @@ describe('Controls while waiting', () => {
 });
 
 describe('Controls between hands', () => {
-  const between = (me = {}) => makeView({ phase: 'between-hands', seats: [makeSeat(0, { cards: ['As', 'Kd'], ...me }), makeSeat(1), null, null, null, null] });
+  const between = (me = {}) =>
+    makeView({
+      phase: 'between-hands',
+      seats: [makeSeat(0, { cards: ['As', 'Kd'], ...me }), makeSeat(1), null, null, null, null],
+    });
 
   it('lets you show one or both cards, then stops offering the ones already shown', async () => {
     const { onShow, rerenderView } = setup(between());

@@ -1,4 +1,7 @@
-export interface Pos { x: number; y: number }
+export interface Pos {
+  x: number;
+  y: number;
+}
 
 /** Seat positions in % of the felt, rotated so `anchor` (your seat) is at the bottom. */
 export function seatPos(i: number, anchor: number, n: number): Pos {

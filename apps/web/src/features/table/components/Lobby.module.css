@@ -1,4 +1,26 @@
-.lobby { max-width: 460px; margin: 30px auto; width: calc(100% - 32px); display: grid; gap: 12px; }
-.share { width: 100%; }
-.players { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.players li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #ffffff08; border-radius: 8px; --slide-ms: .3s; }
+.lobby {
+  max-width: 460px;
+  margin: 30px auto;
+  width: calc(100% - 32px);
+  display: grid;
+  gap: 12px;
+}
+.share {
+  width: 100%;
+}
+.players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.players li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #ffffff08;
+  border-radius: 8px;
+  --slide-ms: 0.3s;
+}

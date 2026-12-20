@@ -4,7 +4,9 @@ import { makeSeat, makeView } from '@/test/fixtures';
 import { useGameSounds, useTurnTicks } from './useGameSounds';
 
 const { sounds } = vi.hoisted(() => ({
-  sounds: Object.fromEntries(['deal', 'flip', 'allIn', 'fold', 'check', 'chips', 'turn', 'win', 'lose', 'tick'].map((k) => [k, vi.fn()])),
+  sounds: Object.fromEntries(
+    ['deal', 'flip', 'allIn', 'fold', 'check', 'chips', 'turn', 'win', 'lose', 'tick'].map((k) => [k, vi.fn()]),
+  ),
 }));
 vi.mock('@/shared/audio', () => ({ sounds }));
 

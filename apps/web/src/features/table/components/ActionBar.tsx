@@ -74,7 +74,8 @@ export function ActionBar({ legal, presets, raiseTo, onRaiseTo, bigBlind: bb, is
         )}
         {legal.canRaise && (
           <Button variant="raise" onClick={() => onAction({ type: 'raise', to: raiseTo })}>
-            {raiseTo >= legal.maxRaiseTo ? 'All-in' : isBet ? 'Bet' : 'Raise to'} {raiseTo.toLocaleString()} <kbd>R</kbd>
+            {raiseTo >= legal.maxRaiseTo ? 'All-in' : isBet ? 'Bet' : 'Raise to'} {raiseTo.toLocaleString()}{' '}
+            <kbd>R</kbd>
           </Button>
         )}
       </div>

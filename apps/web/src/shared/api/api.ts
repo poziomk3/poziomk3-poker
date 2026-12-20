@@ -15,7 +15,10 @@ export async function getMe(): Promise<User | null> {
 
 export async function guestLogin(name: string): Promise<User> {
   const res = await fetch('/api/guest', { method: 'POST', headers: json, body: JSON.stringify({ name }) });
-  if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Could not continue as guest');
+  if (!res.ok)
+    throw new Error(
+      ((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Could not continue as guest',
+    );
   return ((await res.json()) as { user: User }).user;
 }
 
