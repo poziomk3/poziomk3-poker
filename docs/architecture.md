@@ -108,14 +108,14 @@ migrations/         numbered D1 schema files, applied by wrangler; shipped files
 | T4 | No test depends on real time or randomness: use fake timers and seeded RNGs. |
 | T5 | A bug fix starts with a failing test that reproduces it. |
 | T6 | Tests sit next to the code (`Name.test.tsx`) in `apps/*`; packages keep their `test/` folder. Test files are exempt from the size limit. |
-| T7 | Coverage is a smell detector, not a target. Pure `lib/` and packages should be close to fully covered; do not write tests only to raise a number. |
+| T7 | Every package must keep at least 80% statements, branches, functions and lines (`npm run coverage`, run by `npm run check` and in CI; the minimum lives in `vitest.coverage.ts`). It is a floor, not a goal: pure `lib/` and packages should sit far above it, and a test written only to raise the number is a smell. A file may be excluded only if it cannot run in plain Node, with the reason beside the exclusion (today: `TableDO.ts`, which imports `cloudflare:workers`, and `main.tsx`, which only mounts the app). |
 
 ## 6. Conventions
 
 - **Files:** components `PascalCase.tsx`, hooks `useThing.ts`, everything else `camelCase.ts`. Folders are lowercase. Stylesheets match their component.
 - **Comments** explain why, not what. Link a rule ID if you are working around one.
 - **Commits:** Conventional Commits, scope = package or app (`feat(web): ...`, `refactor(table): ...`). A refactor commit changes no behaviour; keep moves and edits in separate commits where practical.
-- **Format and lint:** Prettier formats, ESLint checks. CI runs `format:check`, `lint`, `typecheck`, `test` and the build. Run `npm run check` locally before pushing.
+- **Format and lint:** Prettier formats, ESLint checks. CI runs `format:check`, `lint`, `typecheck`, `coverage` (the tests plus the 80% floor) and the build. Run `npm run check` locally before pushing.
 - **Docs:** a decision that changes a rule, a layer or the stack updates `docs/` and `CLAUDE.md` in the same commit.
 - **Secrets:** never in git. `.dev.vars` and `.env*` are ignored; commit only the `.example` files.
 
@@ -130,10 +130,11 @@ migrations/         numbered D1 schema files, applied by wrangler; shipped files
 
 ```
 npm run dev            Worker (:8787) + Vite (:5173) together
-npm run check          everything CI runs: format:check, lint, typecheck, test, audit
+npm run check          everything CI runs: format:check, lint, typecheck, coverage, audit
 npm run lint           ESLint (the mechanical architecture rules)     npm run lint:fix
 npm run format         Prettier --write                               npm run format:check
 npm test               Vitest in every package (apps/web uses jsdom + Testing Library)
+npm run coverage       the same tests with coverage; fails below 80% in any package (report in each package's coverage/)
 npm run typecheck      tsc everywhere
 npm run audit:prod     known vulnerabilities in shipped dependencies
 ```

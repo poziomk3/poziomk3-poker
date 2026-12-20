@@ -54,7 +54,7 @@ Budget sanity check: a poker action is a few tiny WebSocket messages, so 100k DO
 Saved profiles need one D1 database. Until it is bound the app works as before; the account page just says profiles are not switched on. One-time steps, run from `apps/worker`:
 
 1. `npx wrangler d1 create p3poker` prints a `database_id`.
-2. Add to `apps/worker/wrangler.jsonc`:
+2. Add to `apps/worker/wrangler.jsonc` (done: the binding is named `DB`, which the code expects; `wrangler d1 create` offers to add one under another name, so check it):
    ```jsonc
    "d1_databases": [{ "binding": "DB", "database_name": "p3poker", "database_id": "<the id>", "migrations_dir": "migrations" }]
    ```

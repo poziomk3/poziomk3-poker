@@ -26,4 +26,4 @@ npm run dev
 2. Creating a table needs a Google login. Locally, http://localhost:5173/api/dev/login?name=Alice fakes one (works only because `DEV_LOGIN=1` is in `.dev.vars`; never set it in production).
 3. For more players, open the table link in a private window or another browser and join as a guest. Each browser is its own player.
 
-Other commands: `npm test`, `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build -w @poker/web`. `npm run check` runs everything CI runs (format, lint, typecheck, tests, dependency audit). The code rules are in [docs/architecture.md](docs/architecture.md).
+Other commands: `npm test`, `npm run coverage` (tests plus an 80% minimum per package), `npm run typecheck`, `npm run lint`, `npm run format`, `npm run build -w @poker/web`. `npm run check` runs everything CI runs (format, lint, typecheck, tests with the coverage minimum, dependency audit). The code rules are in [docs/architecture.md](docs/architecture.md).

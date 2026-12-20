@@ -8,8 +8,8 @@ Early implementation. Build order: tables -> post-hand review -> trainer. Stack 
 
 Commands (run from repo root):
 - `npm run dev` - Worker (:8787) + Vite (:5173) together for local play; open http://localhost:5173 and fake a Google login at `/api/dev/login?name=Alice` (see README)
-- `npm install` - install all workspaces; `npm test` - Vitest in every package; `npm run typecheck` - tsc everywhere
-- `npm run check` - everything CI runs (format:check, lint, typecheck, test, audit); `npm run lint` / `lint:fix` (ESLint enforces the architecture rules), `npm run format` (Prettier), `npm run audit:prod` (known CVEs in shipped dependencies)
+- `npm install` - install all workspaces; `npm test` - Vitest in every package; `npm run coverage` - the same with coverage, failing under 80% (statements, branches, functions, lines) in any package (limit and exclusions in `vitest.coverage.ts`); `npm run typecheck` - tsc everywhere
+- `npm run check` - everything CI runs (format:check, lint, typecheck, coverage, audit); `npm run lint` / `lint:fix` (ESLint enforces the architecture rules), `npm run format` (Prettier), `npm run audit:prod` (known CVEs in shipped dependencies)
 - single test: `npx vitest run test/hand.test.ts -t "name"` inside `packages/engine` or `packages/table`
 - local Worker: put `SESSION_SECRET` and `DEV_LOGIN=1` in `apps/worker/.dev.vars` (see `.dev.vars.example`), run `npm run dev -w @poker/worker`, then `BASE=http://127.0.0.1:8787 npm run smoke -w @poker/worker` for an end-to-end WebSocket check. `GET /api/dev/login?name=X` fakes a Google login locally only.
 - web app: `npm run dev -w @poker/web` (Vite on :5173, proxies `/api` and WebSockets to wrangler on :8787, so run both). `npm run build -w @poker/web` writes `apps/web/dist`, which `apps/worker/wrangler.jsonc` serves as static assets (SPA fallback; `/api/*` runs the Worker first).
