@@ -23,7 +23,7 @@ export function Lobby({ view, userName, isHost, send, link }: Props) {
       <ul className={s.players}>
         {players.map((p) => (
           <li key={p.index} className="u-slide-in">
-            <Avatar name={p.name} />
+            <Avatar name={p.name} playerId={p.playerId} />
             {p.name}
             {p.playerId === view.hostId && <Tag>host</Tag>}
             {!p.connected && <small className="u-muted"> offline</small>}

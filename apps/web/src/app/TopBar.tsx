@@ -30,7 +30,7 @@ export function TopBar({ user, returnTo, onSignOut }: Props) {
       {user ? (
         <div className={s.who}>
           <Link href="/account" className={s.account} aria-label="Your account">
-            <Avatar name={user.name} size="sm" />
+            <Avatar name={user.name} playerId={user.id} version={user.avatarVersion} size="sm" />
             <span className={s.name}>{user.name}</span>
             <small className={s.kind}>{user.kind === 'google' ? 'Google' : 'guest'}</small>
           </Link>

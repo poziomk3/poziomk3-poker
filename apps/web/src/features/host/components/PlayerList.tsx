@@ -11,7 +11,7 @@ export function PlayerList({ view, onKick }: { view: TableView; onKick: (seat: n
     <ul className={s.plistHost}>
       {players.map((p) => (
         <li key={p.playerId}>
-          <Avatar name={p.name} size="xs" />
+          <Avatar name={p.name} playerId={p.playerId} size="xs" />
           <span className={s.nm}>
             {p.name}
             {p.playerId === view.hostId && <Tag>Host</Tag>}

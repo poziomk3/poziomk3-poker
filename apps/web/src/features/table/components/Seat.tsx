@@ -125,7 +125,7 @@ export function Seat({
       <div className={s.id}>
         {emote && frostsSeat(emote.id) && <Snowfall key={`snow-${emote.key}`} />}
         {emote && <EmoteBubble key={emote.key} emote={emote} side={emoteSide} />}
-        <Avatar name={seat.name} size="lg" className={s.avatar}>
+        <Avatar name={seat.name} playerId={seat.playerId} size="lg" className={s.avatar}>
           {!seat.connected && (
             <span className={s.offline} title="Disconnected">
               <WifiOff aria-hidden="true" />

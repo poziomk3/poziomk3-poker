@@ -76,9 +76,11 @@ describe('Seat', () => {
     expect(screen.getByText('Flush')).toBeInTheDocument();
   });
 
-  it('shows the initial of a player without a picture', () => {
-    render(<Seat {...base} seat={makeSeat(1)} />);
-    expect(screen.getByText('B')).toBeInTheDocument();
+  it("shows the player's own picture: a generated one for a guest, their saved one for a Google player", () => {
+    const { container, rerender } = render(<Seat {...base} seat={makeSeat(1, { playerId: 'guest:b' })} />);
+    expect(container.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/);
+    rerender(<Seat {...base} seat={makeSeat(1, { playerId: 'google:7' })} />);
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/avatar/google%3A7');
   });
 
   describe('turn timer', () => {
