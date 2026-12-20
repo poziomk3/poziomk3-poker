@@ -5,6 +5,7 @@ describe('isOpenTool', () => {
   it('is true for a tool you can open and false for one that is only planned', () => {
     expect(isOpenTool('math')).toBe(true);
     expect(isOpenTool('equity')).toBe(true);
+    expect(isOpenTool('pushfold')).toBe(true);
     expect(isOpenTool('ranges')).toBe(false);
     expect(isOpenTool('nope')).toBe(false);
   });

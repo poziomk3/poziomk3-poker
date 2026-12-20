@@ -9,6 +9,9 @@ export const { useText, translator } = createMessages({
     'tool.soon': 'Soon',
     'tool.math.title': 'Bet-sizing maths',
     'tool.math.text': 'Pot odds, minimum defence, bluff frequency and stack-to-pot ratio for any bet.',
+    'tool.pushfold.title': 'Push/fold charts',
+    'tool.pushfold.text':
+      'The exact shove and call ranges heads-up at short stacks, from 1 to 20 big blinds, solved with game theory.',
     'tool.equity.title': 'Equity calculator',
     'tool.equity.text': 'Your hand or range against theirs, on any board.',
     'tool.ranges.title': 'Range study',
@@ -57,6 +60,45 @@ export const { useText, translator } = createMessages({
     'result.impossible':
       'These cannot be dealt together: they share a card, or every hand in a range is blocked by the cards already out.',
     'result.bar': 'Your equity {you} against the opponent {opp}',
+
+    'pf.back': 'All tools',
+    'pf.title': 'Push/fold charts',
+    'pf.lead':
+      'With a short stack, the small blind either shoves all-in or folds, and the big blind either calls or folds. These are the game-theory-optimal ranges for that: no one can do better by changing theirs.',
+    'pf.loading': 'Loading the charts…',
+    'pf.stack': 'Stack depth',
+    'pf.stackValue': '{n, number} big blinds',
+    'pf.role': 'Whose chart',
+    'pf.role.sb': 'Small blind: push or fold',
+    'pf.role.bb': 'Big blind: call or fold',
+    'pf.grid.sb': 'How often the small blind pushes each hand',
+    'pf.grid.bb': 'How often the big blind calls each hand',
+    'pf.summary.sb': 'Pushes {percent} of all hands at this stack.',
+    'pf.summary.bb': 'Calls {percent} of all hands when the small blind pushes.',
+    'pf.legend':
+      'A hand is filled from the bottom by how often it is played. A full gold square is always, an empty one never.',
+    'pf.pick': 'Move over a hand, or press it, to see its numbers.',
+    'pf.detail.sb': '{hand}: push {percent} of the time',
+    'pf.detail.bb': '{hand}: call {percent} of the time',
+    'pf.ev.push': 'Pushing earns {ev} big blinds on average.',
+    'pf.ev.pushFold': 'Folding earns -0.5.',
+    'pf.ev.call': 'Calling earns {ev} big blinds on average against the pushing range.',
+    'pf.ev.callFold': 'Folding earns -1.',
+    'pf.verdict.sb.always': 'Always push it.',
+    'pf.verdict.sb.never': 'Always fold it.',
+    'pf.verdict.sb.mixed':
+      'A mix: pushing and folding are worth the same, so the best play is to choose between them at random.',
+    'pf.verdict.bb.always': 'Always call.',
+    'pf.verdict.bb.never': 'Always fold.',
+    'pf.verdict.bb.mixed':
+      'A mix: calling and folding are worth the same, so the best play is to choose between them at random.',
+    'pf.notes.title': 'What these charts assume',
+    'pf.notes.setup':
+      'Two players only, both with the stack shown. The small blind posts 0.5 and the big blind 1, with no ante.',
+    'pf.notes.chips':
+      'Results count chips only. In a tournament, pay jumps change the right play (that is ICM), so use these for cash games and for the shape of short-stack play.',
+    'pf.notes.solved':
+      'Solved with counterfactual regret minimisation over all 169 starting hands, using the equity of each hand against each other hand. The charts were checked to be an equilibrium: no better reply exists for either side.',
 
     'math.back': 'All tools',
     'math.title': 'Bet-sizing maths',

@@ -2,6 +2,7 @@
 export const TOOLS = [
   { id: 'math', state: 'open' },
   { id: 'equity', state: 'open' },
+  { id: 'pushfold', state: 'open' },
   { id: 'ranges', state: 'soon' },
   { id: 'drills', state: 'soon' },
   { id: 'import', state: 'soon' },

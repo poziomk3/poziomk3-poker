@@ -1,0 +1,87 @@
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 16px 0;
+  display: grid;
+  gap: 18px;
+}
+.back {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 14px;
+}
+.back:hover {
+  color: var(--text);
+}
+.title {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 36px);
+}
+.lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  max-width: 66ch;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.stack {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 260px;
+  font-size: 14px;
+}
+.stack input {
+  accent-color: var(--gold);
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+}
+.chart {
+  display: grid;
+  gap: 10px;
+}
+.summary {
+  margin: 0;
+  font-weight: 600;
+}
+.legend {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.detail {
+  display: grid;
+  gap: 8px;
+  min-height: 190px;
+  align-content: start;
+}
+.detail h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.detail p {
+  margin: 0;
+}
+.verdict {
+  color: var(--gold);
+  font-weight: 600;
+}
+.notes {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+}
