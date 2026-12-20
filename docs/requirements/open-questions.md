@@ -10,3 +10,4 @@
 8. Table limits: max seats, number of concurrent tables expected.
 9. Language(s) of the UI and theory content; mobile priority.
 10. Monetization model (subscription for trainer? ads? none?) - affects hosting tier and licenses.
+11. Deeper-stack preflop charts (range study): how to value a call that is not all-in. Options: solve postflop too (heavy, and needs real compute), a calibrated equity-realisation model (needs data to calibrate against), or use data from a solver the owner is licensed to redistribute. The tree solver in `packages/solver` is ready; the charts wait on this.
