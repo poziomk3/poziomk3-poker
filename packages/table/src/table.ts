@@ -1,98 +1,15 @@
 import {
-  categoryOf,
-  type Action, type HandEvent, type HandState, type RandomInt,
-  applyAction, createHand, getLegalActions, totalPot, visibleEvents,
+  type Action, type HandEvent, type RandomInt,
+  applyAction, categoryOf, createHand, getLegalActions,
 } from '@poker/engine';
-import type { Card } from '@poker/engine';
-import type { CardPair, HandRecordView, HistoryAction, LastAction, ReviewData, SeatView, TableSettings, TableView } from './types';
+import {
+  HAND_NAMES, HISTORY_LIMIT, NEXT_HAND_DELAY_MS, RUNOUT_FIRST_DELAY_MS, RUNOUT_STEP_DELAY_MS,
+  type HandRecord, TableError, type TableState, boardAtLastAction, validateSettings,
+} from './state';
+import type { HandRecordView, HistoryAction, ReviewData, TableSettings, TableView } from './types';
+import { buildHistory, buildReviewData, buildView, isHandActive, isReviewReady, seatIndex, visibleEventsFor } from './views';
 
-const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
-
-export class TableError extends Error {}
-
-export interface TableSeat {
-  playerId: string;
-  name: string;
-  stack: number;
-  connected: boolean;
-  rebuysUsed: number;
-  leaving: boolean;
-}
-
-export interface HandSeatInfo {
-  seat: number;
-  playerId: string;
-  name: string;
-}
-
-/** Plain JSON-serializable state; safe to persist as-is. */
-export interface TableState {
-  id: string;
-  hostId: string;
-  settings: TableSettings;
-  seats: (TableSeat | null)[];
-  started: boolean;
-  /** Table seat index of the dealer button, null before the first hand. */
-  button: number | null;
-  hand: HandState | null;
-  /** hand seat index -> table seat info, for the current/last hand. */
-  handSeats: HandSeatInfo[];
-  /** When the current actor times out (epoch ms). */
-  deadline: number | null;
-  /** When the next hand starts (epoch ms), after a hand ends. */
-  nextHandAt: number | null;
-  handNumber: number;
-  /**
-   * Set while an all-in runout is being revealed street by street: how many board cards
-   * are visible so far and when the next reveal happens. The hand is already decided
-   * server-side; the result and payouts stay hidden until the runout finishes.
-   */
-  runout?: { shown: number; nextAt: number } | null;
-  /** Finished hands, oldest first. Server-side: contains hole cards, never sent as-is. */
-  history?: HandRecord[];
-  /** Players the host removed; they cannot sit down again. Optional for older saved state. */
-  banned?: string[];
-}
-
-export interface HandRecord {
-  number: number;
-  blinds: { small: number; big: number };
-  players: { id: string; name: string; stack: number; hole: [Card, Card]; folded: boolean }[];
-  blindsPosted: { player: string; kind: 'small' | 'big'; amount: number }[];
-  actions: HistoryAction[];
-  board: Card[];
-  showdown: boolean;
-  results: { id: string; name: string; amount: number; handName: string | null }[];
-  /** Cards players chose to show after the hand: playerId -> card indexes. */
-  shown: Record<string, number[]>;
-}
-
-export const NEXT_HAND_DELAY_MS = 5000;
-export const HISTORY_LIMIT = 20;
-/** Pause before the first runout card, and between later reveals. */
-export const RUNOUT_FIRST_DELAY_MS = 1800;
-export const RUNOUT_STEP_DELAY_MS = 2200;
-
-/** Board cards that were already visible when the last betting action happened. */
-function boardAtLastAction(hand: HandState): number {
-  let shown = 0;
-  let atLast = 0;
-  for (const e of hand.events) {
-    if (e.type === 'board') shown += e.cards.length;
-    else if (e.type === 'action') atLast = shown;
-  }
-  return atLast;
-}
-
-export function validateSettings(s: TableSettings): void {
-  const int = Number.isInteger;
-  if (!int(s.maxSeats) || s.maxSeats < 2 || s.maxSeats > 9) throw new TableError('maxSeats must be 2-9');
-  if (!int(s.blinds.small) || !int(s.blinds.big) || s.blinds.small <= 0 || s.blinds.big < s.blinds.small)
-    throw new TableError('invalid blinds');
-  if (!int(s.startingStack) || s.startingStack < s.blinds.big * 2) throw new TableError('starting stack must be at least 2 big blinds');
-  if (!int(s.turnSeconds) || s.turnSeconds < 5 || s.turnSeconds > 600) throw new TableError('turnSeconds must be 5-600');
-  if (s.rebuys.mode === 'limited' && (!int(s.rebuys.max) || s.rebuys.max < 1)) throw new TableError('invalid rebuy limit');
-}
+export * from './state';
 
 export class Table {
   constructor(
@@ -127,11 +44,11 @@ export class Table {
   // ---- queries -------------------------------------------------------------
 
   private get handActive(): boolean {
-    return this.state.hand !== null && this.state.hand.street !== 'complete';
+    return isHandActive(this.state);
   }
 
   seatOf(playerId: string): number {
-    return this.state.seats.findIndex((s) => s?.playerId === playerId);
+    return seatIndex(this.state, playerId);
   }
 
   private inActiveHand(playerId: string): boolean {
@@ -292,27 +209,6 @@ export class Table {
     rec.shown[playerId] = [...new Set([...(rec.shown[playerId] ?? []), ...idx])].sort();
   }
 
-  /** Finished hands as `playerId` may see them, newest first. */
-  historyFor(playerId: string): HandRecordView[] {
-    return [...(this.state.history ?? [])].reverse().map((r) => {
-      const view = (p: HandRecord['players'][number]): CardPair | null => {
-        if (p.id === playerId || (r.showdown && !p.folded)) return [p.hole[0], p.hole[1]];
-        const shown = r.shown[p.id] ?? [];
-        return shown.length ? [shown.includes(0) ? p.hole[0] : null, shown.includes(1) ? p.hole[1] : null] : null;
-      };
-      return {
-        number: r.number,
-        blinds: r.blinds,
-        players: r.players.map((p) => ({ name: p.name, stack: p.stack, cards: view(p), you: p.id === playerId })),
-        blindsPosted: r.blindsPosted,
-        actions: r.actions,
-        board: r.board,
-        showdown: r.showdown,
-        results: r.results.map(({ name, amount, handName }) => ({ player: name, amount, handName })),
-      };
-    });
-  }
-
   private archive(): void {
     const s = this.state;
     const hand = s.hand;
@@ -423,131 +319,30 @@ export class Table {
     }
   }
 
-  // ---- views ---------------------------------------------------------------
+  // ---- views (pure projections of the state, see views.ts) -----------------
 
   /** Per-player view; `playerId` null for spectators. Never leaks others' hidden cards. */
   viewFor(playerId: string | null): TableView {
-    const s = this.state;
-    const hand = s.hand;
-    const you = playerId ? this.seatOf(playerId) : -1;
-    const showdown = hand?.result?.showdown ?? false;
-    const revealing = !!s.runout && !!hand;
-    const last = s.history?.at(-1);
-    const record = last && last.number === s.handNumber && !revealing ? last : null;
+    return buildView(this.state, playerId);
+  }
 
-    // Latest action per hand seat; non-fold actions clear when a new street is dealt.
-    const lastActions = new Map<number, LastAction>();
-    const handScores = new Map<number, number>();
-    for (const e of hand?.events ?? []) {
-      if (e.type === 'board') {
-        for (const [k, v] of lastActions) if (v.action !== 'fold') lastActions.delete(k);
-      } else if (e.type === 'action') {
-        lastActions.set(e.seat, { action: e.action, amount: e.amount, to: e.to, allIn: e.allIn });
-      } else if (e.type === 'showdown') {
-        handScores.set(e.seat, e.score);
-      }
-    }
-
-    const seats: (SeatView | null)[] = s.seats.map((seat, t) => {
-      if (!seat) return null;
-      const h = s.handSeats.findIndex((x) => x.seat === t && x.playerId === seat.playerId);
-      const hs = hand && h !== -1 ? hand.seats[h]! : null;
-      const mine = playerId !== null && seat.playerId === playerId;
-      const revealed = hs !== null && (mine || (showdown && !hs.folded));
-      const publicIdx = hs === null ? [] : showdown && !hs.folded ? [0, 1] : (record?.shown[seat.playerId] ?? []);
-      let cards: CardPair | null = null;
-      if (hs) {
-        if (mine) cards = [hs.hole[0], hs.hole[1]];
-        else if (publicIdx.length) cards = [publicIdx.includes(0) ? hs.hole[0] : null, publicIdx.includes(1) ? hs.hole[1] : null];
-      }
-      return {
-        index: t,
-        playerId: seat.playerId,
-        name: seat.name,
-        stack: hs ? hs.stack - (revealing ? (hand!.result?.payouts[h] ?? 0) : 0) : seat.stack,
-        bet: hs && hand!.street !== 'complete' ? hs.bet : 0,
-        folded: hs?.folded ?? false,
-        allIn: hs?.allIn ?? false,
-        inHand: hs !== null,
-        isButton: s.button === t,
-        connected: seat.connected,
-        leaving: seat.leaving,
-        cards,
-        shown: publicIdx,
-        lastAction: hs && h !== -1 ? (lastActions.get(h) ?? null) : null,
-        handName: !revealing && revealed && showdown && h !== -1 && handScores.has(h) ? HAND_NAMES[categoryOf(handScores.get(h)!)]! : null,
-        hasCards: hs !== null && !hs.folded,
-      };
-    });
-
-    let legal: TableView['legal'] = null;
-    let toAct: number | null = null;
-    if (hand && hand.toAct !== null) {
-      toAct = s.handSeats[hand.toAct]!.seat;
-      if (toAct === you) {
-        const { seat: _seat, ...rest } = getLegalActions(hand)!;
-        legal = rest;
-      }
-    }
-
-    let result: TableView['result'] = null;
-    if (hand?.result && !revealing) {
-      result = {
-        showdown: hand.result.showdown,
-        payouts: hand.result.payouts
-          .map((amount, h) => ({ seat: s.handSeats[h]!.seat, amount }))
-          .filter((p) => p.amount > 0),
-      };
-    }
-
-    return {
-      tableId: s.id,
-      hostId: s.hostId,
-      settings: s.settings,
-      phase: !s.started ? 'lobby' : this.handActive || revealing ? 'hand' : 'between-hands',
-      handNumber: s.handNumber,
-      seats,
-      board: hand ? (revealing ? hand.board.slice(0, s.runout!.shown) : [...hand.board]) : [],
-      pot: hand && (hand.street !== 'complete' || revealing) ? totalPot(hand) : 0,
-      street: hand ? hand.street : null,
-      toAct,
-      deadline: s.deadline,
-      you: you === -1 ? null : you,
-      reviewReady: playerId !== null && this.reviewReady(playerId),
-      legal,
-      result,
-    };
+  /** Finished hands as `playerId` may see them, newest first. */
+  historyFor(playerId: string): HandRecordView[] {
+    return buildHistory(this.state, playerId);
   }
 
   /** True when `playerId`'s part in the current/last hand is over, so a review may be shown. */
   reviewReady(playerId: string): boolean {
-    const s = this.state;
-    const hand = s.hand;
-    const h = s.handSeats.findIndex((x) => x.playerId === playerId);
-    if (!hand || h === -1) return false;
-    return hand.seats[h]!.folded || (hand.street === 'complete' && !s.runout);
+    return isReviewReady(this.state, playerId);
   }
 
-  /**
-   * Data for the post-hand review. Contains only what this player could see, and for a player
-   * who folded it stops at their fold, so nothing that happens afterwards can influence it.
-   */
+  /** Data for the post-hand review: only what this player could see (see buildReviewData). */
   reviewDataFor(playerId: string): ReviewData | null {
-    if (!this.reviewReady(playerId)) return null;
-    const s = this.state;
-    const hand = s.hand!;
-    const h = s.handSeats.findIndex((x) => x.playerId === playerId);
-    let events = visibleEvents(hand, h);
-    if (hand.seats[h]!.folded) {
-      const i = events.findIndex((e) => e.type === 'action' && e.seat === h && e.action === 'fold');
-      if (i !== -1) events = events.slice(0, i + 1);
-    }
-    return { number: s.handNumber, heroSeat: h, names: s.handSeats.map((x) => x.name), events };
+    return buildReviewData(this.state, playerId);
   }
 
   /** Events of the current/last hand that `playerId` may see. */
   eventsFor(playerId: string): HandEvent[] {
-    const h = this.state.handSeats.findIndex((x) => x.playerId === playerId);
-    return this.state.hand && h !== -1 ? visibleEvents(this.state.hand, h) : [];
+    return visibleEventsFor(this.state, playerId);
   }
 }

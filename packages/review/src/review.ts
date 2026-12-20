@@ -142,7 +142,10 @@ export function reviewHand(input: ReviewInput, opts: ReviewOptions = {}): HandRe
       board = [...board, ...e.cards];
       bet.fill(0);
       currentBet = 0;
-      for (const s of info) (s.last = null), (s.acted = false);
+      for (const s of info) {
+        s.last = null;
+        s.acted = false;
+      }
     } else if (e.type === 'showdown') {
       shown.push({ seat: e.seat, cards: e.cards, score: e.score });
     } else if (e.type === 'action') {
