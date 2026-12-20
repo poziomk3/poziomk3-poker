@@ -49,7 +49,13 @@ export function betPresets(i: PresetInput): Preset[] {
     ];
   }
   list = [{ label: 'Min', to: i.minRaiseTo }, ...list, { label: 'All-in', to: i.maxRaiseTo }];
-  // One button per amount; when sizes collapse, keep the later (more specific) label.
-  const tos = list.map((x) => x.to);
-  return list.filter((x, idx) => tos.lastIndexOf(x.to) === idx);
+  // One button per amount. When sizes collapse the most informative label wins: All-in, then a specific size
+  // (3x, ½ Pot), then the generic Pot, then Min. Between equals the later one stays.
+  const rank = (label: string) => (label === 'All-in' ? 3 : label === 'Pot' ? 1 : label === 'Min' ? 0 : 2);
+  const best = new Map<number, number>();
+  list.forEach((x, idx) => {
+    const cur = best.get(x.to);
+    if (cur === undefined || rank(x.label) >= rank(list[cur]!.label)) best.set(x.to, idx);
+  });
+  return list.filter((x, idx) => best.get(x.to) === idx);
 }

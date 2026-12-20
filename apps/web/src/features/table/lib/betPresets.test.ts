@@ -28,6 +28,14 @@ describe('betPresets', () => {
     expect(betPresets(base).filter((p) => p.to === 40)).toHaveLength(1);
   });
 
+  it('keeps 3x when it happens to equal the pot (small blind opening)', () => {
+    // Heads-up on the button: 10 posted, 20 to call, pot 30. Pot-sized is 60, the same as 3x.
+    const sb: PresetInput = { ...base, myBet: 10, callAmount: 10, pot: 30 };
+    expect(amount(sb, 'Pot')).toBeUndefined();
+    expect(labels(sb)).toEqual(['2x', '2.5x', '3x', '4x', 'All-in']);
+    expect(amount(sb, '3x')).toBe(60);
+  });
+
   it('uses pot fractions on an unopened postflop street', () => {
     const flop: PresetInput = { ...base, street: 'flop', maxBet: 0, callAmount: 0, pot: 120, minRaiseTo: 20 };
     expect(labels(flop)).toEqual(['Min', '⅓ Pot', '½ Pot', '⅔ Pot', '¾ Pot', 'Pot', 'All-in']);
