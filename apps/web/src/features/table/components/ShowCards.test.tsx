@@ -6,6 +6,12 @@ import { ShowCards } from './ShowCards';
 const names = () => screen.getAllByRole('button').map((b) => b.textContent);
 
 describe('ShowCards', () => {
+  it('says what the buttons are for', () => {
+    render(<ShowCards shown={[]} onShow={vi.fn()} />);
+    expect(screen.getByText('Show your cards')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Show your cards' })).toBeInTheDocument();
+  });
+
   it('shows the left card, the right card or both', async () => {
     const onShow = vi.fn();
     render(<ShowCards shown={[]} onShow={onShow} />);

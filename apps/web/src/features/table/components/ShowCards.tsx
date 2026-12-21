@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import { Button } from '@/shared/ui';
 import { useText } from '../messages';
 import s from './ShowCards.module.css';
@@ -18,15 +19,21 @@ export function ShowCards({ shown, onShow }: Props) {
   const right = shown.includes(1);
   return (
     <div className={s.show} role="group" aria-label={t('show.title')}>
-      <Button variant="gold" disabled={left && right} onClick={() => onShow([0, 1])}>
-        {t('show.both')}
-      </Button>
-      <Button variant="gold" disabled={left} onClick={() => onShow([0])}>
-        {t('show.left')}
-      </Button>
-      <Button variant="gold" disabled={right} onClick={() => onShow([1])}>
-        {t('show.right')}
-      </Button>
+      <span className={s.caption}>
+        <Eye aria-hidden="true" />
+        {t('show.title')}
+      </span>
+      <div className={s.buttons}>
+        <Button variant="gold" disabled={left && right} onClick={() => onShow([0, 1])}>
+          {t('show.both')}
+        </Button>
+        <Button variant="gold" disabled={left} onClick={() => onShow([0])}>
+          {t('show.left')}
+        </Button>
+        <Button variant="gold" disabled={right} onClick={() => onShow([1])}>
+          {t('show.right')}
+        </Button>
+      </div>
     </div>
   );
 }
