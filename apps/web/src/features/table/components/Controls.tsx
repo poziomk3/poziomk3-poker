@@ -18,7 +18,10 @@ export function Controls({ view, onAction, onRebuy }: Props) {
   const legal = view.legal;
   const bb = view.settings.blinds.big;
   const [raiseTo, setRaiseTo] = useState(0);
-  const [preFold, setPreFold] = useState(false);
+  // The pre-action remembers which hand it was armed in, so it can never apply to any other one.
+  const [armedIn, setArmedIn] = useState<number | null>(null);
+  const preFold = armedIn === view.handNumber;
+  const setPreFold = useCallback((on: boolean) => setArmedIn(on ? view.handNumber : null), [view.handNumber]);
 
   // Start each new street/hand at the minimum size; keep the player's choice within one decision.
   const ctx = `${view.handNumber}-${view.street}`;
@@ -32,14 +35,13 @@ export function Controls({ view, onAction, onRebuy }: Props) {
     );
   }, [legal?.minRaiseTo, legal?.maxRaiseTo, legal?.canRaise, ctx]);
 
-  // Pre-action: armed while waiting; fires the moment it becomes our turn (check if free, else fold).
-  useEffect(() => setPreFold(false), [view.handNumber]);
+  // Pre-action: armed while waiting; fires the moment it becomes our turn (check if free, else fold), once.
   useEffect(() => {
     if (preFold && legal) {
       setPreFold(false);
       onAction(legal.canCheck ? { type: 'check' } : { type: 'fold' });
     }
-  }, [preFold, legal, onAction]);
+  }, [preFold, legal, onAction, setPreFold]);
 
   const maxBet = Math.max(0, ...view.seats.map((s) => s?.bet ?? 0));
   const waiting = !legal && view.phase === 'hand' && !!me && me.inHand && !me.folded && !me.allIn;
@@ -54,7 +56,7 @@ export function Controls({ view, onAction, onRebuy }: Props) {
 
   // X toggles the Check/Fold pre-action while waiting; F/C/R/A act on our turn.
   useHotkey(
-    useCallback((k) => k === 'x' && setPreFold((v) => !v), []),
+    useCallback((k) => k === 'x' && setPreFold(!preFold), [preFold, setPreFold]),
     waiting,
   );
   useHotkey(

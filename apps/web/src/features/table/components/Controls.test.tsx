@@ -154,6 +154,18 @@ describe('Controls while waiting', () => {
     expect(await screen.findByText('Waiting for Bob…')).toBeInTheDocument();
   });
 
+  it('never carries an armed pre-action into the next hand, even when it opens on your turn', async () => {
+    const { onAction, rerenderView } = setup(waiting());
+    await userEvent.keyboard('x');
+    // The hand ends before your turn; the next one starts with you to act.
+    rerenderView({ ...myTurn(), handNumber: 2 });
+    expect(onAction).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Fold' })).toBeInTheDocument();
+    // Waiting again in that hand: the button is not armed.
+    rerenderView({ ...waiting({ handNumber: 2, street: 'flop' }) });
+    expect(screen.getByRole('button', { name: /Check \/ Fold/ })).not.toHaveTextContent('✓');
+  });
+
   it('offers no pre-action after you folded, and says so', () => {
     setup(makeView({ seats: [makeSeat(0, { folded: true }), makeSeat(1), null, null, null, null] }));
     expect(screen.queryByRole('button', { name: /Check \/ Fold/ })).not.toBeInTheDocument();
