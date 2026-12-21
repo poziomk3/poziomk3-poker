@@ -112,10 +112,12 @@
 .pot-fly {
   animation: potfly 0.9s cubic-bezier(0.5, 0, 0.3, 1) 0.15s forwards;
 }
+/* Who won what. It hangs just above the board and grows upward, so a split pot (one line per winner) never covers the
+   community cards. */
 .banner {
   position: absolute;
   left: 50%;
-  top: 36%;
+  bottom: calc(50% + 3.3em);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -125,7 +127,7 @@
   border: 1px solid #f0b42966;
   color: #ffe39a;
   padding: 0.4em 1.2em;
-  border-radius: 2em;
+  border-radius: 1.2em;
   font-size: 1.15em;
   white-space: nowrap;
   --slide-ms: 0.35s;
