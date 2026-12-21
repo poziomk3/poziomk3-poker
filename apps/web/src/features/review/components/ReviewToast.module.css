@@ -135,11 +135,36 @@
   background: #ffffff22;
 }
 @media (max-aspect-ratio: 1/1) {
-  /* On a phone the action bar fills the bottom, so the card sits at the top instead. */
+  /* On a phone the action bar fills the bottom, so the card sits at the top instead, squeezed into one slim row (the
+     grade and a way in) so it hides as little of the table as possible. The details are one tap away. */
   .toast {
     top: 96px;
     bottom: auto;
     left: 12px;
     width: calc(100% - 24px);
+  }
+  .open {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 44px 8px 12px;
+  }
+  .head,
+  .counts,
+  .key {
+    display: none;
+  }
+  .score {
+    font-size: 22px;
+  }
+  .label {
+    font-size: 14px;
+  }
+  .more {
+    margin-left: auto;
+  }
+  .dismiss {
+    top: 50%;
+    translate: 0 -50%;
   }
 }
