@@ -9,9 +9,22 @@
     opacity 0.3s,
     filter 0.3s;
 }
-.seat.folded {
+/* A fold greys out the player themselves: avatar, plate, cards and what they last did. Anything else hanging off the
+   seat (the buttons to show your cards) is not part of that and stays as it is. */
+.seat.folded .avatar,
+.seat.folded .plate,
+.seat.folded .hole,
+.seat.folded .callouts {
   opacity: 0.5;
   filter: grayscale(0.6);
+}
+.avatar,
+.plate,
+.hole,
+.callouts {
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
 }
 .seat.idle {
   opacity: 0.75;

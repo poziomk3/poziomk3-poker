@@ -152,23 +152,24 @@ export function Seat({
           </div>
           <div className={s.stack}>{seat.allIn ? t('seat.allIn') : format(seat.stack)}</div>
           <TurnBar timer={timer} />
-          {(winner > 0 || onShow) && (
-            // Under the plate, where there is always room. Above the cards the top seats have none to spare.
-            <div className={s.below}>
-              {winner > 0 && (
-                <div className={s.plus} key={`w${handNumber}`}>
-                  +{format(winner)}
-                </div>
-              )}
-              {onShow && <ShowCards shown={seat.shown} onShow={onShow} />}
-            </div>
-          )}
           {have && (
             <div className={cx(s.have, s[`tier${have.tier}`])} key={have.id} title={t('seat.hand')}>
               {t(`hand.${have.id}`)}
             </div>
           )}
         </div>
+        {(winner > 0 || onShow) && (
+          // Under the plate, where there is always room. Above the cards the top seats have none to spare. It is
+          // not part of the plate, so a fold, which greys the plate out, leaves these buttons as they are.
+          <div className={s.below}>
+            {winner > 0 && (
+              <div className={s.plus} key={`w${handNumber}`}>
+                +{format(winner)}
+              </div>
+            )}
+            {onShow && <ShowCards shown={seat.shown} onShow={onShow} />}
+          </div>
+        )}
       </div>
       {(showAction || seat.handName) && (
         // One column above the cards, so what the seat did and what it holds never sit on each other.

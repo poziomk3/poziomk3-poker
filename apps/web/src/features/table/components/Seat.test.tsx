@@ -74,16 +74,26 @@ describe('Seat', () => {
     expect([...column!.children].map((el) => el.textContent)).toEqual(['Raise 60', 'Pair']);
     // The win amount hangs under the name plate, so it never competes with them for the room above the cards.
     const win = screen.getByText(`+${(120).toLocaleString()}`);
-    expect(win.closest('.plate')).not.toBeNull();
+    expect(win.closest('.below')).not.toBeNull();
     expect(column).not.toContainElement(win);
   });
 
   it('hangs the show-cards buttons under your plate, with the win amount above them', () => {
     const { container } = render(<Seat {...base} mine winner={120} onShow={vi.fn()} seat={makeSeat(0)} />);
-    const below = container.querySelector('.plate .below');
+    const below = container.querySelector('.id > .below');
     expect(below).not.toBeNull();
     expect(below!.firstElementChild).toHaveTextContent(`+${(120).toLocaleString()}`);
     expect(below!.querySelector('[role="group"]')).not.toBeNull();
+  });
+
+  it('keeps the show-cards buttons out of what a fold dims, and usable', () => {
+    const { container } = render(
+      <Seat {...base} mine onShow={vi.fn()} seat={makeSeat(0, { folded: true, hasCards: false })} />,
+    );
+    // A folded seat greys out its avatar, plate and cards; the buttons must not be inside any of them.
+    expect(container.querySelector('.seat.folded')).not.toBeNull();
+    expect(container.querySelector('.plate .below, .avatar .below, .hole .below')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Both' })).toBeEnabled();
   });
 
   it('draws no empty column when there is nothing to say', () => {
