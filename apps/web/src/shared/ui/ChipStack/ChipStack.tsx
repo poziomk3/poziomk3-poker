@@ -1,6 +1,6 @@
 import { useAmounts } from '@/shared/amounts';
-import { POT_PILE, breakdown } from '../lib/chips';
-import s from './Chips.module.css';
+import { POT_PILE, breakdown } from '@/shared/lib';
+import s from './ChipStack.module.css';
 
 function Chip({ color }: { color: string }) {
   return <i className={s.chip} style={{ ['--chip' as string]: color }} />;

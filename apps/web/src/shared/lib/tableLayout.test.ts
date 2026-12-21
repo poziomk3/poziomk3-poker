@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POT_POS, betPos, dealerPos, seatPos } from './layout';
+import { POT_POS, betPos, dealerPos, seatPos } from './tableLayout';
 
 describe('table layout', () => {
   it('puts the anchor seat at the bottom centre', () => {

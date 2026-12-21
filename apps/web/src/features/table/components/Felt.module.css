@@ -1,88 +1,3 @@
-.felt-wrap {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* The top leaves room for the cards of the seats along the top edge, which stand above their avatars and grow with
-     the table. */
-  /* The bottom leaves room for your seat and for the action panel in the corner, so the panel never covers the felt. */
-  padding: max(46px, 12.5vh) 3vw 198px;
-  container-type: size;
-  background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(47, 170, 95, 0.1), transparent 70%);
-}
-/* The padded rail. The cloth sits inside it, and seats are placed along its middle. */
-.felt {
-  --w: min(100cqw, 185cqh);
-  --rail: 1.5em;
-  position: relative;
-  width: var(--w);
-  aspect-ratio: 1.85 / 1;
-  font-size: clamp(8px, calc(var(--w) / 66), 24px);
-  border-radius: 50% / 50%;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.22), transparent 42%),
-    linear-gradient(#6a4528, #3f2815 45%, #26160a);
-  box-shadow:
-    0 0 0 0.14em #a67c44,
-    0 0 0 0.3em #2a1a0c,
-    0 2.4em 4.5em rgba(0, 0, 0, 0.75),
-    inset 0 0.18em 0.35em rgba(255, 255, 255, 0.28),
-    inset 0 -0.4em 0.8em rgba(0, 0, 0, 0.6);
-}
-.cloth {
-  position: absolute;
-  inset: var(--rail);
-  border-radius: 50% / 50%;
-  background:
-    radial-gradient(ellipse 52% 44% at 50% 40%, rgba(140, 255, 200, 0.26), transparent 72%),
-    radial-gradient(ellipse at 50% 50%, #26a876 0%, #14845a 40%, #0a5c3d 76%, #053c28 100%);
-  box-shadow:
-    inset 0 0 0 0.14em rgba(0, 0, 0, 0.6),
-    inset 0 0.7em 1.8em rgba(0, 0, 0, 0.55),
-    inset 0 -0.3em 1em rgba(255, 255, 255, 0.07),
-    inset 0 0 11em rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-/* Woven fabric: a fine diagonal weave and speckled fibres over the gradient. */
-.cloth::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 0 1px, transparent 1px 3px);
-}
-.cloth::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-/* The thin gold betting line printed on the cloth. */
-.piping {
-  position: absolute;
-  inset: calc(var(--rail) + 3.2%);
-  border: 0.12em solid rgba(240, 190, 70, 0.5);
-  border-radius: 50% / 50%;
-  box-shadow:
-    0 0 0.8em rgba(240, 180, 41, 0.18),
-    inset 0 0 0.8em rgba(240, 180, 41, 0.12);
-  pointer-events: none;
-}
-.logo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 76%;
-  aspect-ratio: 243 / 67;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  background: rgba(255, 255, 255, 0.055);
-  -webkit-mask: url(/brand/p3poker-logo.svg) center / contain no-repeat;
-  mask: url(/brand/p3poker-logo.svg) center / contain no-repeat;
-}
 .board {
   position: absolute;
   left: 50%;
@@ -169,42 +84,6 @@
   border-radius: 50%;
   border: 1.5px dashed rgba(255, 255, 255, 0.16);
 }
-.dealer-btn {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  z-index: 4;
-  width: 1.9em;
-  height: 1.9em;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 35% 28%, #fff 0%, #f3ecd6 55%, #d9cfae 100%);
-  color: #1a1405;
-  font-weight: 900;
-  font-size: 1em;
-  border: 0.14em solid var(--gold);
-  box-shadow:
-    0 0.25em 0.6em rgba(0, 0, 0, 0.65),
-    0 0 0 0.12em rgba(0, 0, 0, 0.35),
-    0 0 1.1em rgba(240, 180, 41, 0.75);
-  transition:
-    left 0.9s cubic-bezier(0.45, 0.1, 0.2, 1),
-    top 0.9s cubic-bezier(0.45, 0.1, 0.2, 1);
-  animation: dealerpulse 2.4s ease-in-out infinite;
-  pointer-events: none;
-}
-.dealer-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0.2em;
-  border-radius: 50%;
-  border: 0.08em solid #b8860b66;
-}
-.dealer-btn span {
-  position: relative;
-  text-shadow: 0 0.05em 0 #fff;
-  letter-spacing: 0.02em;
-}
 @keyframes betin {
   from {
     transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy)));
@@ -217,25 +96,6 @@
     opacity: 0;
   }
 }
-@keyframes dealerpulse {
-  50% {
-    box-shadow:
-      0 0.25em 0.6em rgba(0, 0, 0, 0.65),
-      0 0 0 0.12em rgba(0, 0, 0, 0.35),
-      0 0 1.7em rgba(255, 210, 74, 0.95);
-  }
-}
 .banner {
   --sx: -50%;
-}
-@media (max-aspect-ratio: 1/1) {
-  .felt {
-    --w: min(100cqw, 62cqh);
-    --rail: 1.1em;
-    aspect-ratio: 0.62 / 1;
-    font-size: clamp(7px, calc(var(--w) / 35), 14px);
-  }
-  .felt-wrap {
-    padding: 64px 6vw 80px;
-  }
 }

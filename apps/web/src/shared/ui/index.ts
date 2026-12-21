@@ -1,7 +1,10 @@
 export { ActionGrid } from './ActionGrid/ActionGrid';
 export { Avatar } from './Avatar/Avatar';
+export { ChipStack } from './ChipStack/ChipStack';
 export { Button, LinkButton } from './Button/Button';
+export { DealerButton } from './DealerButton/DealerButton';
 export { Drawer } from './Drawer/Drawer';
+export { FeltTable } from './FeltTable/FeltTable';
 export { FrequencyGrid } from './FrequencyGrid/FrequencyGrid';
 export { IconButton } from './IconButton/IconButton';
 export { InputRow } from './InputRow/InputRow';
