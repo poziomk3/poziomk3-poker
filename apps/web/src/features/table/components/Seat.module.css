@@ -162,11 +162,21 @@
   width: 0.95em;
   height: 0.95em;
 }
-.badge {
+/* What the seat did and what it holds: one column that grows upward from just above the cards, nearest the cards
+   first, so the two can never overlap. */
+.callouts {
   position: absolute;
   bottom: calc(100% + 3.9em);
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0.25em;
+  pointer-events: none;
+  z-index: 7;
+}
+.badge {
   white-space: nowrap;
   font-weight: 700;
   font-size: 0.95em;
@@ -174,7 +184,6 @@
   border-radius: 1em;
   background: #3b4a5c;
   animation: badgein 0.25s ease-out;
-  z-index: 6;
 }
 .badge.fold {
   background: #4a5260;
@@ -196,31 +205,26 @@
     pulse 1s infinite alternate;
 }
 .handname {
-  position: absolute;
-  bottom: calc(100% + 3.9em);
-  left: 50%;
-  transform: translateX(-50%);
   white-space: nowrap;
   color: #ffe39a;
   font-weight: 700;
   text-shadow: 0 1px 4px #000;
-  z-index: 6;
   animation: badgein 0.3s ease-out;
 }
+/* What the seat won, hanging under its name plate. */
 .plus {
   position: absolute;
-  top: -2.6em;
+  top: calc(100% + 0.3em);
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
+  white-space: nowrap;
   color: #ffe27a;
   font-weight: 800;
   font-size: 1.5em;
+  line-height: 1.1;
   text-shadow: 0 2px 6px #000;
-  animation: rise 1.6s ease-out forwards;
-  z-index: 7;
-}
-.badge ~ .handname {
-  bottom: calc(100% + 5.5em);
+  pointer-events: none;
+  animation: rise 2.4s ease-out forwards;
 }
 @keyframes timerdown {
   to {
@@ -240,20 +244,25 @@
 }
 @keyframes badgein {
   from {
-    transform: translateX(-50%) scale(0.6);
+    scale: 0.6;
     opacity: 0;
   }
 }
+/* The win amount pops in, stays readable, then fades out. */
 @keyframes rise {
   0% {
-    transform: translate(-50%, 1em);
+    transform: translateY(-0.6em) scale(0.8);
     opacity: 0;
   }
-  15% {
+  12% {
+    transform: none;
+    opacity: 1;
+  }
+  80% {
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -2.5em);
+    transform: translateY(0.4em);
     opacity: 0;
   }
 }

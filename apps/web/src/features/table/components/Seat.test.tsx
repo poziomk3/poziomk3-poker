@@ -57,6 +57,32 @@ describe('Seat', () => {
     expect(screen.getByText(`+${(120).toLocaleString()}`)).toBeInTheDocument();
   });
 
+  it('stacks the action badge and hand name in one column, with the win amount under the plate', () => {
+    const { container } = render(
+      <Seat
+        {...base}
+        winner={120}
+        seat={makeSeat(1, {
+          handName: 'Pair',
+          lastAction: { action: 'raise', amount: 60, to: 60, allIn: false },
+        })}
+      />,
+    );
+    const column = container.querySelector('.callouts');
+    expect(column).not.toBeNull();
+    // Bottom to top, nearest the cards first (the column is laid out in reverse).
+    expect([...column!.children].map((el) => el.textContent)).toEqual(['Raise 60', 'Pair']);
+    // The win amount hangs under the name plate, so it never competes with them for the room above the cards.
+    const win = screen.getByText(`+${(120).toLocaleString()}`);
+    expect(win.closest('.plate')).not.toBeNull();
+    expect(column).not.toContainElement(win);
+  });
+
+  it('draws no empty column when there is nothing to say', () => {
+    const { container } = render(<Seat {...base} seat={makeSeat(1)} />);
+    expect(container.querySelector('.callouts')).toBeNull();
+  });
+
   it('tells you what you currently hold, but never describes someone else', () => {
     const { rerender } = render(<Seat {...base} mine seat={makeSeat(0, { cards: ['Ks', 'Kd'] })} />);
     expect(screen.getByText('Pair')).toBeInTheDocument();

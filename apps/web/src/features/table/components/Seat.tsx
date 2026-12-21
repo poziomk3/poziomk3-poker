@@ -82,6 +82,7 @@ export function Seat({
   const { format } = useAmounts();
   const la = seat.lastAction;
   const actionText = la ? actionLabel(la, t, format) : null;
+  const showAction = !!la && !!actionText && (showBadge || la.action === 'fold');
   // Everyone's cards are the same size as yours, so an opponent's hand is as easy to read.
   const size = 'lg';
   const have =
@@ -147,6 +148,12 @@ export function Seat({
           </div>
           <div className={s.stack}>{seat.allIn ? t('seat.allIn') : format(seat.stack)}</div>
           <TurnBar timer={timer} />
+          {winner > 0 && (
+            // Under the plate, where there is always room. Above the cards the top seats have none to spare.
+            <div className={s.plus} key={`w${handNumber}`}>
+              +{format(winner)}
+            </div>
+          )}
           {have && (
             <div className={cx(s.have, s[`tier${have.tier}`])} key={have.id} title={t('seat.hand')}>
               {t(`hand.${have.id}`)}
@@ -154,15 +161,15 @@ export function Seat({
           )}
         </div>
       </div>
-      {la && actionText && (showBadge || la.action === 'fold') && (
-        <div className={cx(s.badge, s[la.action], la.allIn && s.allin)} key={actionText}>
-          {actionText}
-        </div>
-      )}
-      {seat.handName && <div className={s.handname}>{seat.handName}</div>}
-      {winner > 0 && (
-        <div className={s.plus} key={`w${handNumber}`}>
-          +{format(winner)}
+      {(showAction || seat.handName) && (
+        // One column above the cards, so what the seat did and what it holds never sit on each other.
+        <div className={s.callouts}>
+          {showAction && la && (
+            <div className={cx(s.badge, s[la.action], la.allIn && s.allin)} key={actionText}>
+              {actionText}
+            </div>
+          )}
+          {seat.handName && <div className={s.handname}>{seat.handName}</div>}
         </div>
       )}
     </div>
