@@ -139,6 +139,9 @@
 }
 .seat-slot {
   position: absolute;
+  /* Sized by its own content. An absolutely placed box is otherwise only as wide as the space left to the table's
+     right edge, which squeezed the name plates of the seats on the right until their stack wrapped. */
+  width: max-content;
   /* The seat starts with its avatar, so lifting it by half an avatar puts the avatar on the rail. */
   transform: translate(-50%, -2.3em);
   z-index: 5;

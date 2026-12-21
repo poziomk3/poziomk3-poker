@@ -126,6 +126,8 @@
   font-weight: 800;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
+  /* "39.5 BB" is one value: it never breaks onto a second row, wherever the seat sits. */
+  white-space: nowrap;
 }
 /* A little gold chip beside the amount. */
 .stack::before {
