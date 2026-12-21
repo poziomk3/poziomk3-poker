@@ -211,19 +211,26 @@
   text-shadow: 0 1px 4px #000;
   animation: badgein 0.3s ease-out;
 }
-/* What the seat won, hanging under its name plate. */
-.plus {
+/* What hangs under the name plate: what the seat won and, on your own seat, the buttons to show your cards. */
+.below {
   position: absolute;
   top: calc(100% + 0.3em);
   left: 50%;
   translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  pointer-events: none;
+  z-index: 7;
+}
+.plus {
   white-space: nowrap;
   color: #ffe27a;
   font-weight: 800;
   font-size: 1.5em;
   line-height: 1.1;
   text-shadow: 0 2px 6px #000;
-  pointer-events: none;
   animation: rise 2.4s ease-out forwards;
 }
 @keyframes timerdown {

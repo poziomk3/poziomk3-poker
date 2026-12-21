@@ -167,7 +167,7 @@
 .step:hover {
   background: #ffffff20;
 }
-/* Fold, call and raise (or the show-cards choices) are one row of equal, equally tall buttons. */
+/* Fold, call and raise are one row of equal, equally tall buttons. */
 .actions {
   display: grid;
   grid-auto-flow: column;
@@ -201,12 +201,6 @@
   right: 5px;
   padding: 0 4px;
   font-size: 10px;
-}
-.show-title {
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .wide {
   width: 100%;

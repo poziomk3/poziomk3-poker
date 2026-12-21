@@ -78,6 +78,14 @@ describe('Seat', () => {
     expect(column).not.toContainElement(win);
   });
 
+  it('hangs the show-cards buttons under your plate, with the win amount above them', () => {
+    const { container } = render(<Seat {...base} mine winner={120} onShow={vi.fn()} seat={makeSeat(0)} />);
+    const below = container.querySelector('.plate .below');
+    expect(below).not.toBeNull();
+    expect(below!.firstElementChild).toHaveTextContent(`+${(120).toLocaleString()}`);
+    expect(below!.querySelector('[role="group"]')).not.toBeNull();
+  });
+
   it('draws no empty column when there is nothing to say', () => {
     const { container } = render(<Seat {...base} seat={makeSeat(1)} />);
     expect(container.querySelector('.callouts')).toBeNull();

@@ -79,10 +79,10 @@ export const { useText, translator } = createMessages({
     'wait.checkFold': 'Check / Fold',
     'wait.checkFold.hint':
       'Check if it is free, otherwise fold, as soon as it is your turn. It works once, then you arm it again.',
-    'wait.show': 'Show your cards',
-    'wait.both': 'Both',
-    'wait.left': 'Left',
-    'wait.right': 'Right',
+    'show.title': 'Show your cards',
+    'show.both': 'Both',
+    'show.left': 'Left',
+    'show.right': 'Right',
     'wait.refill': 'Refill to {chips}',
 
     'emote.button': 'Emotes',

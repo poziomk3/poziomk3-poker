@@ -116,13 +116,13 @@ export function LiveTable({ id, user }: { id: string; user: User }) {
                 emotes={emotes}
                 onEmote={sendEmote}
                 emoteCooling={cooling}
+                onShow={(cards) => send({ t: 'show', cards })}
                 onSit={(seat) => send({ t: 'join', name: user.name, seat })}
               />
               <Controls
                 view={view}
                 onAction={(action: Action) => send({ t: 'action', action })}
                 onRebuy={() => send({ t: 'rebuy' })}
-                onShow={(cards) => send({ t: 'show', cards })}
               />
             </>
           )}

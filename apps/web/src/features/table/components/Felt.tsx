@@ -20,14 +20,18 @@ interface Props {
   /** Sends an emote from your own seat. */
   onEmote?: (id: EmoteId) => void;
   emoteCooling?: boolean;
+  /** Turns some of your cards face up after the hand. */
+  onShow?: (cards: number[]) => void;
 }
 
 /** The oval table: pot, board, dealer button, bets and every seat. */
-export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
+export function Felt({ view, onSit, emotes, onEmote, emoteCooling, onShow }: Props) {
   const text = useText();
   const { format } = useAmounts();
   const n = view.seats.length;
   const anchor = view.you ?? 0;
+  const me = view.you !== null ? view.seats[view.you] : null;
+  const canShow = !!onShow && view.phase === 'between-hands' && !!me && me.inHand && me.shown.length < 2;
   useNow(view.deadline !== null);
 
   const showResult = view.result !== null && view.phase !== 'hand';
@@ -159,6 +163,7 @@ export function Felt({ view, onSit, emotes, onEmote, emoteCooling }: Props) {
                     emoteSide={p.x <= 50 ? 'right' : 'left'}
                     onEmote={onEmote}
                     emoteCooling={emoteCooling}
+                    onShow={canShow && view.you === i ? onShow : undefined}
                     timer={
                       view.toAct === i && view.deadline
                         ? { deadline: view.deadline, totalMs: view.settings.turnSeconds * 1000 }

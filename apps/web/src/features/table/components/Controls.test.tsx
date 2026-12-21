@@ -6,7 +6,7 @@ import { AmountsProvider } from '@/shared/amounts';
 import { Controls } from './Controls';
 
 const setup = (view = makeView(), over: Partial<React.ComponentProps<typeof Controls>> = {}) => {
-  const props = { view, onAction: vi.fn(), onRebuy: vi.fn(), onShow: vi.fn(), ...over };
+  const props = { view, onAction: vi.fn(), onRebuy: vi.fn(), ...over };
   const utils = render(<Controls {...props} />);
   return { ...props, ...utils, rerenderView: (v: typeof view) => utils.rerender(<Controls {...props} view={v} />) };
 };
@@ -173,15 +173,10 @@ describe('Controls between hands', () => {
       seats: [makeSeat(0, { cards: ['As', 'Kd'], ...me }), makeSeat(1), null, null, null, null],
     });
 
-  it('lets you show one or both cards, then stops offering the ones already shown', async () => {
-    const { onShow, rerenderView } = setup(between());
-    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
-    expect(onShow).toHaveBeenLastCalledWith([0]);
-    await userEvent.click(screen.getByRole('button', { name: 'Both' }));
-    expect(onShow).toHaveBeenLastCalledWith([0, 1]);
-    rerenderView(between({ shown: [0] }));
+  it('leaves showing your cards to your seat, not the action panel', () => {
+    setup(between());
     expect(screen.queryByRole('button', { name: 'Left' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Right' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Both' })).not.toBeInTheDocument();
   });
 
   it('offers a refill only at exactly zero chips', async () => {
@@ -204,7 +199,7 @@ describe('Controls in big blinds', () => {
     const onAction = vi.fn();
     render(
       <AmountsProvider mode="bb" bigBlind={20}>
-        <Controls view={view} onAction={onAction} onRebuy={vi.fn()} onShow={vi.fn()} />
+        <Controls view={view} onAction={onAction} onRebuy={vi.fn()} />
       </AmountsProvider>,
     );
     return onAction;

@@ -12,9 +12,7 @@ interface Props {
   waiting: boolean;
   preFold: boolean;
   onTogglePreFold: () => void;
-  canShow: boolean;
   canRebuy: boolean;
-  onShow: (cards: number[]) => void;
   onRebuy: () => void;
 }
 
@@ -29,8 +27,8 @@ function hint(view: TableView, me: SeatView | null, preFold: boolean, t: Text): 
   return t('wait.for', { who });
 }
 
-/** Shown when it is not your turn: pre-action, show-cards, refill and a status line. */
-export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canShow, canRebuy, onShow, onRebuy }: Props) {
+/** Shown when it is not your turn: pre-action, refill and a status line. */
+export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canRebuy, onRebuy }: Props) {
   const t = useText();
   const { format } = useAmounts();
   return (
@@ -47,26 +45,6 @@ export function WaitingBar({ view, me, waiting, preFold, onTogglePreFold, canSho
           {preFold ? '✓ ' : ''}
           {t('wait.checkFold')} <kbd>X</kbd>
         </Button>
-      )}
-      {canShow && me && (
-        <>
-          <span className={s.showTitle}>{t('wait.show')}</span>
-          <div className={s.actions}>
-            <Button variant="gold" onClick={() => onShow([0, 1])}>
-              <span className={s.main}>{t('wait.both')}</span>
-            </Button>
-            {!me.shown.includes(0) && (
-              <Button variant="gold" onClick={() => onShow([0])}>
-                <span className={s.main}>{t('wait.left')}</span>
-              </Button>
-            )}
-            {!me.shown.includes(1) && (
-              <Button variant="gold" onClick={() => onShow([1])}>
-                <span className={s.main}>{t('wait.right')}</span>
-              </Button>
-            )}
-          </div>
-        </>
       )}
       {canRebuy && (
         <Button variant="gold" className={s.wide} onClick={onRebuy}>

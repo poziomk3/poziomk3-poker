@@ -12,6 +12,7 @@ import { type Text, useText } from '../messages';
 import { barScale } from '../lib/turnBar';
 import { EmoteBubble, Snowfall } from './EmoteBubble';
 import { EmoteButton } from './EmoteButton';
+import { ShowCards } from './ShowCards';
 import s from './Seat.module.css';
 
 interface Props {
@@ -33,6 +34,8 @@ interface Props {
   /** Your own seat only: lets you send an emote, from a button beside the plate. */
   onEmote?: (id: EmoteId) => void;
   emoteCooling?: boolean;
+  /** Your own seat after the hand: turns some of your cards face up. Only given while that is possible. */
+  onShow?: (cards: number[]) => void;
 }
 
 function actionLabel(la: NonNullable<SeatView['lastAction']>, t: Text, fmt: Format): string {
@@ -77,6 +80,7 @@ export function Seat({
   emoteSide = 'right',
   onEmote,
   emoteCooling = false,
+  onShow,
 }: Props) {
   const t = useText();
   const { format } = useAmounts();
@@ -148,10 +152,15 @@ export function Seat({
           </div>
           <div className={s.stack}>{seat.allIn ? t('seat.allIn') : format(seat.stack)}</div>
           <TurnBar timer={timer} />
-          {winner > 0 && (
+          {(winner > 0 || onShow) && (
             // Under the plate, where there is always room. Above the cards the top seats have none to spare.
-            <div className={s.plus} key={`w${handNumber}`}>
-              +{format(winner)}
+            <div className={s.below}>
+              {winner > 0 && (
+                <div className={s.plus} key={`w${handNumber}`}>
+                  +{format(winner)}
+                </div>
+              )}
+              {onShow && <ShowCards shown={seat.shown} onShow={onShow} />}
             </div>
           )}
           {have && (

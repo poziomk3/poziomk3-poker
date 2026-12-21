@@ -30,6 +30,32 @@ describe('Felt', () => {
     expect(inMiddle(later.container)).toBe(1);
   });
 
+  describe('showing your cards after the hand', () => {
+    const between = (me = {}) =>
+      makeView({
+        phase: 'between-hands',
+        seats: [makeSeat(0, { cards: ['As', 'Kd'], ...me }), makeSeat(1), null, null, null, null],
+      });
+
+    it('puts the buttons on your own seat only, and they send what you pick', async () => {
+      const onShow = vi.fn();
+      render(<Felt view={between()} onSit={vi.fn()} onShow={onShow} />);
+      expect(screen.getAllByRole('group', { name: 'Show your cards' })).toHaveLength(1);
+      await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+      expect(onShow).toHaveBeenCalledWith([0]);
+    });
+
+    it('offers nothing while the hand is running, once both cards are shown, or to someone who folded out', () => {
+      const none = () => screen.queryByRole('group', { name: 'Show your cards' });
+      const { rerender } = render(<Felt view={makeView()} onSit={vi.fn()} onShow={vi.fn()} />);
+      expect(none()).toBeNull();
+      rerender(<Felt view={between({ shown: [0, 1] })} onSit={vi.fn()} onShow={vi.fn()} />);
+      expect(none()).toBeNull();
+      rerender(<Felt view={between({ inHand: false })} onSit={vi.fn()} onShow={vi.fn()} />);
+      expect(none()).toBeNull();
+    });
+  });
+
   it('marks the dealer', () => {
     render(<Felt view={makeView()} onSit={vi.fn()} />);
     expect(screen.getByTitle('Dealer: Alice')).toBeInTheDocument();

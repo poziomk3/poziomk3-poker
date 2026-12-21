@@ -10,11 +10,10 @@ interface Props {
   view: TableView;
   onAction: (a: Action) => void;
   onRebuy: () => void;
-  onShow: (cards: number[]) => void;
 }
 
 /** The bar under the table: bet sizing and actions on your turn, otherwise a status line. */
-export function Controls({ view, onAction, onRebuy, onShow }: Props) {
+export function Controls({ view, onAction, onRebuy }: Props) {
   const me = view.you !== null ? (view.seats[view.you] ?? null) : null;
   const legal = view.legal;
   const bb = view.settings.blinds.big;
@@ -81,9 +80,7 @@ export function Controls({ view, onAction, onRebuy, onShow }: Props) {
         waiting={waiting}
         preFold={preFold}
         onTogglePreFold={() => setPreFold(!preFold)}
-        canShow={view.phase === 'between-hands' && !!me && me.inHand && me.shown.length < 2}
         canRebuy={!!me && rebuys.mode !== 'off' && me.stack === 0 && (!me.inHand || view.phase !== 'hand')}
-        onShow={onShow}
         onRebuy={onRebuy}
       />
     );

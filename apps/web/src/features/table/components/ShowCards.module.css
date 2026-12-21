@@ -1,0 +1,19 @@
+/* Three small, fixed buttons sized with the table, so they stay in proportion to the plate they hang under. */
+.show {
+  display: flex;
+  gap: 0.3em;
+  pointer-events: auto;
+}
+.show > button {
+  min-height: 0;
+  padding: 0.25em 0.8em;
+  font-size: 0.95em;
+  line-height: 1.3;
+  border-radius: 0.5em;
+}
+.show > button:disabled {
+  opacity: 0.4;
+  filter: grayscale(0.5);
+  box-shadow: none;
+  cursor: default;
+}
